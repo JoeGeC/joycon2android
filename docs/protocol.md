@@ -507,12 +507,7 @@ never switches: the console report has no trigger bytes, and it answers on the c
 - Both workarounds depend on AOSP Bluetooth internals and may break on a future release.
 - The pending channel outlives a drop: see [Coming back after a drop](#coming-back-after-a-drop).
 
-**Connection interval.** High priority settles at 15 ms for these controllers (~67 reports/s).
-`ConnectionInterval` asks the hidden `BluetoothGatt.requestLeConnectionUpdate` for 7.5 ms, the LE
-minimum, through HiddenApiBypass because the method is on the blocked list. At 7.5 ms both
-controllers deliver ~200 reports/s with no lost reports (RedMagic Astra, Android 16, 2026-09). It
-falls back to `CONNECTION_PRIORITY_HIGH`, and every controller asks again when another one joins,
-since Android can slow an existing connection when one does.
+**Connection interval.** 7.5 ms, as for every controller: see [Connection interval](#connection-interval).
 
 ## Coming back after a drop
 
@@ -536,6 +531,41 @@ that link, nothing aborts the pairing broadcast, and the failed pairing powers t
 Holding the pool entry and arming `autoConnect` makes that link ours. A clone returns on its next
 SYNC in ~6 s (5.9 s and 6.8 s, RedMagic Astra, 2026-10-05).
 
+## Connection interval
+
+High priority (**Faster controller updates**) asks every controller for 7.5 ms, the LE minimum.
+
+- `ConnectionInterval` calls the hidden `BluetoothGatt.requestLeConnectionUpdate` through
+  HiddenApiBypass, because the method is on the blocked list. It falls back to
+  `CONNECTION_PRIORITY_HIGH`, which settles at 15 ms.
+- Every controller asks again when another one joins, since Android can slow an existing connection
+  when one does.
+- At 7.5 ms both console-protocol controllers deliver ~200 reports/s with no lost reports
+  (RedMagic Astra, Android 16, 2026-09).
+- A report the radio loses is resent at the next connection event, so a shorter interval also
+  shortens the stall a weak link causes.
+
+## Link quality
+
+Further from the device (~1.5 m, AYN Thor, 2026-11), presses go missing and sticks keep moving after
+release. A notification is acknowledged at the link layer, so interference delays reports rather than
+losing them, until the controller's own queue overflows.
+
+**`LinkStats`** logs one line per controller every 5 s (`adb logcat -s Joycon2 | grep Link:`):
+
+| Field | Reads as |
+|---|---|
+| reports | the report rate; ~133 per second at 7.5 ms, ~67 at 15 ms |
+| longest wait | the longest gap between arrivals: how long the sticks stayed stale |
+| longest gap on the controller's clock | over the interval, reports the controller never sent: lost |
+| bunched | reports arriving < 3 ms after the one before: queued behind a resend |
+
+A long wait with a short controller gap is a late link; a long controller gap is a lossy one.
+
+**`PressHold`** keeps a press published for at least 34 ms (two 60 fps frames). Reports that queue
+behind a resend arrive together, and every hop from `JoyconConnection.input` to the game is a
+conflated `StateFlow`, so a press and its release in one bunch would otherwise never be seen.
+
 ## Android BLE gotchas
 
 1. **MTU first.** The default ATT MTU of 23 truncates 63-byte notifications: `requestMtu(247)`
@@ -553,6 +583,6 @@ SYNC in ~6 s (5.9 s and 6.8 s, RedMagic Astra, 2026-10-05).
    Balanced priority settled on 30 ms (~33 Hz), which reads as motion stutter at 60 fps; high
    priority brought it to 15 ms (~67 Hz) (AYN Thor, 2026-09). **Faster controller updates**
    requests high priority while the virtual gamepad or DSU is on (`FasterUpdatesPolicy`), at a
-   battery cost on both ends.
+   battery cost on both ends. It asks for 7.5 ms: see [Connection interval](#connection-interval).
 7. **Deprecated write APIs are deliberate.** The `.value =` pattern keeps API 24 support; the API
    33+ overloads behave the same.

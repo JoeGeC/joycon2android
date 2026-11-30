@@ -10,6 +10,7 @@ import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import com.joegec.joycon2android.connection.console.ConsoleChannel
 import com.joegec.joycon2android.connection.console.ConsoleSession
@@ -43,6 +44,9 @@ class JoyconConnection(
         private const val CONSOLE_FALLBACK_MS = 1_500L
 
         private const val RETURN_WINDOW_MS = 120_000L
+
+        // Two frames at 60 fps, so a game polling once a frame sees every press.
+        private const val MIN_PRESS_MS = 34L
     }
 
     @Volatile var typeOverride: ControllerModel? = typeOverride
@@ -63,6 +67,7 @@ class JoyconConnection(
     private val mainHandler = Handler(Looper.getMainLooper())
     private val ops = GattOpQueue()
     private val returnWindow = ReturnWindow(RETURN_WINDOW_MS, MainThreadScheduler(), ::giveUpOnReturn)
+    private val pressHold = PressHold(MIN_PRESS_MS, MainThreadScheduler(), SystemClock::uptimeMillis) { _input.value = it }
     @Volatile private var calibrator = InputCalibrator(model)
     @Volatile private var factory = FactoryCalibration()
     private var gatt: BluetoothGatt? = null
@@ -158,6 +163,7 @@ class JoyconConnection(
         gatt = null
         ops.reset()
         _connectionState.value = JoyconConnectionState()
+        pressHold.reset()
         _input.value = JoyconInput()
         battery.reset()
     }
@@ -177,6 +183,7 @@ class JoyconConnection(
                     Log.w(TAG, "[$side] Disconnected (status=$status)")
                     val lastBattery = _input.value.battery
                     endSession(g)
+                    pressHold.reset()
                     _input.value = JoyconInput()
                     battery.reset()
                     if (!released && (everReady || awaitingReturn) && awaitReturn(status, lastBattery)) return
@@ -369,7 +376,7 @@ class JoyconConnection(
     }
 
     private fun publishInput(input: JoyconInput) {
-        _input.value = calibrator.calibrate(input).copy(battery = battery.steady(input.battery))
+        pressHold.onReport(calibrator.calibrate(input).copy(battery = battery.steady(input.battery)))
     }
 
     private fun applyFactoryCalibration(reply: ByteArray) {

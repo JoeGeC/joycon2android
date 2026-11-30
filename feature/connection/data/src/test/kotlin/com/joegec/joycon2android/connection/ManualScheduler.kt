@@ -5,7 +5,8 @@ internal class ManualScheduler : OpScheduler {
     private data class Task(val runnable: Runnable, val dueMs: Long)
 
     private val tasks = mutableListOf<Task>()
-    private var nowMs = 0L
+    var nowMs = 0L
+        private set
 
     override fun post(task: Runnable) {
         postDelayed(task, 0L)

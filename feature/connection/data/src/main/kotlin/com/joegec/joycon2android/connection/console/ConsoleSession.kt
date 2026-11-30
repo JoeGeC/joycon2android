@@ -3,6 +3,7 @@ package com.joegec.joycon2android.connection.console
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothGatt
 import android.util.Log
+import com.joegec.joycon2android.connection.ConnectionInterval
 import com.joegec.joycon2android.connection.ControllerCommands
 import com.joegec.joycon2android.connection.ControllerProtocol
 import com.joegec.joycon2android.connection.GattOpQueue
@@ -69,7 +70,6 @@ internal class ConsoleSession(
         linkHolder.holdNow()
     }
 
-    // 7.5 ms is worth far more here than on the common channel: docs/protocol.md#android-ble-gotchas
     override fun setHighPriority(enabled: Boolean) {
         if (enabled) {
             submit { ConnectionInterval.requestFastest(gatt) }

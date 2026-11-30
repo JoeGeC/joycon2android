@@ -50,6 +50,7 @@ internal class CommonSession(
     private val led = LedDelivery(scheduler, ::sendPlayerLed)
     private val rumbleEncoder = channel.rumbleEncoder()
     private val rumbleStream = RumbleStream(::sendRumble)
+    private val linkStats = LinkStats { summary -> Log.i(TAG, "[${side()}] $summary") }
 
     // A frame still queued is dropped, so a slow link falls behind by one frame, not a backlog.
     @Volatile private var rumbleQueued = false
@@ -122,16 +123,19 @@ internal class CommonSession(
     private fun writeRumble(packet: ByteArray): Boolean = channel.vibration?.let { write(it, packet) } ?: false
 
     override fun setHighPriority(enabled: Boolean) {
-        val priority = if (enabled) {
-            BluetoothGatt.CONNECTION_PRIORITY_HIGH
+        val accepted = if (enabled) {
+            ConnectionInterval.requestFastest(gatt)
         } else {
-            BluetoothGatt.CONNECTION_PRIORITY_BALANCED
+            gatt.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_BALANCED)
         }
-        Log.i(TAG, "[${side()}] Connection priority high=$enabled accepted=${gatt.requestConnectionPriority(priority)}")
+        Log.i(TAG, "[${side()}] Connection priority high=$enabled accepted=$accepted")
     }
 
     private fun onReport(report: ByteArray) {
-        PacketParser.parse(report, side())?.let(onInput)
+        PacketParser.parse(report, side())?.let { input ->
+            linkStats.onReport(input.packetId)
+            onInput(input)
+        }
         if (!ledSentAfterFirstPacket && ready) {
             ledSentAfterFirstPacket = true
             led.deliver()

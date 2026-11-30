@@ -1,4 +1,4 @@
-package com.joegec.joycon2android.connection.console
+package com.joegec.joycon2android.connection
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothGatt
@@ -6,7 +6,7 @@ import android.os.Build
 import android.util.Log
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 
-/** 7.5 ms, the LE minimum: docs/protocol.md#console-protocol-controllers */
+/** 7.5 ms, the LE minimum: docs/protocol.md#connection-interval */
 @SuppressLint("MissingPermission")
 internal object ConnectionInterval {
 

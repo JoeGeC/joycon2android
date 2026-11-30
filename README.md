@@ -353,6 +353,7 @@ shoulder buttons its body lacks.
 | Controller not found (Android 11 or older, Fire tablets) | Turn Location on and allow the app Location: before Android 12, Bluetooth scans find nothing without it. The app shows a banner when either is off |
 | Controller shows as the wrong type (stick turned sideways, no right stick) | Tap its type at the top of its card, pick the right one, then assign it |
 | Controller stops responding | Press SYNC and reconnect; wait a moment if it stays silent |
+| Missed presses or sticks that lag further from the device | Keep **Faster controller updates** on, and put the device's Wi-Fi on 5 GHz: 2.4 GHz Wi-Fi shares the radio with Bluetooth. |
 | Widget on Cocoon's second screen stops updating or keeps spinning (AYN Thor) | Go Home on the top screen: Cocoon updates widgets only while it's on the top screen. If it still spins (after adding the widget, or updating the app), force-stop Cocoon in Android's app settings |
 | Controller shows "Connection lost" | Press SYNC on it and it reconnects to the same player by itself, or tap Scan. After two minutes it's removed |
 | Battery percentage looks wrong after a short charge | A Joy-Con charged only a few minutes reads high until it settles; it's accurate after a full charge |
