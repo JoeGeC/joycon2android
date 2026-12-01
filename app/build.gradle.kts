@@ -128,6 +128,8 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.glance.appwidget)
+    // Overrides Glance's WorkManager 2.7.1, whose Room R8 rule lets full mode strip WorkDatabase_Impl's constructor.
+    implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
