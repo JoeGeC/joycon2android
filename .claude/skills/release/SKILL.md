@@ -100,9 +100,11 @@ CI cannot do this. Release signing needs `release.jks` and
 
 Build only what the tag will hold: the working tree clean and local `main` equal
 to `origin/main`. Confirm CI passed on that commit (`gh run list --branch main -L1`).
+Its `release-smoke-test` job launches the R8-built APK, the only check that
+catches a release-only crash; **don't release if it failed**.
 
 ```sh
-./gradlew :app:assembleRelease
+./gradlew :app:assembleRelease --max-workers=2
 cp app/build/outputs/apk/release/app-release.apk joycon2android-X.Y.Z.apk
 ```
 

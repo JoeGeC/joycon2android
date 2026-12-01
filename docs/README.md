@@ -11,4 +11,4 @@ Reference for working on Joycon2Android. The player-facing setup guide is the to
 | [virtual-gamepad.md](virtual-gamepad.md) | the UHID gamepad, HID report and keycodes, sideways Joy-Cons, device identity |
 | [dsu-motion.md](dsu-motion.md) | the DSU server, slots, motion frames and emulator motion mapping |
 | [PRODUCT.md](PRODUCT.md) / [DESIGN.md](DESIGN.md) | who the app is for, and the design system |
-| [../tools/README.md](../tools/README.md) | the DSU debug client and IMU calibration workflow |
+| [../tools/README.md](../tools/README.md) | the DSU debug client, IMU calibration workflow and release smoke test |

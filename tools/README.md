@@ -72,3 +72,20 @@ span, `∫ω dt`. Antiparallel means that axis' sign is wrong.
 
 Only pitch and roll are visible this way — yaw turns about gravity itself, which leaves
 the vector unchanged, so verify yaw against the pointer's horizontal response instead.
+
+## Release smoke test
+
+`release-smoke-test.sh <apk>` installs an APK with every runtime permission granted, launches
+it, and passes once the main screen's Settings button is on screen and the app is still alive.
+It prints the crash log and the last UI dump when it fails.
+
+R8 only runs on release builds, so this is the check that catches a release-only crash. CI runs it
+on every push and PR (`release-smoke-test` job), and a release needs that job green. Run it locally
+to debug a failure:
+
+```sh
+ANDROID_SERIAL=emulator-5554 tools/release-smoke-test.sh app/build/outputs/apk/release/app-release.apk
+```
+
+Cold-boot the emulator (`-no-snapshot`) if a snapshot left a Maestro driver running: it holds
+UiAutomation, so `uiautomator dump` fails and the test times out.

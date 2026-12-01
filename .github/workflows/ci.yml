@@ -44,3 +44,58 @@ jobs:
           name: app-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-unsigned
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+  # R8 only runs on release builds, so a release-only crash passes every other check.
+  release-smoke-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-release-unsigned
+          path: apk
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools build-tools;36.0.0
+
+      # The release key is local only; any key installs on a fresh emulator.
+      - name: Sign with a throwaway key
+        run: |
+          keytool -genkeypair -keystore smoke.jks -storepass android -alias smoke \
+            -keyalg RSA -validity 1 -dname CN=smoke -noprompt
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks smoke.jks --ks-pass pass:android \
+            --out app-release.apk apk/*.apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # x86_64 images from API 30 translate the APK's ARM-only native libraries.
+      - name: Launch the release build and wait for the main screen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: tools/release-smoke-test.sh app-release.apk
