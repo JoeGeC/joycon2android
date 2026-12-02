@@ -51,6 +51,7 @@ internal class CommonSession(
     private val rumbleEncoder = channel.rumbleEncoder()
     private val rumbleStream = RumbleStream(::sendRumble)
     private val linkStats = LinkStats { summary -> Log.i(TAG, "[${side()}] $summary") }
+    private val buttonBytesLog = ButtonBytesLog { line -> Log.v(TAG, "[${side()}] $line") }
 
     // A frame still queued is dropped, so a slow link falls behind by one frame, not a backlog.
     @Volatile private var rumbleQueued = false
@@ -132,6 +133,7 @@ internal class CommonSession(
     }
 
     private fun onReport(report: ByteArray) {
+        buttonBytesLog.onReport(report)
         PacketParser.parse(report, side())?.let { input ->
             linkStats.onReport(input.packetId)
             onInput(input)
