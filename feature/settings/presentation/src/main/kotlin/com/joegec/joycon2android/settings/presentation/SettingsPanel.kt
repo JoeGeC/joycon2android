@@ -27,6 +27,7 @@ fun SettingsPanel(
     onLaunchOnMainScreenToggle: (Boolean) -> Unit,
     lowBatteryActions: LowBatteryActions,
     onConnectionLossNotificationToggle: (Boolean) -> Unit,
+    problemReport: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -102,6 +103,7 @@ fun SettingsPanel(
                 warning = shizukuWarning(state),
             )
         }
+        SettingsSection { problemReport() }
     }
 }
 

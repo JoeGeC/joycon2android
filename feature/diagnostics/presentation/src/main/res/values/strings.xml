@@ -1,0 +1,9 @@
+<resources>
+    <string name="problem_report_title">Problem report</string>
+    <string name="problem_report_description">Experiencing an issue? Please download the logs and attach to a new issue on GitHub.</string>
+    <string name="problem_report_logs">Logs</string>
+    <string name="problem_report_github">GitHub</string>
+    <string name="problem_report_saved">Saved to Downloads as %1$s</string>
+    <string name="problem_report_storage_denied">Allow storage access to save the logs.</string>
+    <string name="problem_report_save_failed">Couldn\'t save the logs.</string>
+</resources>

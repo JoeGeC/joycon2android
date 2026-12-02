@@ -28,6 +28,9 @@ import com.joegec.joycon2android.settings.presentation.SettingsViewModel
 import com.joegec.joycon2android.ui.components.EndDrawer
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
+import com.joegec.joycon2android.ui.components.SwipeableSnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,6 +46,9 @@ import com.joegec.joycon2android.buttonmapping.presentation.ControllerMappingScr
 import com.joegec.joycon2android.buttonmapping.presentation.ControllerMappingViewModel
 import com.joegec.joycon2android.buttonmapping.presentation.DeviceKeyWarnings
 import com.joegec.joycon2android.buttonmapping.presentation.MappingActions
+import com.joegec.joycon2android.diagnostics.presentation.ProblemReportEvents
+import com.joegec.joycon2android.diagnostics.presentation.ProblemReportSetting
+import com.joegec.joycon2android.diagnostics.presentation.ProblemReportViewModel
 import com.joegec.joycon2android.dsu.presentation.DsuViewModel
 import com.joegec.joycon2android.gamepad.presentation.GamepadViewModel
 import com.joegec.joycon2android.ui.Joycon2ViewModel
@@ -129,6 +135,14 @@ class MainActivity : ComponentActivity() {
             initializer {
                 val c = (application as JoyconApplication).container
                 NotificationOnboardingViewModel(c.observeNotificationOnboardingSeen, c.markNotificationOnboardingSeen)
+            }
+        }
+    }
+    private val problemReportViewModel: ProblemReportViewModel by viewModels {
+        viewModelFactory {
+            initializer {
+                val c = (application as JoyconApplication).container
+                ProblemReportViewModel(c.needsStoragePermission, c.saveProblemReport, c.getNewIssueUrl)
             }
         }
     }
@@ -376,37 +390,54 @@ class MainActivity : ComponentActivity() {
         val lowBatteryAlert by settingsViewModel.lowBatteryAlert.collectAsState()
         val notificationsAllowed by viewModel.notificationsAllowed.collectAsState()
         val connectionLossNotification by settingsViewModel.connectionLossNotification.collectAsState()
+        val settingsSnackbar = remember { SnackbarHostState() }
         val mainScreenLaunchAvailable = remember {
             (application as JoyconApplication).container.deviceScreens.canLaunchOnMainScreen()
         }
         EndDrawer(
             drawerState = drawerState,
             drawerContent = {
-                SettingsPanel(
-                    state = SettingsPanelState(
-                        viewMode,
-                        outputSettings,
-                        shizukuAvailable = shizukuAvailable,
-                        showTips = showTips,
-                        warnUnsavedMapping = warnUnsavedMapping,
-                        mainScreenLaunchAvailable = mainScreenLaunchAvailable,
-                        launchOnMainScreen = launchOnMainScreen,
-                        lowBatteryAlert = lowBatteryAlert,
-                        notificationsAllowed = notificationsAllowed,
-                        connectionLossNotification = connectionLossNotification,
-                    ),
-                    onViewModeChange = viewModel::setViewMode,
-                    onFasterUpdatesToggle = settingsViewModel::toggleFasterUpdates,
-                    onBlockDeviceMotionToggle = settingsViewModel::toggleBlockDeviceMotion,
-                    onShowTipsToggle = settingsViewModel::toggleShowTips,
-                    onWarnUnsavedMappingToggle = settingsViewModel::toggleWarnUnsavedMapping,
-                    onLaunchOnMainScreenToggle = settingsViewModel::toggleLaunchOnMainScreen,
-                    lowBatteryActions = lowBatteryActions,
-                    onConnectionLossNotificationToggle = ::toggleConnectionLossNotification,
-                )
+                Box(Modifier.fillMaxSize()) {
+                    SettingsPanel(
+                        state = SettingsPanelState(
+                            viewMode,
+                            outputSettings,
+                            shizukuAvailable = shizukuAvailable,
+                            showTips = showTips,
+                            warnUnsavedMapping = warnUnsavedMapping,
+                            mainScreenLaunchAvailable = mainScreenLaunchAvailable,
+                            launchOnMainScreen = launchOnMainScreen,
+                            lowBatteryAlert = lowBatteryAlert,
+                            notificationsAllowed = notificationsAllowed,
+                            connectionLossNotification = connectionLossNotification,
+                        ),
+                        onViewModeChange = viewModel::setViewMode,
+                        onFasterUpdatesToggle = settingsViewModel::toggleFasterUpdates,
+                        onBlockDeviceMotionToggle = settingsViewModel::toggleBlockDeviceMotion,
+                        onShowTipsToggle = settingsViewModel::toggleShowTips,
+                        onWarnUnsavedMappingToggle = settingsViewModel::toggleWarnUnsavedMapping,
+                        onLaunchOnMainScreenToggle = settingsViewModel::toggleLaunchOnMainScreen,
+                        lowBatteryActions = lowBatteryActions,
+                        onConnectionLossNotificationToggle = ::toggleConnectionLossNotification,
+                        problemReport = { ProblemReport(settingsSnackbar) },
+                    )
+                    SwipeableSnackbarHost(settingsSnackbar, Modifier.align(Alignment.BottomCenter))
+                }
             },
             containerColor = Background,
             content = content,
+        )
+    }
+
+    @Composable
+    private fun ProblemReport(snackbarHostState: SnackbarHostState) {
+        val state by problemReportViewModel.state.collectAsState()
+        ProblemReportEvents(problemReportViewModel.events, snackbarHostState)
+        ProblemReportSetting(
+            state,
+            onDownloadLogs = problemReportViewModel::downloadLogs,
+            onStorageDenied = problemReportViewModel::storageDenied,
+            onOpenNewIssue = problemReportViewModel::openNewIssue,
         )
     }
 

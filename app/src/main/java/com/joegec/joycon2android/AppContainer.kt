@@ -90,6 +90,10 @@ import com.joegec.joycon2android.session.ObserveSessionUseCase
 import com.joegec.joycon2android.session.SessionCoordinator
 import com.joegec.joycon2android.session.SetControllerTypeUseCase
 import com.joegec.joycon2android.session.UnassignControllerUseCase
+import com.joegec.joycon2android.diagnostics.GetNewIssueUrlUseCase
+import com.joegec.joycon2android.diagnostics.NeedsStoragePermissionUseCase
+import com.joegec.joycon2android.diagnostics.ProblemReports
+import com.joegec.joycon2android.diagnostics.SaveProblemReportUseCase
 import com.joegec.joycon2android.dsu.DisableDsuUseCase
 import com.joegec.joycon2android.dsu.DsuRepository
 import com.joegec.joycon2android.dsu.DsuServer
@@ -504,6 +508,11 @@ class AppContainer(context: Context) {
         combine(runningConsoles, activeBodies, ::Pair)
             .flatMapLatest { (consoles, bodies) -> observe(consoles, bodies) }
             .stateIn(scope, SharingStarted.Eagerly, emptyMap())
+
+    private val problemReports = ProblemReports(appContext)
+    val needsStoragePermission = NeedsStoragePermissionUseCase(problemReports)
+    val saveProblemReport = SaveProblemReportUseCase(problemReports)
+    val getNewIssueUrl = GetNewIssueUrlUseCase(problemReports)
 
     // --- Updates ---
     private val skippedVersions: SkippedVersionRepository = UpdatePreferencesDataStore(appContext)

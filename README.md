@@ -142,6 +142,9 @@ The gear at the top right opens the settings panel:
   smoother motion and quicker buttons, at a battery cost. Applies while the output is on.
 - **Ignore this device's motion in Eden** (on by default, needs Shizuku) — stops Eden mixing this
   device's gyro into Player 1. Lifted when the Output card is off.
+- **Problem report** — **Logs** saves a text file to Downloads (Android 9 and older ask for storage
+  access first) with the app's last crash, why Android last closed it, and its recent log. **GitHub** opens
+  a bug report with your app version and device filled in; drag the file into it. The log includes your controllers' Bluetooth addresses.
 
 ### 5. Set up your emulator
 
@@ -352,6 +355,7 @@ shoulder buttons its body lacks.
 | Controller not found | Hold SYNC again and move closer. A press on a controller synced to a Switch isn't enough: hold SYNC until the lights sweep |
 | Controller not found (Android 11 or older, Fire tablets) | Turn Location on and allow the app Location: before Android 12, Bluetooth scans find nothing without it. The app shows a banner when either is off |
 | Controller shows as the wrong type (stick turned sideways, no right stick) | Tap its type at the top of its card, pick the right one, then assign it |
+| The app closes by itself | Open it again, then Settings (gear, top right) → **Problem report** → **Logs**, then tap **GitHub** and attach the file from Downloads to a new issue |
 | Controller stops responding | Press SYNC and reconnect; wait a moment if it stays silent |
 | Missed presses or sticks that lag further from the device | Keep **Faster controller updates** on, and put the device's Wi-Fi on 5 GHz: 2.4 GHz Wi-Fi shares the radio with Bluetooth. |
 | Widget on Cocoon's second screen stops updating or keeps spinning (AYN Thor) | Go Home on the top screen: Cocoon updates widgets only while it's on the top screen. If it still spins (after adding the widget, or updating the app), force-stop Cocoon in Android's app settings |

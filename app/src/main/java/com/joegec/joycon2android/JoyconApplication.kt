@@ -1,6 +1,7 @@
 package com.joegec.joycon2android
 
 import android.app.Application
+import com.joegec.joycon2android.diagnostics.CrashRecorder
 
 class JoyconApplication : Application() {
 
@@ -9,6 +10,7 @@ class JoyconApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashRecorder.install(this)
         container = AppContainer(this)
     }
 }

@@ -78,6 +78,6 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Logcat output
-      description: If you can, `adb logcat` filtered to the app. Paste as-is; it will be formatted.
+      label: Logs
+      description: In the app, Settings → Problem report → **Logs** saves a file to Downloads; drag it here. Opened from the app's **GitHub** button, this already holds the last crash.
       render: text

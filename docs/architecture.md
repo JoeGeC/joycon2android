@@ -3,7 +3,7 @@
 How the app is structured. To add or change a feature, follow [adding-a-feature.md](adding-a-feature.md).
 
 A single-activity Compose app, split into Gradle modules by **feature × layer**. Each feature
-(`connection`, `assignment`, `gamepad`, `dsu`, `update`, `settings`) has up to three modules — `domain`, `data`,
+(`connection`, `assignment`, `gamepad`, `dsu`, `update`, `settings`, `output`, `diagnostics`) has up to three modules — `domain`, `data`,
 `presentation` — over shared `:core` modules and a thin `:app` that wires them together. The split
 *enforces* the dependency rules at compile time: presentation and data share only domain, so a
 ViewModel cannot reach a repository implementation.
@@ -25,7 +25,7 @@ ViewModel cannot reach a repository implementation.
 | `:app` | `com.android.application` | every feature module + all `:core` |
 | `:konsist` | `joycon.kotlin.jvm` (test-only) | — (scans the whole project) |
 
-…for each feature `<f>` ∈ { `connection`, `assignment`, `gamepad`, `dsu`, `update`, `settings`, `output` }.
+…for each feature `<f>` ∈ { `connection`, `assignment`, `gamepad`, `dsu`, `update`, `settings`, `output`, `diagnostics` }.
 
 ¹ `assignment:data` is pure Kotlin (`joycon.kotlin.jvm`) — it has no Android dependencies.
 
@@ -35,7 +35,8 @@ that shared leaf; no feature depends on another.
 
 `output:domain` also depends on `:core:buttonmapping:domain`, for the `Console` each mode maps.
 
-³ Not `update`, which only reads GitHub's releases API and hands an APK to the system installer.
+³ Not `update`, which only reads GitHub's releases API and hands an APK to the system installer,
+nor `diagnostics`, which reads only Android's records of the app.
 
 Per-module Gradle config (compileSdk, Java 11, Compose, test options) lives in three convention
 plugins in `build-logic/convention/` ([which to use](adding-a-feature.md#the-convention-plugins)).
@@ -144,6 +145,22 @@ One **Output** card picks what's being played (`Playing`), and the app picks the
   its first write): the Mouse & keys tab running stays Mouse & keys; Eden on either tab is Switch, with motion if it
   was on Motion; Dolphin is Wii from Motion and GameCube from the gamepad; Other is Other emulator from
   Motion and Android from the gamepad. With no tab running, the tab in view decides.
+
+## Problem reports
+
+`:feature:diagnostics` gathers what a player attaches to a bug report, as a text file. **Logs** in
+Settings writes it to Downloads: through `MediaStore.Downloads` from Android 10, and below that straight
+to the folder, asking for `WRITE_EXTERNAL_STORAGE` (declared up to API 28) on the tap. **GitHub** opens
+the bug form with the app version, device, Android version and the last crash's first 2,000 characters
+filled in (`NewIssueLink`, by field id). A link can't attach a file, so the player drags the log in.
+
+| Section | Source |
+|---|---|
+| Last crash | `CrashRecorder`, the default uncaught-exception handler from `JoyconApplication.onCreate`, saves the stack trace to `files/diagnostics/last-crash.txt`, then hands on to Android's |
+| Recent exits | `ActivityManager.getHistoricalProcessExitReasons` (Android 11+): crash, ANR, low-memory kill and so on, with memory use; an ANR's trace too |
+| Recent log | `logcat -d`, the last 3,000 `Joycon2` and `AndroidRuntime` lines. An app reads only its own lines, earlier runs' included until the buffer wraps |
+
+The log names controllers by Bluetooth address and serial, which the settings text tells the player.
 
 ## Dependency rules
 
