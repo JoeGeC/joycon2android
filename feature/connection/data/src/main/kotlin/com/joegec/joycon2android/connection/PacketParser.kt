@@ -10,6 +10,9 @@ import java.nio.ByteOrder
 
 object PacketParser {
 
+    // The packet id is the controller's millisecond clock: docs/protocol.md#packet-layout
+    const val PACKET_ID_MASK = 0xFFFFFF
+
     private const val MIN_PACKET_SIZE = 0x3B
     private const val TRIGGER_LEFT = 0x3C
     private const val TRIGGER_RIGHT = 0x3D

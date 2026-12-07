@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothStatusCodes
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import com.joegec.joycon2android.model.JoyconInput
 import com.joegec.joycon2android.model.Rumble
@@ -51,6 +52,13 @@ internal class CommonSession(
     private val rumbleEncoder = channel.rumbleEncoder()
     private val rumbleStream = RumbleStream(::sendRumble)
     private val linkStats = LinkStats { summary -> Log.i(TAG, "[${side()}] $summary") }
+    private val interval = AdaptiveInterval(
+        scheduler = scheduler,
+        clock = SystemClock::elapsedRealtime,
+        requestFastest = { logPriority("7.5 ms", ConnectionInterval.requestFastest(gatt)) },
+        requestFast = { logPriority("15 ms", gatt.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)) },
+        log = { line -> Log.i(TAG, "[${side()}] $line") },
+    )
     private val buttonBytesLog = ButtonBytesLog { line -> Log.v(TAG, "[${side()}] $line") }
 
     // A frame still queued is dropped, so a slow link falls behind by one frame, not a backlog.
@@ -76,6 +84,7 @@ internal class CommonSession(
     override fun stop() {
         rumbleStream.set(Rumble.OFF)
         led.stop()
+        interval.setEnabled(false)
         ready = false
     }
 
@@ -124,18 +133,19 @@ internal class CommonSession(
     private fun writeRumble(packet: ByteArray): Boolean = channel.vibration?.let { write(it, packet) } ?: false
 
     override fun setHighPriority(enabled: Boolean) {
-        val accepted = if (enabled) {
-            ConnectionInterval.requestFastest(gatt)
-        } else {
-            gatt.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_BALANCED)
-        }
-        Log.i(TAG, "[${side()}] Connection priority high=$enabled accepted=$accepted")
+        interval.setEnabled(enabled)
+        if (!enabled) logPriority("balanced", gatt.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_BALANCED))
+    }
+
+    private fun logPriority(requested: String, accepted: Boolean) {
+        Log.i(TAG, "[${side()}] Connection interval $requested accepted=$accepted")
     }
 
     private fun onReport(report: ByteArray) {
         buttonBytesLog.onReport(report)
         PacketParser.parse(report, side())?.let { input ->
             linkStats.onReport(input.packetId)
+            interval.onReport(input.packetId)
             onInput(input)
         }
         if (!ledSentAfterFirstPacket && ready) {

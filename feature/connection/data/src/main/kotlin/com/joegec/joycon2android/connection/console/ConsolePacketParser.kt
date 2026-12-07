@@ -19,6 +19,9 @@ internal object ConsolePacketParser {
     private const val BLOCK_WITH_ACCEL = 0x1C
     private const val AXIS_STRIDE = 4
     private const val AXES = 3
+    private const val CLOCK_WORD = 4
+    private const val BLOCK_TYPE_IN_WORD = 3
+    private const val BLOCK_TYPE_WITH_CLOCK = 0x0C
     private val NO_AXES = IntArray(AXES)
 
     private val rightButtons = listOf(
@@ -51,6 +54,14 @@ internal object ConsolePacketParser {
     )
 
     fun counter(report: ByteArray): Int = report[0].toInt() and 0xFF
+
+    /** The motion block's uint24 timestamp, unit unmeasured: docs/protocol.md#motion-block */
+    fun motionClock(report: ByteArray, side: Side): Int? {
+        val block = if (side == Side.LEFT) MOTION_LEFT else MOTION_RIGHT
+        if (report.size < block + CLOCK_WORD || u8(report, block - 1) < CLOCK_WORD) return null
+        if (u8(report, block + BLOCK_TYPE_IN_WORD) != BLOCK_TYPE_WITH_CLOCK) return null
+        return u8(report, block) or (u8(report, block + 1) shl 8) or (u8(report, block + 2) shl 16)
+    }
 
     fun parse(report: ByteArray, side: Side, packetId: Int): JoyconInput? {
         if (report.size < MIN_REPORT_SIZE) return null

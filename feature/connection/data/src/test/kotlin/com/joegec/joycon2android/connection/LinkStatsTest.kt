@@ -19,7 +19,7 @@ class LinkStatsTest {
         arrive(atMs = 100, controllerMs = 1_100) // 55 ms lost on the controller's clock
 
         assertEquals(
-            listOf("Link: 5 reports in 100 ms, longest wait 60 ms, longest gap on the controller's clock 55 ms, 1 bunched"),
+            listOf("Link: 5 reports in 100 ms, longest wait 60 ms, 1 bunched, longest gap on the controller's clock 55 ms"),
             logged,
         )
     }

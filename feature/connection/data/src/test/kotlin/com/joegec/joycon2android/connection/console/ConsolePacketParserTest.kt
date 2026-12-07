@@ -113,5 +113,23 @@ class ConsolePacketParserTest {
         assertEquals(2, ConsolePacketParser.counter(restingRight))
     }
 
+    @Test
+    fun `reads the motion block's clock`() {
+        assertEquals(0x0186FF, ConsolePacketParser.motionClock(flatRight, Side.RIGHT))
+        assertEquals(0x018EFC, ConsolePacketParser.motionClock(flatLeft, Side.LEFT))
+    }
+
+    @Test
+    fun `a report cut short of the motion block has no clock`() {
+        assertNull(ConsolePacketParser.motionClock(restingRight, Side.RIGHT))
+    }
+
+    @Test
+    fun `a motion block of another type has no clock`() {
+        val otherType = flatRight.copyOf().apply { this[0x13] = 0x0F }
+
+        assertNull(ConsolePacketParser.motionClock(otherType, Side.RIGHT))
+    }
+
     private fun hex(value: String) = value.split(" ").map { it.toInt(16).toByte() }.toByteArray()
 }

@@ -440,7 +440,7 @@ per side at init.
 
 | Word | Contents |
 |---|---|
-| `0x00` | timestamp, climbing steadily even at rest, then a block type at `0x03` — `0x0C` here |
+| `0x00` | uint24 timestamp, climbing steadily even at rest, unit unmeasured ([`Link:` line](#link-quality)); then a block type at `0x03` — `0x0C` here |
 | `0x04`, `0x08`, `0x0C` | a dead-reckoned estimate in world coordinates, not raw sensor data |
 | `0x10`, `0x14`, `0x18` | accel x, y, z: int16 in each word's **high half**, low half always zero, 4096 = 1 g |
 | `0x1C` | two spare bytes, always zero — the block ends here |
@@ -534,6 +534,8 @@ SYNC in ~6 s (5.9 s and 6.8 s, RedMagic Astra, 2026-10-05).
 ## Connection interval
 
 High priority (**Faster controller updates**) asks every controller for 7.5 ms, the LE minimum.
+A common-channel controller drops to 15 ms while its reports [fall behind](#falling-behind).
+Off asks for balanced.
 
 - `ConnectionInterval` calls the hidden `BluetoothGatt.requestLeConnectionUpdate` through
   HiddenApiBypass, because the method is on the blocked list. It falls back to
@@ -551,20 +553,49 @@ Further from the device (~1.5 m, AYN Thor, 2026-11), presses go missing and stic
 release. A notification is acknowledged at the link layer, so interference delays reports rather than
 losing them, until the controller's own queue overflows.
 
-**`LinkStats`** logs one line per controller every 5 s (`adb logcat -s Joycon2 | grep Link:`):
+**`LinkStats`** (common channel) and **`ConsoleLinkStats`** (console protocol) log one line per
+controller every 5 s (`adb logcat -s Joycon2 | grep Link:`). Both start with `ArrivalWindow`'s fields:
 
 | Field | Reads as |
 |---|---|
-| reports | the report rate; ~133 per second at 7.5 ms, ~67 at 15 ms |
+| reports in … ms | the report rate; ~133 per second at 7.5 ms, ~67 at 15 ms on the common channel |
 | longest wait | the longest gap between arrivals: how long the sticks stayed stale |
-| longest gap on the controller's clock | over the interval, reports the controller never sent: lost |
 | bunched | reports arriving < 3 ms after the one before: queued behind a resend |
+| longest gap on the controller's clock | common only. Over the interval, reports the controller never sent: lost |
+| lost by the counter | console only. Reports skipped by the 8-bit counter |
+| motion clock +N | console only. How far the [motion block](#motion-block)'s word `0x00` advanced over the window |
 
-A long wait with a short controller gap is a late link; a long controller gap is a lossy one.
+A long wait with nothing lost is a late link; lost reports are a lossy one.
+
+The console protocol has no millisecond clock, so it doesn't [back off](#falling-behind). `motion clock`
+against the window's ms gives that word's unit; if it holds steady across windows and intervals, it
+can drive `LinkBacklog`.
 
 **`PressHold`** keeps a press published for at least 34 ms (two 60 fps frames). Reports that queue
 behind a resend arrive together, and every hop from `JoyconConnection.input` to the game is a
 conflated `StateFlow`, so a press and its release in one bunch would otherwise never be seen.
+
+## Falling behind
+
+On a Galaxy Tab S9 (Android 16, Pro Controller, 2026-12) at 7.5 ms, reports sometimes arrive in
+stalls of up to 2 s, or run a standing backlog of 200–300 ms for 30 s, with none lost. At 15 ms the
+same setup plays without lag. The controller sends one report per connection event, so a backlog
+drains only when the radio carries more than one report per event.
+
+**`LinkBacklog`** measures lateness as arrival time minus the controller's clock (the packet id),
+against the lowest such offset over the last 5–10 s. Reports more than 50 ms over it are late, timed
+from when the first late one was due.
+
+**`AdaptiveInterval`** (common channel only):
+
+| Event | Action |
+|---|---|
+| Reports late for 500 ms at 7.5 ms | ask for 15 ms (`CONNECTION_PRIORITY_HIGH`), log `Reports late for` |
+| Retry timer fires | ask for 7.5 ms again, log `Retrying 7.5 ms` |
+| Falling behind again | the retry wait doubles: 30 s, 60 s … 8 min |
+| 5 min at 7.5 ms without falling behind | the next wait starts at 30 s again |
+
+The baseline forgets a standing backlog after 5–10 s, so it must be caught within that time.
 
 ## Android BLE gotchas
 

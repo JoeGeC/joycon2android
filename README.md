@@ -139,7 +139,8 @@ The gear at the top right opens the settings panel:
   when the app offers to start the emulator after setup, it opens on the main screen instead of the
   one this app is on.
 - **Faster controller updates** (on by default) — Joy-Cons send input about twice as often, for
-  smoother motion and quicker buttons, at a battery cost. Applies while the output is on.
+  smoother motion and quicker buttons, at a battery cost. Applies while the output is on. A
+  controller whose input starts arriving late drops to a slower rate for a while on its own.
 - **Ignore this device's motion in Eden** (on by default, needs Shizuku) — stops Eden mixing this
   device's gyro into Player 1. Lifted when the Output card is off.
 - **Problem report** — **Logs** saves a text file to Downloads (Android 9 and older ask for storage

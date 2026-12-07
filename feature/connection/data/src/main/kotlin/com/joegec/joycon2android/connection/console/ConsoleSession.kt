@@ -42,6 +42,7 @@ internal class ConsoleSession(
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "console-$label") }
     private val transport = ConsoleTransport(gatt, channel, label, ops)
     private val linkHolder = LinkHolder(gatt.device, label)
+    private val linkStats = ConsoleLinkStats { summary -> Log.i(TAG, "[$label] $summary") }
 
     @Volatile private var stopped = false
     @Volatile private var ledBitmask = initialLedBitmask
@@ -130,6 +131,7 @@ internal class ConsoleSession(
         val counter = ConsolePacketParser.counter(report)
         packetId += if (lastCounter < 0) 1 else (counter - lastCounter + 256) % 256
         lastCounter = counter
+        linkStats.onReport(counter, ConsolePacketParser.motionClock(report, channel.side))
         ConsolePacketParser.parse(report, channel.side, packetId)?.let(onInput)
     }
 
