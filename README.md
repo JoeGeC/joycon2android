@@ -371,6 +371,7 @@ shoulder buttons its body lacks.
 | No DSUClient device in the emulator | Check the server address, restart the emulator and open a mapping screen; `adb logcat -s DsuServer` shows whether it's connecting |
 | Emulator won't detect DSU presses | Pick inputs from the list: detection never sees DSU, and grabs the virtual gamepad instead |
 | Motion aiming stutters | Settings (gear, top right): keep **Ignore this device's motion in Eden** and **Faster controller updates** on |
+| HOME or Capture does nothing in Eden | Eden only reads those buttons from Player 1: give that controller Player 1 ([why](docs/dsu-motion.md#eden-reads-home-and-capture-from-player-1-only)) |
 | Tilting the device moves the aim in Eden | Turn on **Ignore this device's motion in Eden** |
 | Joy-Con mouse doesn't move the pointer | The Output card's status must list "mouse": Mouse & keys picked, or **Use the mouse** on in the mapping, and not switched off with the player's toggle combo. Stand the Joy-Con on its rail, not its back, on a flat, non-glossy surface |
 | Pointer drifts or starts off-screen | Rest the controller for ~2 s, then press Recenter |

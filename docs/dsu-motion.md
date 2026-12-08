@@ -206,6 +206,14 @@ The override lives in `system_server` until reset or reboot, so it is lifted whe
 (Disconnect All and the service stopping included), and again at launch in case the app was killed.
 With only the virtual gamepad, Eden then has no motion source at all.
 
+## Eden reads HOME and Capture from Player 1 only
+
+Eden's system-button services (`hid_core/resources/system_buttons/home_button.cpp`,
+`capture_button.cpp`) read only `NpadIdType::Player1`, checked 2026-12-08. A HOME or Capture
+binding on players 2–4 reaches the emulated pad but nothing consumes it, so the menu never opens.
+"HOME works on one Joy-Con but not the other" is the player slot, not the DSU button bits or the
+mapping: test system buttons on Player 1.
+
 ## Dolphin Wii Remote mapping
 
 What `DolphinWiimoteConfig` writes, and why:
