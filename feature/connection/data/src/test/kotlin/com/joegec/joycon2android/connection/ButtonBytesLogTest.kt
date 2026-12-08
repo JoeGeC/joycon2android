@@ -6,10 +6,10 @@ import org.junit.Test
 class ButtonBytesLogTest {
 
     private val logged = mutableListOf<String>()
-    private val buttonLog = ButtonBytesLog { logged += it }
+    private val buttonLog = ButtonBytesLog(0x03..0x09) { logged += it }
 
-    private fun report(vararg buttonBytes: Int) = ByteArray(64).apply {
-        buttonBytes.forEachIndexed { i, b -> this[0x03 + i] = b.toByte() }
+    private fun report(vararg buttonBytes: Int, from: Int = 0x03) = ByteArray(64).apply {
+        buttonBytes.forEachIndexed { i, b -> this[from + i] = b.toByte() }
     }
 
     @Test
@@ -21,6 +21,15 @@ class ButtonBytesLogTest {
             listOf("Buttons 0x03-0x09: 00 00 00 00 00 00 00", "Buttons 0x03-0x09: 00 20 00 20 00 00 00"),
             logged,
         )
+    }
+
+    @Test
+    fun `logs only the bytes in its range`() {
+        val consoleLog = ButtonBytesLog(0x02..0x04) { logged += it }
+
+        consoleLog.onReport(report(0x01, 0x22, 0x03, 0x44, from = 0x02))
+
+        assertEquals(listOf("Buttons 0x02-0x04: 01 22 03"), logged)
     }
 
     @Test

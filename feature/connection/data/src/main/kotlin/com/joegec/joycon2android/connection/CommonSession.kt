@@ -59,7 +59,8 @@ internal class CommonSession(
         requestFast = { logPriority("15 ms", gatt.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)) },
         log = { line -> Log.i(TAG, "[${side()}] $line") },
     )
-    private val buttonBytesLog = ButtonBytesLog { line -> Log.v(TAG, "[${side()}] $line") }
+    // Buttons, back paddles and the two bytes before the left stick.
+    private val buttonBytesLog = ButtonBytesLog(0x03..0x09) { line -> Log.v(TAG, "[${side()}] $line") }
 
     // A frame still queued is dropped, so a slow link falls behind by one frame, not a backlog.
     @Volatile private var rumbleQueued = false

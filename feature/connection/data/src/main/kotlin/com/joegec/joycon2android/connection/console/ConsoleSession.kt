@@ -3,6 +3,7 @@ package com.joegec.joycon2android.connection.console
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothGatt
 import android.util.Log
+import com.joegec.joycon2android.connection.ButtonBytesLog
 import com.joegec.joycon2android.connection.ConnectionInterval
 import com.joegec.joycon2android.connection.ControllerCommands
 import com.joegec.joycon2android.connection.ControllerProtocol
@@ -43,6 +44,9 @@ internal class ConsoleSession(
     private val transport = ConsoleTransport(gatt, channel, label, ops)
     private val linkHolder = LinkHolder(gatt.device, label)
     private val linkStats = ConsoleLinkStats { summary -> Log.i(TAG, "[$label] $summary") }
+
+    // Buttons and the byte before the stick.
+    private val buttonBytesLog = ButtonBytesLog(0x02..0x04) { line -> Log.v(TAG, "[$label] $line") }
 
     @Volatile private var stopped = false
     @Volatile private var ledBitmask = initialLedBitmask
@@ -132,6 +136,7 @@ internal class ConsoleSession(
         packetId += if (lastCounter < 0) 1 else (counter - lastCounter + 256) % 256
         lastCounter = counter
         linkStats.onReport(counter, ConsolePacketParser.motionClock(report, channel.side))
+        buttonBytesLog.onReport(report)
         ConsolePacketParser.parse(report, channel.side, packetId)?.let(onInput)
     }
 
