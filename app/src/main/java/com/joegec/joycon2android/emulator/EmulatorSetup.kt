@@ -14,6 +14,7 @@ import com.joegec.joycon2android.dsu.emulator.DolphinDsuConfig
 import com.joegec.joycon2android.dsu.emulator.DolphinWiimoteConfig
 import com.joegec.joycon2android.dsu.emulator.EdenDsuConfig
 import com.joegec.joycon2android.dsu.DsuConfig
+import com.joegec.joycon2android.emulatorconfig.DolphinPadInputs
 import com.joegec.joycon2android.emulatorconfig.DolphinPaths
 import com.joegec.joycon2android.emulatorconfig.EdenPaths
 import com.joegec.joycon2android.gamepad.emulator.DolphinGcpadConfig
@@ -153,7 +154,8 @@ class EmulatorSetup(
         val mapping = mappingLookup(Console.WIIMOTE_NUNCHUK, players)
         val configurable = players.any { DolphinWiimoteConfig.writesFor(it, motion) }
         val padIds = gamepadControllerNumbers()
-        val remotes = DolphinWiimoteConfig.merge(shell.readText(DolphinWiimoteConfig.path), players, motion, mapping)
+        val padFor = { body: PlayerBody -> padIds[body.player.index]?.let { DolphinPadInputs.device(it, body.player.index) } }
+        val remotes = DolphinWiimoteConfig.merge(shell.readText(DolphinWiimoteConfig.path), players, motion, mapping, padFor)
         val wiimoteOk = !configurable || shell.writeText(
             DolphinWiimoteConfig.path,
             DolphinWiimoteConfig.withRumble(remotes, players, motion) { body ->

@@ -148,6 +148,8 @@ import com.joegec.joycon2android.gamepad.GamepadManager
 import com.joegec.joycon2android.gamepad.GamepadOutput
 import com.joegec.joycon2android.gamepad.GamepadRepository
 import com.joegec.joycon2android.gamepad.ObserveAndroidPadLayoutsUseCase
+import com.joegec.joycon2android.gamepad.ObserveUnreadHomeUseCase
+import com.joegec.joycon2android.gamepad.UnreadHome
 import com.joegec.joycon2android.gamepad.ObserveGamepadStatusUseCase
 import com.joegec.joycon2android.gamepad.ObserveShizukuAvailabilityUseCase
 import com.joegec.joycon2android.gamepad.OnPlayerAssignedUseCase
@@ -446,6 +448,12 @@ class AppContainer(context: Context) {
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     private val observeAndroidPadLayouts = ObserveAndroidPadLayoutsUseCase(observeControllerMapping)
+    private val observeUnreadHome = ObserveUnreadHomeUseCase(observeControllerMapping)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val unreadHome: StateFlow<UnreadHome> = combine(console, activeBodies, ::Pair)
+        .flatMapLatest { (console, bodies) -> observeUnreadHome(console, bodies) }
+        .stateIn(scope, SharingStarted.Eagerly, UnreadHome.NONE)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val androidPadLayouts: StateFlow<Map<PlayerNumber, AndroidPadLayout>> = combine(console, activeBodies, ::Pair)
@@ -500,7 +508,7 @@ class AppContainer(context: Context) {
 
     private fun GamepadFrame.forGame(): GamepadFrame {
         val marked = edenSingleJoycons.markedFor(console.value, state)
-        return copy(state = marked, remapped = androidPadLayouts.value[marked.player]?.padFor(marked))
+        return unreadHome.value.withheldFrom(copy(state = marked, remapped = androidPadLayouts.value[marked.player]?.padFor(marked)))
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

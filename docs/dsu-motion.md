@@ -219,6 +219,8 @@ mapping: test system buttons on Player 1.
 What `DolphinWiimoteConfig` writes, and why:
 
 - **Swing is bound only with [Thrusts](#thrusts)** on.
+- **Each button also reads the player's pad**, so Dolphin keeps the pad's presses from Android
+  ([why](virtual-gamepad.md#buttons-dolphin-leaves)).
 - **The Nunchuk reads another pad.** Dolphin splits a control on its last colon, so
   `DSUClient/<slot>/Joycon2:Accel Up` reads the second hand's slot. A real Nunchuk has no gyro.
 - **A remote no player uses is disconnected** (`Source = 0`) if it still reads our server. Left

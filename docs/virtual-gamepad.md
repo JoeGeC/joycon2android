@@ -202,6 +202,8 @@ button the code whose keycode carries its own name:
 - **A button no app handles falls back to a key** (`Generic.kcm`): A, Capture, GL, GR, C, + and the
   stick clicks to `DPAD_CENTER` (select), B to Back, X to Delete, Y to Space, − to Menu, Home to Home.
   An app can't change it: a device's own map lives in `/system`, `/vendor` or `/data/system`.
+  So Back and Home work around the device, and leak into a game that leaves them unread
+  ([Dolphin](#buttons-dolphin-leaves)).
 - **D-pad** is the hat (`AXIS_HAT_X` 15, `AXIS_HAT_Y` 16), one direction winning a conflict. Sticks
   are axes 0/1 (left) and 11/14 (right). Eden's config uses numeric keycodes; Dolphin's uses names (`Button L2` = ZL,
   `Select` = −, …).
@@ -293,6 +295,26 @@ The shell's `input keyevent`, once per press, stands in for the keyboard only if
   Print Screen usage on the pad took no screenshot; on the [keyboard](#keyboard) it does.
 - **Android handles `HOME` itself** and never passes it to the app in front, so a bound Home always
   leaves the game.
+
+## Buttons Dolphin leaves
+
+Dolphin takes a pad key only if a binding read that input in the last second
+(`dispatchKeyEventNative`, `ACTIVE_INPUT_TIMEOUT`); any other key falls back to Android. An unread B
+is Back, which opens and closes Dolphin's in-game menu (held, stops emulation), and an unread Home
+leaves Dolphin. So setup makes Dolphin read the pad's buttons, and the pad holds back a Home it can't:
+
+| Playing | Pad buttons |
+|---|---|
+| Wii | Each remote button binds the pad's button as well as DSU's (`` `PS` \| `Android/<id>/Joy-Con Virtual Gamepad <n>:Mode` ``), for every [written](dsu-motion.md#dolphin-wii-remote-mapping) remote with a pad up at setup. Sticks stay on DSU |
+| GameCube | Bound as mapped. An unbound Home (a pair's default) is held back (`UnreadHome`) |
+
+- **Only while a game runs.** Dolphin's game list and other apps still get Back and Home, and with
+  Dolphin's menu open it passes every key on, so B closes the menu.
+- **Home is held back** on either console when the mapping binds nothing to what the pad sends as
+  Home, for a player setup writes; a Pro Controller's section is the player's own. Bound in the
+  [Android section](#android-keys), Home still goes Home.
+- **Only bound buttons are read.** Any other but Home still takes its [fallback](#buttons-and-keycodes)
+  mid-game. Until Auto set up writes the pad's bindings, a Wii Remote reads DSU alone.
 
 ## Android games
 
@@ -428,7 +450,7 @@ click: while it is held, Dolphin reports the analog value as full.
 
 ## Emulator config
 
-- **Dolphin's names** for each Android keycode and hat direction (`DolphinGcpadConfig`) are
+- **Dolphin's names** for each Android keycode and hat direction (`DolphinPadInputs`) are
   captured from a real mapping, not derived.
 - **Every stick direction is its own Dolphin input**, so a stick target can mix tilts and buttons
   freely without the tilts losing their analog range.

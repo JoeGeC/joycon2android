@@ -83,7 +83,7 @@ class DolphinWiimoteConfigTest {
         val pair = PlayerState(PlayerNumber.P1, left = joycon(Side.LEFT), right = joycon(Side.RIGHT))
         val mapping = defaultWiimoteMapping(JoyconSide.DUAL) + mapOf("NunchukStick_UP" to "Up")
 
-        val result = DolphinWiimoteConfig.merge(null, listOf(pair), { unscaled }) { mapping }
+        val result = DolphinWiimoteConfig.merge(null, listOf(pair), { unscaled }, { mapping })
 
         assertTrue(result.contains("Nunchuk/Stick/Up = `Pad N`"))
         assertTrue(result.contains("Nunchuk/Stick/Down = `Left Y-`"))
@@ -94,7 +94,7 @@ class DolphinWiimoteConfigTest {
         val mapping = defaultWiimoteMapping(JoyconSide.RIGHT) + mapOf("NunchukStick_UP" to "X", "NunchukStick_DOWN" to "B")
         val player = listOf(PlayerState(PlayerNumber.P1, right = joycon(Side.RIGHT)))
 
-        val result = DolphinWiimoteConfig.merge(null, player, { unscaled }) { mapping }
+        val result = DolphinWiimoteConfig.merge(null, player, { unscaled }, { mapping })
 
         assertTrue(result.contains("Extension = Nunchuk"))
         assertTrue(result.contains("Nunchuk/Stick/Up = `Circle`")) // physical X rotates onto A
@@ -107,7 +107,7 @@ class DolphinWiimoteConfigTest {
         val mapping = defaultWiimoteMapping(JoyconSide.RIGHT) + mapOf("Recenter" to "Plus")
         val player = listOf(PlayerState(PlayerNumber.P1, right = joycon(Side.RIGHT)))
 
-        val result = DolphinWiimoteConfig.merge(null, player, { unscaled }) { mapping }
+        val result = DolphinWiimoteConfig.merge(null, player, { unscaled }, { mapping })
 
         assertTrue(result.contains("IMUIR/Recenter = `Options`"))
     }
@@ -117,7 +117,7 @@ class DolphinWiimoteConfigTest {
         val mapping = defaultWiimoteMapping(JoyconSide.RIGHT) + mapOf("Recenter" to "")
         val player = listOf(PlayerState(PlayerNumber.P1, right = joycon(Side.RIGHT)))
 
-        val result = DolphinWiimoteConfig.merge(null, player, { unscaled }) { mapping }
+        val result = DolphinWiimoteConfig.merge(null, player, { unscaled }, { mapping })
 
         assertFalse(result.contains("IMUIR/Recenter ="))
     }
@@ -127,7 +127,7 @@ class DolphinWiimoteConfigTest {
         val mapping = defaultWiimoteMapping(JoyconSide.RIGHT) + mapOf("DPadUp" to "RIGHT_STICK_UP|SlRight")
         val player = listOf(PlayerState(PlayerNumber.P1, right = joycon(Side.RIGHT)))
 
-        val result = DolphinWiimoteConfig.merge(null, player, { unscaled }) { mapping }
+        val result = DolphinWiimoteConfig.merge(null, player, { unscaled }, { mapping })
 
         assertTrue(result.contains("D-Pad/Up = `Left X+` | `L1`")) // SL rotates onto L held sideways
     }
@@ -393,7 +393,7 @@ class DolphinWiimoteConfigTest {
         val pair = listOf(PlayerState(PlayerNumber.P1, left = joycon(Side.LEFT), right = joycon(Side.RIGHT)))
         val mapping = defaultWiimoteMapping(JoyconSide.DUAL) + mapOf("Shake" to "R")
 
-        val result = DolphinWiimoteConfig.merge(null, pair, { unscaled }) { mapping }
+        val result = DolphinWiimoteConfig.merge(null, pair, { unscaled }, { mapping })
 
         assertTrue(result.contains("IMUAccelerometer/Up = `Accel Up` + pulse(`R1`, 0.6)"))
         assertFalse(result.contains("IMUAccelerometer/Down = `Accel Down` + pulse")) // a button has no direction
@@ -546,5 +546,53 @@ class DolphinWiimoteConfigTest {
         val result = DolphinWiimoteConfig.withRumble(merge(null, players), players, { unscaled }) { null }
 
         assertEquals(null, IniEditor.valueOf(result, "[Wiimote1]", "Rumble/Motor"))
+    }
+
+    private val padOne = "Android/7/Joy-Con Virtual Gamepad 1"
+
+    private fun mergeWithPad(players: List<PlayerState>, mapping: (PlayerBody) -> Map<String, String> = wiimoteMapping) =
+        DolphinWiimoteConfig.merge(null, players, { unscaled }, mapping) { padOne }
+
+    @Test
+    fun `a remote's buttons also read its player's pad, so Dolphin keeps the pad's presses from Android`() {
+        val pair = PlayerState(PlayerNumber.P1, left = joycon(Side.LEFT), right = joycon(Side.RIGHT))
+
+        val result = mergeWithPad(listOf(pair))
+
+        assertEquals("`Cross` | `$padOne:Button B`", IniEditor.valueOf(result, "[Wiimote1]", "Buttons/2"))
+        assertEquals("`PS` | `$padOne:Mode`", IniEditor.valueOf(result, "[Wiimote1]", "Buttons/Home"))
+        assertEquals("`Pad N` | `$padOne:Axis 16-`", IniEditor.valueOf(result, "[Wiimote1]", "D-Pad/Up"))
+    }
+
+    @Test
+    fun `a stick reads DSU alone, as its tilts take no key from Android`() {
+        val pair = PlayerState(PlayerNumber.P1, left = joycon(Side.LEFT), right = joycon(Side.RIGHT))
+
+        val result = mergeWithPad(listOf(pair))
+
+        assertEquals("`Left Y+`", IniEditor.valueOf(result, "[Wiimote1]", "Nunchuk/Stick/Up"))
+    }
+
+    @Test
+    fun `a lone Joy-Con's pad buttons are the ones it emits sideways`() {
+        val right = PlayerState(PlayerNumber.P1, right = joycon(Side.RIGHT))
+
+        val result = mergeWithPad(listOf(right))
+
+        assertEquals("`Cross` | `$padOne:Button B`", IniEditor.valueOf(result, "[Wiimote1]", "Buttons/A"))
+    }
+
+    @Test
+    fun `a Classic Controller's buttons also read the pad`() {
+        val pair = PlayerState(PlayerNumber.P1, left = joycon(Side.LEFT), right = joycon(Side.RIGHT))
+
+        val result = DolphinWiimoteConfig.merge(
+            null,
+            listOf(pair),
+            { RemoteMotion(WiiController.CLASSIC, sensitivityPercent = RemoteMotion.UNSCALED_SENSITIVITY_PERCENT) },
+            { ClassicControllerMapping.entries(it.side) },
+        ) { padOne }
+
+        assertEquals("`PS` | `$padOne:Mode`", IniEditor.valueOf(result, "[Wiimote1]", "Classic/Buttons/Home"))
     }
 }

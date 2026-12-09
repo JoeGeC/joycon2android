@@ -13,9 +13,9 @@ import com.joegec.joycon2android.buttonmapping.target.GameCubeStick
 import com.joegec.joycon2android.buttonmapping.toSourceMap
 import com.joegec.joycon2android.buttonmapping.toStickDirectionMap
 import com.joegec.joycon2android.emulatorconfig.DolphinControls
+import com.joegec.joycon2android.emulatorconfig.DolphinPadInputs
 import com.joegec.joycon2android.emulatorconfig.DolphinPaths
 import com.joegec.joycon2android.emulatorconfig.IniEditor
-import com.joegec.joycon2android.model.JoyconButton
 import com.joegec.joycon2android.model.PlayerState
 
 /** Device qualifier and name tables: docs/virtual-gamepad.md#emulator-config */
@@ -41,33 +41,6 @@ object DolphinGcpadConfig {
         GameCubeButton.DPadDown to "D-Pad/Down",
         GameCubeButton.DPadLeft to "D-Pad/Left",
         GameCubeButton.DPadRight to "D-Pad/Right",
-    )
-
-    // GR and Chat are absent: a GameCube pad has no target left for them.
-    private val ANDROID_NAMES = mapOf(
-        JoyconButton.A to "Button A",
-        JoyconButton.B to "Button B",
-        JoyconButton.Capture to "Button C",
-        JoyconButton.X to "Button X",
-        JoyconButton.Y to "Button Y",
-        JoyconButton.GL to "Button Z",
-        JoyconButton.L to "Button L1",
-        JoyconButton.R to "Button R1",
-        JoyconButton.ZL to "Button L2",
-        JoyconButton.ZR to "Button R2",
-        JoyconButton.LS to "Button L3",
-        JoyconButton.RS to "Button R3",
-        JoyconButton.Plus to "Start",
-        JoyconButton.Minus to "Select",
-        JoyconButton.Home to "Mode",
-    )
-
-    // The D-Pad target reads the hat switch instead: Axis 15 = hat X, Axis 16 = hat Y.
-    private val HAT_NAMES = mapOf(
-        JoyconButton.Up to "Axis 16-",
-        JoyconButton.Down to "Axis 16+",
-        JoyconButton.Left to "Axis 15-",
-        JoyconButton.Right to "Axis 15+",
     )
 
     private val STICK_PREFIXES = mapOf(GameCubeStick.MainStick to "Main Stick", GameCubeStick.CStick to "C-Stick")
@@ -146,7 +119,7 @@ object DolphinGcpadConfig {
     ): String? {
         if (!player.isSetUpByApp) return null
         val side = player.joyconSide() ?: return null
-        val device = "Device = Android/$deviceId/Joy-Con Virtual Gamepad $index"
+        val device = "Device = ${DolphinPadInputs.device(deviceId, index)}"
         val bindings = lines(side, mappingFor(PlayerBody(player.player, side)))
         val boundSticks = STICK_PREFIXES.values.filter { prefix -> bindings.any { it.startsWith("$prefix/") } }
         val calibration = calibrationFor(existing, sectionFor(index), boundSticks)
@@ -175,7 +148,7 @@ object DolphinGcpadConfig {
             ?.joinToString(" | ") { "`$it`" }
 
     private fun specFor(side: JoyconSide, source: MappingSource): String? = when (source) {
-        is MappingSource.Button -> source.button.emittedFor(side)?.let { ANDROID_NAMES[it] ?: HAT_NAMES[it] }
+        is MappingSource.Button -> source.button.emittedFor(side)?.let(DolphinPadInputs::nameOf)
         is MappingSource.Stick -> tiltSpec(source.emittedStick(side), source.direction)
     }
 

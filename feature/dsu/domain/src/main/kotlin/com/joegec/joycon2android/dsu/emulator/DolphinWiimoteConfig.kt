@@ -12,13 +12,17 @@ import com.joegec.joycon2android.buttonmapping.toSourceMap
 import com.joegec.joycon2android.buttonmapping.toStickDirectionMap
 import com.joegec.joycon2android.dsu.DsuSlots
 import com.joegec.joycon2android.emulatorconfig.DolphinControls
+import com.joegec.joycon2android.emulatorconfig.DolphinPadInputs
 import com.joegec.joycon2android.emulatorconfig.DolphinPaths
 import com.joegec.joycon2android.emulatorconfig.IniEditor
 import com.joegec.joycon2android.model.PlayerState
 import java.math.BigDecimal
 import kotlin.math.abs
 
-/** What it writes and why: docs/dsu-motion.md#dolphin-wii-remote-mapping */
+/**
+ * What it writes and why: docs/dsu-motion.md#dolphin-wii-remote-mapping. [merge]'s `padFor` names
+ * each player's pad, which then binds its buttons too: docs/virtual-gamepad.md#buttons-dolphin-leaves
+ */
 object DolphinWiimoteConfig {
     val path = DolphinPaths.config("WiimoteNew.ini")
 
@@ -105,6 +109,7 @@ object DolphinWiimoteConfig {
         flicks: Boolean,
         sideways: Boolean,
         bound: List<MappingSource>?,
+        pad: String?,
     ): String? {
         val (own, opposite) = TRICK_AXES[control] ?: return null
         val flick = if (flicks) {
@@ -112,7 +117,7 @@ object DolphinWiimoteConfig {
         } else {
             null
         }
-        val pressed = bound?.takeIf { control == UP }?.let { DolphinDsuInputs.expressionFor(side, sideways, it) }
+        val pressed = bound?.takeIf { control == UP }?.let { DolphinDsuInputs.expressionFor(side, sideways, it, pad) }
         return listOfNotNull(flick, pressed).takeIf { it.isNotEmpty() }?.joinToString(" | ")
     }
 
@@ -125,13 +130,14 @@ object DolphinWiimoteConfig {
         side: JoyconSide,
         motion: RemoteMotion,
         bound: List<MappingSource>?,
+        pad: String?,
     ): List<String> {
         val bodyInputs = bodyInputs(side, motion.heldSideways)
         return IMU_CONTROLS.map { (control, input) ->
             val read = "`${bodyInputs[input] ?: input}`"
             val boost = sensitivityBoost(control, motion.sensitivityPercent) { "`${bodyInputs["Accel $it"] ?: "Accel $it"}`" }
             val flicks = motion.controller == WiiController.SIDEWAYS_REMOTE
-            val shake = trickShake(trickTrigger(side, control, flicks, motion.heldSideways, bound))?.let { "+ $it" }
+            val shake = trickShake(trickTrigger(side, control, flicks, motion.heldSideways, bound, pad))?.let { "+ $it" }
             "$control = " + listOfNotNull(read, boost, shake).joinToString(" ")
         } + listOf("IMUIR/Enabled = True", "IMUIR/Total Yaw = $IMU_TOTAL_YAW_DEGREES")
     }
@@ -182,8 +188,9 @@ object DolphinWiimoteConfig {
         players: List<PlayerState>,
         motionFor: (PlayerBody) -> RemoteMotion,
         mappingFor: (PlayerBody) -> Map<String, String>,
+        padFor: (PlayerBody) -> String? = { null },
     ): String {
-        val sections = sections(players, motionFor, mappingFor)
+        val sections = sections(players, motionFor, mappingFor, padFor)
         return IniEditor.mergeSections(existing, StaleDolphinWiimotes.disconnected(existing, sections.keys) + sections)
     }
 
@@ -195,7 +202,7 @@ object DolphinWiimoteConfig {
         padIdFor: (PlayerBody) -> Int?,
     ): String = players.filter { writesFor(it, motionFor) }.mapNotNull { it.body() }.fold(ini) { result, body ->
         val id = padIdFor(body) ?: return@fold result
-        val pad = "Android/$id/Joy-Con Virtual Gamepad ${body.player.index}"
+        val pad = DolphinPadInputs.device(id, body.player.index)
         IniEditor.setKeys(result, "[Wiimote${body.player.index}]", mapOf("Rumble/Motor" to "`$pad:Motor 0`"))
     }
 
@@ -210,10 +217,11 @@ object DolphinWiimoteConfig {
         players: List<PlayerState>,
         motionFor: (PlayerBody) -> RemoteMotion,
         mappingFor: (PlayerBody) -> Map<String, String>,
+        padFor: (PlayerBody) -> String?,
     ): Map<String, String> {
         val secondHands = DsuSlots.secondHands(players).associate { it.state.player to it.slot }
         return players.filter { writesFor(it, motionFor) }.mapNotNull { it.body() }.associate { body ->
-            "[Wiimote${body.player.index}]" to bodyFor(body, secondHands[body.player], motionFor, mappingFor)
+            "[Wiimote${body.player.index}]" to bodyFor(body, secondHands[body.player], motionFor, mappingFor, padFor(body))
         }
     }
 
@@ -222,6 +230,7 @@ object DolphinWiimoteConfig {
         secondHandSlot: Int?,
         motionFor: (PlayerBody) -> RemoteMotion,
         mappingFor: (PlayerBody) -> Map<String, String>,
+        pad: String?,
     ): String {
         val side = body.side
         val mapping = mappingFor(body)
@@ -229,7 +238,7 @@ object DolphinWiimoteConfig {
         val header = listOf("Source = 1", "Device = DSUClient/${body.player.index - 1}/Joycon2")
         val motion = motionFor(body)
         if (motion.controller == WiiController.CLASSIC) {
-            return (header + DolphinClassicController.lines(side, mapping) + classicPointerLines(side, motion, mapping))
+            return (header + DolphinClassicController.lines(side, mapping, pad) + classicPointerLines(side, motion, mapping, pad))
                 .joinToString("\n", postfix = "\n")
         }
         val sidewaysRemote = motion.heldSideways
@@ -239,23 +248,23 @@ object DolphinWiimoteConfig {
             emptyList()
         }
         val shake = mapping.toSourceMap<WiimoteButton>()[WiimoteButton.Shake]
-        return (header + lines(side, sidewaysRemote, mapping) + imuLines(side, motion, shake) +
+        return (header + lines(side, sidewaysRemote, mapping, pad) + imuLines(side, motion, shake, pad) +
             swingLines(side, motion) + nunchukImu)
             .joinToString("\n", postfix = "\n")
     }
 
     // The remote still points for menus; a GameCube controller has no motion to point with.
-    private fun classicPointerLines(side: JoyconSide, motion: RemoteMotion, mapping: Map<String, String>): List<String> =
-        if (side == JoyconSide.GAMECUBE) emptyList() else imuLines(side, motion, DolphinClassicController.shake(mapping))
+    private fun classicPointerLines(side: JoyconSide, motion: RemoteMotion, mapping: Map<String, String>, pad: String?): List<String> =
+        if (side == JoyconSide.GAMECUBE) emptyList() else imuLines(side, motion, DolphinClassicController.shake(mapping), pad)
 
-    private fun lines(side: JoyconSide, sidewaysRemote: Boolean, mapping: Map<String, String>): List<String> {
+    private fun lines(side: JoyconSide, sidewaysRemote: Boolean, mapping: Map<String, String>, pad: String?): List<String> {
         val sideways = sidewaysRemote && side.isLone
         val buttonLines = (mapping.toSourceMap<WiimoteButton>() - WiimoteButton.Shake)
             .mapNotNull { (target, sources) ->
-                DolphinDsuInputs.expressionFor(side, sidewaysRemote, sources)
+                DolphinDsuInputs.expressionFor(side, sidewaysRemote, sources, pad)
                     ?.let { expression -> "${dolphinKey(target, sideways)} = $expression" }
             }
-        val stickLines = nunchukStickLines(side, sidewaysRemote, mapping)
+        val stickLines = nunchukStickLines(side, sidewaysRemote, mapping, pad)
         val extension = if (usesNunchuk(side, buttonLines + stickLines)) "Nunchuk" else "None"
         return buttonLines + listOf("Extension = $extension") + stickLines
     }
@@ -264,10 +273,10 @@ object DolphinWiimoteConfig {
     private fun usesNunchuk(side: JoyconSide, mappedLines: List<String>) =
         side == JoyconSide.DUAL || mappedLines.any { it.startsWith("Nunchuk/") }
 
-    private fun nunchukStickLines(side: JoyconSide, sidewaysRemote: Boolean, mapping: Map<String, String>): List<String> =
+    private fun nunchukStickLines(side: JoyconSide, sidewaysRemote: Boolean, mapping: Map<String, String>, pad: String?): List<String> =
         mapping.toStickDirectionMap<WiimoteStick>().values.flatMap { directions ->
             directions.mapNotNull { (direction, sources) ->
-                DolphinDsuInputs.expressionFor(side, sidewaysRemote, sources)?.let { expression -> "Nunchuk/Stick/${DolphinControls.DIRECTIONS.getValue(direction)} = $expression" }
+                DolphinDsuInputs.expressionFor(side, sidewaysRemote, sources, pad)?.let { expression -> "Nunchuk/Stick/${DolphinControls.DIRECTIONS.getValue(direction)} = $expression" }
             }
         }
 }

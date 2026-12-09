@@ -38,21 +38,21 @@ internal object DolphinClassicController {
 
     private val SIDEWAYS = WiiController.CLASSIC.heldSideways
 
-    fun lines(side: JoyconSide, mapping: Map<String, String>): List<String> =
-        listOf("Extension = Classic") + buttonLines(side, mapping) + stickLines(side, mapping)
+    fun lines(side: JoyconSide, mapping: Map<String, String>, pad: String?): List<String> =
+        listOf("Extension = Classic") + buttonLines(side, mapping, pad) + stickLines(side, mapping, pad)
 
     /** Shake isn't a line of its own: it rides the remote's accelerometer, as the remote's does. */
     fun shake(mapping: Map<String, String>): List<MappingSource>? = mapping.toSourceMap<ClassicButton>()[ClassicButton.ClassicShake]
 
-    private fun buttonLines(side: JoyconSide, mapping: Map<String, String>): List<String> =
+    private fun buttonLines(side: JoyconSide, mapping: Map<String, String>, pad: String?): List<String> =
         (mapping.toSourceMap<ClassicButton>() - ClassicButton.ClassicShake).mapNotNull { (target, sources) ->
-            DolphinDsuInputs.expressionFor(side, SIDEWAYS, sources)?.let { "${DOLPHIN_KEYS.getValue(target)} = $it" }
+            DolphinDsuInputs.expressionFor(side, SIDEWAYS, sources, pad)?.let { "${DOLPHIN_KEYS.getValue(target)} = $it" }
         }
 
-    private fun stickLines(side: JoyconSide, mapping: Map<String, String>): List<String> =
+    private fun stickLines(side: JoyconSide, mapping: Map<String, String>, pad: String?): List<String> =
         mapping.toStickDirectionMap<ClassicStick>().flatMap { (stick, directions) ->
             directions.mapNotNull { (direction, sources) ->
-                DolphinDsuInputs.expressionFor(side, SIDEWAYS, sources)?.let {
+                DolphinDsuInputs.expressionFor(side, SIDEWAYS, sources, pad)?.let {
                     "${STICK_GROUPS.getValue(stick)}/${DolphinControls.DIRECTIONS.getValue(direction)} = $it"
                 }
             }

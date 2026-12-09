@@ -376,6 +376,7 @@ shoulder buttons its body lacks.
 | Joy-Con mouse doesn't move the pointer | The Output card's status must list "mouse": Mouse & keys picked, or **Use the mouse** on in the mapping, and not switched off with the player's toggle combo. Stand the Joy-Con on its rail, not its back, on a flat, non-glossy surface |
 | Pointer drifts or starts off-screen | Rest the controller for ~2 s, then press Recenter |
 | Sticks feel twitchy in Dolphin (hard to walk or aim) | Tap **Auto set up** for Dolphin again. A Pro Controller: map it in Dolphin first, then tap **Auto set up** once to add the calibration |
+| B opens Dolphin's side menu, or Home leaves Dolphin, mid-game | Tap **Auto set up** for Dolphin again. To leave with Home, bind it to Home in the mapping's **Android** section ([why](docs/virtual-gamepad.md#buttons-dolphin-leaves)) |
 | MotionPlus tutorial replays every boot (Dolphin) | Set `MPLS.MOVIE` in `Wii/shared2/sys/SYSCONF` with Dolphin closed ([why](docs/dsu-motion.md#motionplus-tutorial-replays)) |
 
 ## Roadmap and feedback
