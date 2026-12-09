@@ -315,6 +315,8 @@ leaves Dolphin. So setup makes Dolphin read the pad's buttons, and the pad holds
   [Android section](#android-keys), Home still goes Home.
 - **Only bound buttons are read.** Any other but Home still takes its [fallback](#buttons-and-keycodes)
   mid-game. Until Auto set up writes the pad's bindings, a Wii Remote reads DSU alone.
+- Confirmed in Dolphin (Wii and GameCube) on an AYN Thor, Android 13, with a Joy-Con 2 pair,
+  2026-12-09: B and Home did nothing mid-game.
 
 ## Android games
 
