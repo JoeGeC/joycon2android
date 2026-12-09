@@ -132,4 +132,10 @@ class ConsolePacketParserTest {
     }
 
     private fun hex(value: String) = value.split(" ").map { it.toInt(16).toByte() }.toByteArray()
+
+    @Test
+    fun `known button bits are the decoded bits of that side only`() {
+        assertEquals(0xD1FFL, ConsolePacketParser.knownButtonBits(Side.RIGHT))
+        assertEquals(0xC1FFL, ConsolePacketParser.knownButtonBits(Side.LEFT))
+    }
 }

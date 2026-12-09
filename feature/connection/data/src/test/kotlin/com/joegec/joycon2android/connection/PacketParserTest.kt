@@ -124,4 +124,9 @@ class PacketParserTest {
     fun `a pro controller has no mouse`() {
         assertNull(PacketParser.parse(ByteArray(63), Side.PRO)!!.mouse)
     }
+
+    @Test
+    fun `known button bits cover the buttons and back paddles and nothing past them`() {
+        assertEquals(0x03_FF7F_FF00L, PacketParser.knownButtonBits)
+    }
 }

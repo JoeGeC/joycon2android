@@ -3,7 +3,6 @@ package com.joegec.joycon2android.connection.console
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothGatt
 import android.util.Log
-import com.joegec.joycon2android.connection.ButtonBytesLog
 import com.joegec.joycon2android.connection.ConnectionInterval
 import com.joegec.joycon2android.connection.ControllerCommands
 import com.joegec.joycon2android.connection.ControllerProtocol
@@ -11,6 +10,7 @@ import com.joegec.joycon2android.connection.GattOpQueue
 import com.joegec.joycon2android.connection.HdRumble
 import com.joegec.joycon2android.connection.RumbleStream
 import com.joegec.joycon2android.connection.SpiColorParser
+import com.joegec.joycon2android.connection.UnknownButtonBitsLog
 import com.joegec.joycon2android.connection.VibrationPlayback
 import com.joegec.joycon2android.connection.VibrationSample
 import com.joegec.joycon2android.model.JoyconInput
@@ -46,7 +46,10 @@ internal class ConsoleSession(
     private val linkStats = ConsoleLinkStats { summary -> Log.i(TAG, "[$label] $summary") }
 
     // Buttons and the byte before the stick.
-    private val buttonBytesLog = ButtonBytesLog(0x02..0x04) { line -> Log.v(TAG, "[$label] $line") }
+    private val unknownButtonBitsLog =
+        UnknownButtonBitsLog(0x02..0x04, ConsolePacketParser.knownButtonBits(channel.side)) { line ->
+            Log.v(TAG, "[$label] $line")
+        }
 
     @Volatile private var stopped = false
     @Volatile private var ledBitmask = initialLedBitmask
@@ -136,7 +139,7 @@ internal class ConsoleSession(
         packetId += if (lastCounter < 0) 1 else (counter - lastCounter + 256) % 256
         lastCounter = counter
         linkStats.onReport(counter, ConsolePacketParser.motionClock(report, channel.side))
-        buttonBytesLog.onReport(report)
+        unknownButtonBitsLog.onReport(report)
         ConsolePacketParser.parse(report, channel.side, packetId)?.let(onInput)
     }
 

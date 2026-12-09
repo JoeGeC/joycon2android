@@ -30,6 +30,9 @@ object PacketParser {
         0x0100000000L to JoyconButton.GR, 0x0200000000L to JoyconButton.GL,
     )
 
+    /** Every bit [parse] decodes, counted from 0x03. */
+    internal val knownButtonBits: Long = buttonMasks.fold(0L) { acc, (mask, _) -> acc or mask }
+
     private val leftJoyconMask = maskOf(JoyconButton.leftJoycon)
     private val rightJoyconMask = maskOf(JoyconButton.rightJoycon)
 

@@ -53,6 +53,10 @@ internal object ConsolePacketParser {
         15 to 0x20000000L, // SL
     )
 
+    /** Every bit [parse] decodes for [side], counted from byte 2. */
+    fun knownButtonBits(side: Side): Long =
+        (if (side == Side.LEFT) leftButtons else rightButtons).fold(0L) { acc, (bit, _) -> acc or (1L shl bit) }
+
     fun counter(report: ByteArray): Int = report[0].toInt() and 0xFF
 
     /** The motion block's uint24 timestamp, unit unmeasured: docs/protocol.md#motion-block */
