@@ -35,6 +35,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
+private const val TAG = "EmulatorSetup"
+
 /** Best-effort: some OEM builds deny even the shell user another app's `Android/data`. */
 class EmulatorSetup(
     private val packageManager: PackageManager,
@@ -213,7 +215,6 @@ class EmulatorSetup(
         }
 
     private companion object {
-        const val TAG = "EmulatorSetup"
         const val OPERATION_TIMEOUT_MS = 20_000L
 
         // Dolphin is one package with two controller setups, so each needs an id of its own.
@@ -239,7 +240,7 @@ private fun PrivilegedShell.hasProcess(packageName: String): Boolean {
     return try {
         proc.inputStream.readBytes().decodeToString().also { proc.waitFor() }.isNotBlank()
     } catch (e: Exception) {
-        Log.w("EmulatorSetup", "pidof $packageName failed", e)
+        Log.w(TAG, "pidof $packageName failed", e)
         false
     } finally {
         proc.destroy()
@@ -250,7 +251,7 @@ private fun PrivilegedShell.forceStop(packageName: String) {
     val proc = shell("am force-stop '$packageName'") ?: return
     try {
         proc.waitFor()
-        Log.i("EmulatorSetup", "force-stopped $packageName")
+        Log.i(TAG, "force-stopped $packageName")
     } finally {
         proc.destroy()
     }
@@ -260,9 +261,9 @@ private fun PrivilegedShell.readText(path: String): String? {
     val proc = shell("cat '$path' 2>/dev/null") ?: return null
     return try {
         proc.inputStream.readBytes().decodeToString().also { proc.waitFor() }
-            .also { Log.i("EmulatorSetup", "read $path -> ${it.length} chars") }
+            .also { Log.i(TAG, "read $path -> ${it.length} chars") }
     } catch (e: Exception) {
-        Log.w("EmulatorSetup", "read $path failed", e)
+        Log.w(TAG, "read $path failed", e)
         null
     } finally {
         proc.destroy()
@@ -275,10 +276,10 @@ private fun PrivilegedShell.writeText(path: String, content: String): Boolean {
     return try {
         proc.outputStream.use { it.write(content.encodeToByteArray()) }
         proc.waitFor()
-        Log.i("EmulatorSetup", "wrote $path (${content.length} chars)")
+        Log.i(TAG, "wrote $path (${content.length} chars)")
         true
     } catch (e: Exception) {
-        Log.w("EmulatorSetup", "write $path failed", e)
+        Log.w(TAG, "write $path failed", e)
         false
     } finally {
         proc.destroy()

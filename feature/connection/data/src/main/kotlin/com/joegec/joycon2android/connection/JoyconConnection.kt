@@ -251,7 +251,9 @@ class JoyconConnection(
         override fun onCharacteristicWrite(
             g: BluetoothGatt, ch: BluetoothGattCharacteristic, status: Int
         ) {
-            Log.d(TAG, "[$side] Char write status=$status initComplete=$initComplete")
+            if (status != BluetoothGatt.GATT_SUCCESS) {
+                Log.w(TAG, "[$side] Char write failed: status=$status initComplete=$initComplete")
+            }
             ops.complete(status)
         }
 

@@ -20,9 +20,25 @@ internal class AppLogReader(
     }.getOrNull()
 
     private companion object {
-        val COMMAND = listOf(
-            "logcat", "-d", "-v", "threadtime", "-b", "main", "-b", "crash",
-            "Joycon2:V", "AndroidRuntime:E", "*:S",
+        val APP_TAGS = listOf(
+            "Joycon2",
+            "Joycon2Service",
+            "GattOpQueue",
+            "GamepadManager",
+            "UinputRelay",
+            "UhidRelay",
+            "UhidOutput",
+            "PrivilegedAccess",
+            "ShizukuPermission",
+            "DsuServer",
+            "EmulatorSetup",
+            "EmulatorLauncher",
+            "EdenDeviceMotionBlocker",
+            "ShellAndroidKeyPresser",
         )
+
+        // Other tags in the process, AndroidRuntime's crash included, from warnings up.
+        val COMMAND = listOf("logcat", "-d", "-v", "threadtime", "-b", "main", "-b", "crash") +
+            APP_TAGS.map { "$it:V" } + "*:W"
     }
 }
