@@ -43,8 +43,8 @@ close — a fix and a small feature together is a minor, not a question.
 
 ## 2. Credit contributors
 
-Every merged contribution from someone else gets a line under `### Contributors`
-in the README's `## Credits` before it ships.
+Every merged contribution from someone else gets a line in `CREDITS.md` before it
+ships: under `## Contributors`, or `## Translations` for a new or updated language.
 
 ```sh
 gh pr list --state merged --base main --limit 100 \
@@ -53,11 +53,11 @@ gh pr list --state merged --base main --limit 100 \
 git log "$last"..HEAD --format='%an <%ae>%n%(trailers:key=Co-authored-by,valueonly)' | sort -u
 ```
 
-The PR list is the source: it gives the GitHub login and the link the README
+The PR list is the source: it gives the GitHub login and the link `CREDITS.md`
 uses. The `git log` catches work that arrived without a PR, such as a
 `Co-authored-by` trailer on a squash. Joe and Claude are not contributors.
 
-For each contributor, credit every PR not yet linked in the README:
+For each contributor, credit every PR not yet linked in `CREDITS.md`:
 
 - New name — add `- **[login](https://github.com/login)** — <what a player gets>
   ([#N](url)).`, in the order they first contributed.
@@ -65,7 +65,7 @@ For each contributor, credit every PR not yet linked in the README:
   per person.
 
 Describe the feature the way the release notes would, not the PR title. Show
-the user the README change and commit it as `Credit <login> in the README`
+the user the change and commit it as `Credit <login>`
 before the bump, so the release tag includes it.
 
 ## 3. Bump
@@ -146,7 +146,7 @@ behaved. A fix reads as the thing working, not as the story of it breaking.
   feel them. The installed app shows the bolded leads of the first six bullets
   in its update prompt, so each lead has to read as a complete statement alone.
 - `## Install` — download `joycon2android-X.Y.Z.apk`, installs over an existing
-  copy, link the README setup guide.
+  copy, link the README setup.
 - `## Notes` — SYNC is needed for every connection, and the Nintendo
   disclaimer with a link to the credits. Carry these forward each release.
 

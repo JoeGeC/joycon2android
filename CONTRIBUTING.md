@@ -33,7 +33,7 @@ Read [`docs/architecture.md`](docs/architecture.md) before structural changes, a
   ```
 
 Testing the virtual gamepad on-device also needs [Shizuku](https://shizuku.rikka.app/) running; the
-DSU motion server and BLE features work without it. See the [README](README.md) for the setup guide,
+DSU motion server and BLE features work without it. See the [README](README.md) and [`guide/`](guide) for setup,
 and [docs/protocol.md](docs/protocol.md) for the BLE protocol.
 
 ## Before you open a PR

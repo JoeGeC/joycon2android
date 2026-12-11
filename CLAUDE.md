@@ -39,9 +39,10 @@
 - Lead with the fact. Tables and short bullets over paragraphs; cut preamble and restatement
 - Keep a failed approach only when it stops someone retrying it, in a sentence or two
 - Date a measurement and name the hardware it came from; nothing else needs a date
-- **Docs are part of the change.** When behaviour a doc or the README describes changes, update it
+- **Docs are part of the change.** When behaviour a doc, the README or a guide describes changes, update it
   in the same commit
-- `README.md` is for players (setup, troubleshooting); implementation detail goes in `docs/`
+- Player-facing: `README.md` (overview, quick setup), `guide/` (emulator setup, mapping, settings),
+  `FAQ.md` (troubleshooting), `CREDITS.md`. Implementation detail goes in `docs/`
 
 ## SOLID Principles
 - **Single Responsibility:** each class has one reason to change — if you need "Manager" or "Handler" in the name, it's probably doing too much

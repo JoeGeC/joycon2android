@@ -1,8 +1,11 @@
 blank_issues_enabled: true
 contact_links:
   - name: Setup help
-    url: https://github.com/JoeGeC/joycon2android#setup-guide
+    url: https://github.com/JoeGeC/joycon2android#setup
     about: Connection and Shizuku steps are covered in the README first.
+  - name: FAQ and troubleshooting
+    url: https://github.com/JoeGeC/joycon2android/blob/main/FAQ.md
+    about: Fixes for common connection, rumble and emulator problems.
   - name: Roadmap
     url: https://github.com/users/JoeGeC/projects/2
     about: See what is planned and in progress before filing a feature request.

@@ -1,7 +1,7 @@
 # docs
 
-Reference for working on Joycon2Android. The player-facing setup guide is the top-level
-[README](../README.md).
+Reference for working on Joycon2Android. Player-facing guides are the top-level
+[README](../README.md), [`guide/`](../guide), [FAQ](../FAQ.md) and [credits](../CREDITS.md).
 
 | Doc | Read it for |
 |---|---|

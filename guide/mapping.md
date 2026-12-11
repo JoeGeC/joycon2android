@@ -1,0 +1,72 @@
+# Mapping
+
+[← README](../README.md) · [Emulator setup](emulator-setup.md) · [Settings](settings.md) · [FAQ](../FAQ.md)
+
+Open the editor from the gamepad button beside **Auto set up** (**Mapping** for other choices). Each
+connected player has a card: tap one for its bindings. Mappings are per player and per console.
+
+## Binding
+
+- **Tap a target**, then press the button or push the stick (past half-way) you want. It replaces
+  the old binding, and the controller buzzes.
+- **Choose from list** lets one target take several sources: any of them fires it.
+
+## Layouts
+
+- Each player starts from a layout. Picking one resets their changes.
+- After any change the card reads **Custom**, and teal marks what differs from the closest layout.
+  Change it back and the layout's name returns.
+- **Save** (beside the name) keeps the mapping as a layout for anyone holding the same controller.
+  Deleting a layout keeps everyone's buttons; they just read **Custom**.
+- **Group layout** at the top sets and saves everyone at once. It only offers layouts that fit
+  someone connected. A grip only some controllers fit, such as **Mario Kart Wheel**, gives the rest
+  the same game's other grip. A saved group remembers who held what and stays greyed out until
+  those players are back.
+
+On Eden, a lone Joy-Con is a real left or right Joy-Con. On Dolphin, or with **Pro Controller** on,
+it's a sideways Pro Controller so every button works
+([why](../docs/virtual-gamepad.md#why-theyre-set-up-as-pro-controllers)). A GameCube controller has
+its own layouts, with Z on Z and analog L/R in Dolphin.
+
+Layouts on the Wii console:
+
+| Layout | For |
+|---|---|
+| Wii | The Wii Remote's arrangement: the trigger is B, 1 and 2 under the thumb |
+| Joy-Con | The same with the Joy-Con's B as B, 1 and 2 on the shoulders, Recenter on the stick click. On GameCube: Recenter on Y, − on X |
+| Mario Kart Wheel | A sideways lone Joy-Con steering by **tilt**, as in Mario Kart 8: 2 accelerates, 1 brakes, SR hops, SL throws an item |
+| Mario Kart Nunchuck | Remote and Nunchuk, steering by **stick**. A pair splits it across hands; a lone Joy-Con plays both, with C and Z on its rails |
+| Classic Controller | A Classic Controller, buttons where a Pro Controller has them. The only way to use a Pro or GameCube controller on Dolphin (Wii) |
+
+## Console options
+
+| Option | Where | What it does |
+|---|---|---|
+| **Pro Controller** | Eden, lone Joy-Con | Off: Eden sees a real Joy-Con, which some games need (Super Mario Party Jamboree). On: a sideways Pro Controller, for games that reject the Joy-Con or read it upright (Moving Out). **Pro Controller (ZL/ZR)** layouts put SL/SR on ZL/ZR. Resets that player's buttons; run **Auto set up** again and restart Eden |
+| **Wii controller** | Wii | **Wiimote**, **Sideways** (lone Joy-Con, for tilt-steering games) or **Classic**, which still points for menus. The layout sets it; you can override it |
+| **Thrusts** | Wii, Motion | On for games that measure a push (Wii Play Billiards). Off for swings, or Wii Sports Golf putts too hard. Not with Classic |
+| **Motion sensitivity** | Wii, Motion | 50–200%, scales swings and shakes but not tilt. 110% suits Wii Sports; 100% is unscaled |
+| **Motion** | Eden, Other emulator | Turns gyro over DSU on or off for everyone. On Eden, run **Auto set up** again |
+| **Rumble strength** | Rumble | Off to 100% of what the controller can safely do; starts at 20%. A GameCube controller's motor is on or off. On Dolphin (Wii), run **Auto set up** again after turning it on or off |
+
+Saved layouts remember all of these.
+
+## Android, keyboard and mouse
+
+These never reach the game, and need Shizuku running.
+
+- **Android**: bind **Home**, **Back** or **Screenshot** to a button. Home always leaves the game.
+- **Keyboard**: **Add a key** binds a button or stick direction to a key (arrows, Enter, Esc, Space,
+  letters, digits, F1–F12, Shift, Ctrl, Alt). A stick presses at half tilt. While a letter is bound,
+  Android hides the on-screen keyboard: tap **Other** on the letter to bring it back.
+- **Mouse**: **Use the mouse** (on for Mouse & keys, off elsewhere) lets a Joy-Con 2 standing on its
+  rail move the pointer, even in an emulator. Clicks and scroll default to R, ZR, RS and the right stick (L, ZL, LS and the left stick
+  on a left Joy-Con). They only take those buttons from the game while the Joy-Con stands on the
+  desk. Pro, GameCube and third-party controllers can't move the pointer, but always click, as does
+  anyone on Mouse & keys.
+- **Toggle combo**: hold it for a second while playing to switch that player's Joy-Con mouse off or
+  on. Starts as **C** (**Capture** on a left Joy-Con); tap it and hold new buttons to change it. The
+  buttons still reach the game, so pick ones it rarely uses. Everyone's mouse is back on when the
+  app restarts.
+
+The keyboard and mouse turn on by themselves once a mapping uses them.

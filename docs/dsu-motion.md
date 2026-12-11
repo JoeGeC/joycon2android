@@ -81,7 +81,7 @@ if the nose pointed at the screen.
   and the game orients its motion.
 - **Dolphin turns it back.** Its emulated Wii Remote is the Joy-Con's own body, so
   `DolphinWiimoteConfig` maps a lone Joy-Con's IMU inputs back about the button face (table in the
-  [README](../README.md#manual-setup)), putting the nose on the shoulder edge the player aims. The
+  [emulator setup](../guide/emulator-setup.md#manual-setup)), putting the nose on the shoulder edge the player aims. The
   bodies rotate into their grips opposite ways, so their tables are half a turn apart.
 - **Measure the pointer, don't reason about it.** `tools/dsu_client` plus a replay of
   `EmulateIMUCursor` settles in minutes what guessing costs days. Posed captures mislead: asked to
