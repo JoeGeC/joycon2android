@@ -39,11 +39,13 @@ exactly −1.00 g): accel ±8 g over 4096 LSB per g, gyro ±2000 °/s at 0.06103
 
 | | x | y | z |
 |---|---|---|---|
-| Joy-Con (R) raw, measured | the controller's **right** | toward the **tail** | out of the **button face** |
+| Joy-Con (R) raw, measured | the controller's **right** | toward the **R/ZR end** | out of the **button face** |
 | cemuhook wire | **left** | **down** through the controller | toward the **player** |
 
-Flat at rest reads accel `(0, −1, 0)`; nose up reads accel z = −1 and gyro pitch −; turning right
-reads +yaw; rolling right reads +roll.
+Unturned (a pair, or a single upright Joy-Con): flat at rest reads accel `(0, −1, 0)`; the R/ZR end
+up reads accel z = +1, and raising it reads gyro pitch + (right Joy-Con 2 on an AYN Thor,
+2026-12-11); turning right reads +yaw; rolling right reads +roll. "Nose" below is the edge a hold
+aims with, which [Sideways Joy-Cons](#sideways-joy-cons) moves.
 
 **The signs are DS4 hardware history, not a consistent right-handed frame**, so derive nothing from
 them — verify any change against Dolphin's on-screen pointer, testing fast and slow movements
