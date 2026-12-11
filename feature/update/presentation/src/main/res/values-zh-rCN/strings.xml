@@ -1,0 +1,11 @@
+<resources>
+    <string name="update_title">有新版本 %1$s 可用</string>
+    <string name="update_highlight">•  %1$s</string>
+    <string name="update_install">更新</string>
+    <string name="update_not_now">以后再说</string>
+    <string name="update_skip">跳过此版本</string>
+    <string name="update_downloading">正在下载… %1$d%%</string>
+    <string name="update_handed_off">正在打开安装程序…</string>
+    <string name="update_needs_permission">请允许本应用安装应用，然后再次点击「更新」。</string>
+    <string name="update_failed">下载失败。请检查网络后重试。</string>
+</resources>

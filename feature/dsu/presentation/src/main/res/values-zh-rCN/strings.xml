@@ -1,0 +1,21 @@
+<resources>
+    <string name="player_label">P%1$d</string>
+    <string name="dsu_slot_limit_lead">DSU 只有 4 个槽位。</string>
+    <string name="dsu_slot_limit_players">%1$s 没有可用槽位。</string>
+    <string name="dsu_slot_limit_second_hands">%1$s 没有第二个槽位，左 Joy-Con 的体感数据会被丢弃。</string>
+    <string name="dsu_manual_setup_title">手动设置模拟器体感</string>
+    <string name="dsu_dolphin_emulator_name">Dolphin（Wii）</string>
+    <string name="dsu_setup_body">在模拟器的控制器设置里，把 DSU（cemuhook）输入源指向：</string>
+    <string name="dsu_eden_emulator_name">Eden（Switch）</string>
+    <string name="dsu_eden_servers">在 Eden 的控制器设置里打开体感和 UDP 控制器，服务器地址填上面这个。</string>
+    <string name="dsu_eden_motion">然后把每个玩家的按键、摇杆和体感都指向该 UDP 控制器。同时握着两只 Joy-Con 的玩家会有两路体感输入，第二路读另一只手。</string>
+    <string name="dsu_dolphin_android_intro">在 Dolphin 的用户目录 Android/data/org.dolphinemu.dolphinemu/files/Config/ 下新建一个名为 DSUClient.ini 的文件，内容必须完全如下：</string>
+    <string name="dsu_dolphin_android_outro">然后重启 Dolphin。在「Wii Remote 1 → 模拟」下，设备下拉框里会出现 DSUClient 设备。</string>
+    <string name="dsu_dolphin_mapping">在「体感输入」里，把 Accelerometer 和 Gyroscope 的每一项按名称一一对应映射，并映射 Recenter（陀螺仪指向会漂移，游戏中按它可以找回指针）。</string>
+    <string name="dsu_mapping_trouble_title">按键映射不上去？</string>
+    <string name="dsu_mapping_trouble_detect">Android 模拟器里的「按键检测」只能看到 Android 输入设备，永远检测不到 DSU 输入。请改为手动映射：从 DSU 设备的输入列表里选，或在表达式框中手输。</string>
+    <string name="dsu_mapping_names_intro">DSU 的按键用的是 DS4 命名：</string>
+    <string name="dsu_mapping_missing">SL、SR 和 C 在 DSU 里没有对应项，不会被传输。</string>
+    <string name="dsu_mapping_second_hand">同时握两只 Joy-Con 的玩家会传输两套按键，但每只手都要各自占用一个槽位才能传输体感。</string>
+    <string name="dsu_mapping_trouble_gamepad">如果虚拟手柄也开着，按键检测会先抓到它。映射 DSU 输入时请先把虚拟手柄关掉。</string>
+</resources>

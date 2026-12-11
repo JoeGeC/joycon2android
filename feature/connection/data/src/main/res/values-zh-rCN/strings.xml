@@ -1,0 +1,9 @@
+<resources>
+    <string name="error_bluetooth_off">蓝牙已关闭或不可用</string>
+    <string name="error_no_joycon">没有找到手柄。请按住手柄上的 SYNC 键后再试一次。</string>
+    <string name="error_scan_already_started">正在扫描中</string>
+    <string name="error_ble_registration_failed">BLE 应用注册失败</string>
+    <string name="error_ble_unsupported">不支持 BLE 扫描</string>
+    <string name="error_ble_internal">BLE 内部错误</string>
+    <string name="error_scan_failed">扫描失败（错误码 %1$d）</string>
+</resources>

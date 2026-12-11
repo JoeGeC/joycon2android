@@ -1,0 +1,75 @@
+<resources>
+    <string name="app_name">Joycon2Android</string>
+    <string name="app_title">JOY-CON 2</string>
+
+    <!-- Connection status -->
+    <string name="status_scanning">扫描中…</string>
+    <string name="status_disconnected">未连接</string>
+    <string name="status_shizuku">SHIZUKU</string>
+
+    <!-- Buttons -->
+    <string name="button_scan_connect">扫描并连接</string>
+    <string name="button_scan">扫描</string>
+    <!-- Scanning -->
+    <string name="scanning_title">正在寻找 Joy-Con 2</string>
+    <string name="scanning_hint">请确保手柄处于配对模式（按住 SYNC 键）</string>
+
+    <!-- Errors -->
+    <string name="warning_battery_restricted">部分设备在游戏启动时会关闭本应用。点这里允许它在后台运行。</string>
+    <string name="warning_location_off">定位已关闭，本机无法找到手柄。点这里打开。</string>
+    <string name="error_permissions_denied">需要「附近的设备」权限。点这里打开设置。</string>
+    <string name="error_location_permission_denied">需要定位权限才能找到手柄。点这里打开设置。</string>
+
+    <!-- Multi-player -->
+    <string name="status_connected_count">已连接 %1$d 个</string>
+    <string name="button_disconnect_all">全部断开</string>
+
+    <!-- Player removal -->
+    <string name="action_undo">撤销</string>
+    <string name="action_open_settings">设置</string>
+    <string name="snackbar_player_removed">已移除玩家 %1$d</string>
+    <string name="snackbar_controller_removed">已移除手柄</string>
+
+    <!-- Foreground service notification -->
+    <string name="notification_channel_name">Joy-Con 服务</string>
+    <string name="notification_channel_description">Joy-Con BLE 连接保持中</string>
+    <string name="notification_title">Joy-Con 已连接</string>
+    <string name="notification_text">BLE 连接保持中</string>
+    <string name="notification_action_disconnect_all">全部断开</string>
+    <string name="low_battery_channel_name">电量低</string>
+    <string name="low_battery_channel_description">当手柄电量不足时</string>
+    <string name="low_battery_title">电量低</string>
+    <string name="low_battery_text">玩家 %1$d 的 %2$s 电量剩余 %3$d%%</string>
+    <string name="low_battery_text_unassigned">%1$s 电量剩余 %2$d%%</string>
+    <string name="notification_controller_joycon_left">左 Joy-Con</string>
+    <string name="notification_controller_joycon_right">右 Joy-Con</string>
+    <string name="notification_controller_pro">Pro 手柄</string>
+    <string name="notification_controller_gamecube">GameCube 手柄</string>
+    <string name="notification_connection_lost_channel_name">手柄已断开</string>
+    <string name="notification_connection_lost_channel_description">当手柄掉线或电量耗尽时</string>
+    <string name="notification_connection_lost_title">手柄已断开</string>
+    <string name="notification_connection_lost_text">玩家 %1$d 的 %2$s 连接已断开。请按它上面的 SYNC 键重新连接。</string>
+    <string name="notification_connection_lost_text_unassigned">%1$s 连接已断开。请按它上面的 SYNC 键重新连接。</string>
+    <string name="notification_battery_flat_title">手柄电量耗尽</string>
+    <string name="notification_battery_flat_text">玩家 %1$d 的 %2$s 电量耗尽。充电后重新连接。</string>
+    <string name="notification_battery_flat_text_unassigned">%1$s 电量耗尽。充电后重新连接。</string>
+
+    <string name="notification_scanning_title">正在寻找手柄</string>
+    <string name="notification_scanning_text">按住每个手柄上的 SYNC 键</string>
+
+    <string name="widget_description">显示你的玩家、他们在玩什么和布局，并带一个扫描按钮</string>
+    <string name="widget_scan">扫描</string>
+    <string name="widget_scanning">扫描中</string>
+    <string name="widget_layout">布局</string>
+    <string name="widget_layout_custom">自定义</string>
+    <string name="widget_playing">正在玩</string>
+    <string name="widget_player_number">P%1$d</string>
+    <string name="widget_pair_separator">/</string>
+    <string name="widget_status_permission">打开应用以允许「附近的设备」权限</string>
+    <string name="widget_status_bluetooth_off">蓝牙已关闭</string>
+    <string name="widget_status_location_off">请打开定位以寻找手柄</string>
+    <string name="widget_status_shizuku">请启动 Shizuku：本游戏需要读取虚拟手柄</string>
+    <string name="widget_status_scanning">按住 SYNC</string>
+    <string name="widget_status_scanning_with_waiting">按住 SYNC · 按 L+R</string>
+    <string name="widget_status_waiting">按 L+R</string>
+</resources>
