@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import com.joegec.joycon2android.ui.theme.Dimens
 import com.joegec.joycon2android.ui.theme.TextDim
 import com.joegec.joycon2android.ui.theme.TextTitle
+import androidx.compose.ui.platform.LocalFocusManager
 
 @Composable
 fun SettingSlider(
@@ -32,7 +33,9 @@ fun SettingSlider(
         Spacer(Modifier.height(Dimens.featureCardTitleGap))
         Text(description, color = TextDim, style = MaterialTheme.typography.bodySmall)
         Slider(
-            modifier = Modifier.reportsSliderTouch(LocalSliderTouch.current),
+            modifier = Modifier
+                .reportsSliderTouch(LocalSliderTouch.current)
+                .passesVerticalFocus(LocalFocusManager.current),
             value = value,
             onValueChange = onValueChange,
             onValueChangeFinished = onValueChangeFinished,

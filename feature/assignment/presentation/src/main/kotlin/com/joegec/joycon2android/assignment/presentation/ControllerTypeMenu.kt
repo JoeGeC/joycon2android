@@ -22,6 +22,8 @@ import com.joegec.joycon2android.model.ControllerModel
 import com.joegec.joycon2android.ui.components.DropdownOption
 import com.joegec.joycon2android.ui.components.PanelDropdownMenu
 import com.joegec.joycon2android.ui.theme.Dimens
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 
 private const val DETECT_ID = "DETECT"
 private val choosableModels = ControllerModel.entries - ControllerModel.UNKNOWN
@@ -38,9 +40,12 @@ internal fun ControllerTypeMenu(
     Box {
         Row(
             Modifier
+                // Out by the padding, so the label stays in line with the card.
+                .offset(x = -Dimens.highlightPadding)
                 .clip(RoundedCornerShape(Dimens.buttonCorner))
                 .clickable(onClickLabel = stringResource(R.string.type_change)) { onExpandedChange(true) }
-                .heightIn(min = Dimens.minTouchTarget),
+                .heightIn(min = Dimens.minTouchTarget)
+                .padding(horizontal = Dimens.highlightPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(label, color = color, style = MaterialTheme.typography.titleSmall)

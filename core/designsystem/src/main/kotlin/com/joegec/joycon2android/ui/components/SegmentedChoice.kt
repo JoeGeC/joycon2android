@@ -36,6 +36,7 @@ import com.joegec.joycon2android.ui.theme.Dimens
 import com.joegec.joycon2android.ui.theme.Motion
 import com.joegec.joycon2android.ui.theme.TextDim
 import com.joegec.joycon2android.ui.theme.TextTitle
+import com.joegec.joycon2android.ui.theme.highlightShape
 
 /**
  * One of a few options, all in view, the highlight sliding to the choice. A [lit] option's label
@@ -85,6 +86,7 @@ fun <T> SegmentedChoice(
                     Modifier
                         .width(segment)
                         .fillMaxHeight()
+                        .highlightShape(shape)
                         .selectable(selected = chosen, role = Role.RadioButton, onClick = { onSelect(value) })
                         // The accent alone can't say it, so a screen reader hears it.
                         .semantics { if (on) stateDescription = running },

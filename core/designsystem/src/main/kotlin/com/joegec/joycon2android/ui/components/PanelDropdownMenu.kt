@@ -15,6 +15,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -24,6 +25,7 @@ import com.joegec.joycon2android.ui.theme.Accent
 import com.joegec.joycon2android.ui.theme.CardBg
 import com.joegec.joycon2android.ui.theme.Dimens
 import com.joegec.joycon2android.ui.theme.TextDim
+import com.joegec.joycon2android.ui.theme.highlightShape
 
 @Composable
 fun PanelDropdownMenu(
@@ -52,6 +54,7 @@ fun PanelDropdownMenu(
                 leadingIcon = tickSlot(ticked, option),
                 trailingIcon = deleteAction(option, onDelete),
                 onClick = { onSelect(option) },
+                modifier = Modifier.padding(horizontal = Dimens.menuItemInset).highlightShape(),
             )
         }
     }

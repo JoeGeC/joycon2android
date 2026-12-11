@@ -79,6 +79,10 @@ object Dimens {
     val hintPointerHeight = 7.dp
     val hintPaddingHorizontal = 12.dp
     val hintPaddingVertical = 8.dp
+    val highlightPadding = 8.dp // least room between a highlight's edge and what it holds
+    val iconHighlightPadding = 4.dp
+    val choiceDescriptionGap = 8.dp
+    val menuItemInset = 4.dp // keeps a menu item's rounded highlight off the menu's border
 
     val compactRowPaddingHorizontal = 16.dp
     val compactRowPaddingVertical = 12.dp

@@ -22,6 +22,7 @@ import com.joegec.joycon2android.ui.theme.Dimens
 import com.joegec.joycon2android.ui.theme.TextBright
 import com.joegec.joycon2android.ui.theme.TextDim
 import com.joegec.joycon2android.ui.theme.TextTitle
+import com.joegec.joycon2android.ui.theme.highlightShape
 
 @Composable
 fun OptionListDialog(
@@ -55,8 +56,10 @@ private fun OptionRow(option: DropdownOption, selected: Boolean, onClick: () -> 
     Row(
         Modifier
             .fillMaxWidth()
+            .highlightShape()
             .clickable(onClick = onClick)
-            .padding(vertical = Dimens.elementSpacing),
+            .padding(vertical = Dimens.elementSpacing)
+            .padding(end = Dimens.highlightPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(

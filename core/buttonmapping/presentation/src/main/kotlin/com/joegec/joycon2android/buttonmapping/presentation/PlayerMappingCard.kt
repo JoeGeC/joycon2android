@@ -45,6 +45,7 @@ import com.joegec.joycon2android.ui.theme.JoyconDefaultColor
 import com.joegec.joycon2android.ui.theme.TextDim
 import com.joegec.joycon2android.ui.theme.TextTitle
 import com.joegec.joycon2android.ui.theme.joyconBorderColor
+import com.joegec.joycon2android.ui.theme.highlightShape
 
 @Composable
 fun PlayerMappingCard(
@@ -102,6 +103,7 @@ private fun CardHeader(player: PlayerState, layoutName: String?, expanded: Boole
     Row(
         Modifier
             .fillMaxWidth()
+            .highlightShape()
             .clickable(onClick = onToggle)
             .padding(
                 horizontal = Dimens.compactRowPaddingHorizontal,

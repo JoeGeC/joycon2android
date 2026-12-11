@@ -95,6 +95,28 @@ From `Dimens.kt` (all dp unless noted):
 Cards are the right affordance here — each is one controller or feature — and the shell-colour
 border gives them identity beyond a plain grid.
 
+### Highlights
+
+**Every press and hover highlight is rounded.** A highlight fills whatever bounds its `clickable`,
+`selectable` or `toggleable` has, so a bare full-width row lights up as a hard rectangle under a
+mouse or a long press.
+
+- **`Modifier.highlightShape()` goes just before it** (`ui/theme/Highlight.kt`): `HighlightShape`,
+  the button corner `12`, or the element's own shape where it has one (a `SegmentedChoice` segment, a
+  card, a pill).
+- **A clip already there counts.** A card or box that clips to its shape before its `clickable`
+  needs nothing more.
+- **Content sits at least `highlightPadding` `8` inside it**, padding after the `clickable`, so a
+  label never meets the highlight's edge (`iconHighlightPadding` `4` round a lone icon). A lone
+  icon's highlight hugs it, its 48 tap area kept by `minimumInteractiveComponentSize()` around the
+  highlight rather than inside it, so beside a label there's a clear gap (`WarningTip`). Where text
+  must stay in line with what's around it (a Joy-Con card's type menu), the row moves out by the
+  same amount with `offset`.
+- **Menu items sit `menuItemInset` `4` in from the menu's sides** (`PanelDropdownMenu`), so their
+  rounded highlight clears the menu border.
+- Material's own controls (buttons, icon buttons, switches) keep their shapes. `SettingSwitch` draws
+  no highlight at all, and the home-screen widget (Glance) has no hover.
+
 ### Connection-screen chrome
 
 In `JoyconScreen.kt`:
@@ -197,6 +219,9 @@ In `JoyconScreen.kt`:
   Wiimote, Sideways (lone Joy-Con only) and Classic exclude each other, so two switches
   would offer a combination that can't exist. The options name themselves, so it needs no title. The
   chosen one's description cross-fades beneath it, and Thrusts hides on Classic.
+- **Rows start `elementSpacing` below a section's heading**, and a switch or `SegmentedChoice` leads
+  the next row by `mappingSwitchBottomPadding`; a choice's description sits `choiceDescriptionGap`
+  under it.
 - **Each section sits on its own panel**, `SectionBg` rounded inside the card, so scrolling shows
   where one ends and the next begins.
 - **Every section starts collapsed**, so the screen opens as a short list of headers, and a changed
@@ -245,12 +270,17 @@ Shared in `core/designsystem/.../ui/components/`:
 - `EmulatorOption` / `EmulatorAutoSetup` — one-tap setup and the mapping button
 - `DolphinSetupButton` / `DolphinSetupPhase` / `CloseEmulatorDialog` — staged setup flow
 - `SettingSwitch` — a titled, described switch (the settings panel)
+- `SettingSlider` / `PercentSlider` / `PercentRangeSlider` — a titled, described slider. Left and
+  right change it; up and down move focus on (`passesVerticalFocus`), as a Material slider takes
+  every arrow and a d-pad could never leave it
 - `EndDrawer` — a modal drawer from the end edge (the settings panel)
 - `ConfirmDialog` · `TextInputDialog` — ask before a change lands, or ask it for a name
 - `OptionListDialog` — `DropdownOption`s as a radio list in a dialog, for picking with no screen
   behind it (the widget's pickers)
 - `InfoSheet` — help behind an info icon, as a bottom sheet (DSU mapping)
-- `ErrorBox` · `WarningBox` · `ExpandableInfoSection` · `CopyableCode`
+- `ErrorBox` · `WarningBox` · `CopyableCode`
+- `ExpandableInfoSection` — a titled section its header expands, with an optional info icon and a
+  `warning` icon for a problem inside
 - `InfoBox` — an accent note with an exclamation-circle icon, at the top of a screen (mapping tips)
 - `HintBubble` — an accent bubble pointing up at a control (the mapping button, under Auto set up; the save button, under a Custom group or player layout)
 - Tips (`InfoBox`, `HintBubble`) show only while `LocalTips` is visible and pass its `onTap`;

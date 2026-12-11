@@ -32,7 +32,7 @@ internal fun WiiControllerChoice(
 ) {
     Column(
         Modifier.padding(bottom = Dimens.mappingSwitchBottomPadding),
-        verticalArrangement = Arrangement.spacedBy(Dimens.featureCardTitleGap),
+        verticalArrangement = Arrangement.spacedBy(Dimens.choiceDescriptionGap),
     ) {
         SegmentedChoice(options.map { it to it.label() }, selected, onSelect)
         AnimatedContent(

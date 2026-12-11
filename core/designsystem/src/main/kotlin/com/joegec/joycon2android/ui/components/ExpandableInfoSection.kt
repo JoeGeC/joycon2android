@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,20 +31,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.joegec.joycon2android.core.designsystem.R
 import com.joegec.joycon2android.ui.theme.Dimens
 import com.joegec.joycon2android.ui.theme.TextDim
 import com.joegec.joycon2android.ui.theme.TextTitle
+import com.joegec.joycon2android.ui.theme.WarningText
+import com.joegec.joycon2android.ui.theme.highlightShape
 
 @Composable
 fun ExpandableInfoSection(
     title: String,
     modifier: Modifier = Modifier,
     initiallyExpanded: Boolean = false,
-    insidePadding: Dp = 0.dp,
+    insidePadding: Dp = Dimens.highlightPadding,
     onInfoClick: (() -> Unit)? = null,
     titleColor: Color = TextTitle,
+    /** Flags a problem inside, so a collapsed section still shows it. */
+    warning: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
@@ -52,6 +56,7 @@ fun ExpandableInfoSection(
         Row(
             Modifier
                 .fillMaxWidth()
+                .highlightShape()
                 .clickable { expanded = !expanded }
                 .padding(horizontal = insidePadding, vertical = Dimens.elementSpacing),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -66,14 +71,24 @@ fun ExpandableInfoSection(
                     color = titleColor,
                     style = MaterialTheme.typography.titleSmall,
                 )
+                if (warning) {
+                    Icon(
+                        Icons.Filled.WarningAmber,
+                        contentDescription = stringResource(R.string.setting_warning),
+                        tint = WarningText,
+                        modifier = Modifier.size(Dimens.iconSizeSmall),
+                    )
+                }
                 if (onInfoClick != null) {
                     Icon(
                         Icons.Outlined.Info,
                         contentDescription = stringResource(R.string.more_info),
                         tint = TextDim,
                         modifier = Modifier
-                            .size(Dimens.iconSizeSmall)
-                            .clickable(onClick = onInfoClick),
+                            .highlightShape()
+                            .clickable(onClick = onInfoClick)
+                            .padding(Dimens.iconHighlightPadding)
+                            .size(Dimens.iconSizeSmall),
                     )
                 }
             }

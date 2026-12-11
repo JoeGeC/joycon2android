@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.joegec.joycon2android.ui.theme.TextTitle
 import kotlin.math.roundToInt
+import androidx.compose.ui.platform.LocalFocusManager
 
 /** Two thumbs that may share a value. Held locally while dragging; stored when let go. */
 @Composable
@@ -32,7 +33,9 @@ fun PercentRangeSlider(
     Column(modifier.fillMaxWidth()) {
         SliderHeader(title, valueLabel(draggedLow, draggedHigh), titleColor)
         RangeSlider(
-            modifier = Modifier.reportsSliderTouch(LocalSliderTouch.current),
+            modifier = Modifier
+                .reportsSliderTouch(LocalSliderTouch.current)
+                .passesVerticalFocus(LocalFocusManager.current),
             value = dragged,
             onValueChange = { dragged = it },
             onValueChangeFinished = { onSetPercents(draggedLow, draggedHigh) },

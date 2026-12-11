@@ -24,6 +24,7 @@ import com.joegec.joycon2android.ui.components.ConfirmDialog
 import com.joegec.joycon2android.ui.theme.Accent
 import com.joegec.joycon2android.ui.theme.Dimens
 import com.joegec.joycon2android.ui.theme.TextDim
+import com.joegec.joycon2android.ui.theme.highlightShape
 
 /** [onConfirm] carries the checkbox; cancelling changes nothing, so it can't turn the warning off by accident. */
 @Composable
@@ -47,7 +48,9 @@ internal fun UnsavedMappingDialog(
                 .fillMaxWidth()
                 .offset(y = Dimens.elementSpacing)
                 .padding(top = Dimens.elementSpacing)
-                .toggleable(value = stopWarning, role = Role.Checkbox, onValueChange = { stopWarning = it }),
+                .highlightShape()
+                .toggleable(value = stopWarning, role = Role.Checkbox, onValueChange = { stopWarning = it })
+                .padding(end = Dimens.highlightPadding),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.elementSpacing),
         ) {
