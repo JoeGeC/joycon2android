@@ -38,10 +38,12 @@ deadline=$((SECONDS + timeout_seconds))
 while ((SECONDS < deadline)); do
   sleep 2
   adb shell pidof "$package" >/dev/null || fail "the app is not running"
-  if ! dump_error=$(adb shell uiautomator dump /sdcard/smoke.xml 2>&1); then
+  adb shell rm -f /sdcard/smoke.xml
+  # uiautomator dump can exit 0 without writing the file; retry rather than let set -e end the run.
+  if ! dump_error=$(adb shell uiautomator dump /sdcard/smoke.xml 2>&1) ||
+    ! adb shell cat /sdcard/smoke.xml >"$dump" 2>/dev/null; then
     continue
   fi
-  adb shell cat /sdcard/smoke.xml >"$dump"
   if grep -q "package=\"$package\"" "$dump" && grep -q "$marker" "$dump"; then
     sleep 3
     adb shell pidof "$package" >/dev/null || fail "the app died after showing the main screen"
