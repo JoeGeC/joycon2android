@@ -37,6 +37,16 @@ data class PlayerState(
 
     fun withoutLiveInput(): PlayerState = copy(left = left?.withoutLiveInput(), right = right?.withoutLiveInput())
 
+    fun atRest(): PlayerState = copy(left = left?.atRest(), right = right?.atRest())
+
+    /** [ids] pressed on whichever controller carries each, a Pro Controller carrying all. */
+    fun withPressed(ids: Set<String>): PlayerState {
+        if (hasPro || right == null) return copy(left = left?.withPressed(ids))
+        if (left == null) return copy(right = right.withPressed(ids))
+        val leftIds = JoyconButton.leftJoycon.map { it.id }.toSet()
+        return copy(left = left.withPressed(ids intersect leftIds), right = right.withPressed(ids - leftIds))
+    }
+
     fun withLiveInput(inputs: Map<String, JoyconInput>): PlayerState =
         copy(left = left?.withLiveInput(inputs), right = right?.withLiveInput(inputs))
 }

@@ -179,7 +179,7 @@ Each player can switch their own Joy-Con mouse while playing: holding their **To
 |---|---|---|
 | Desk | on | a Joy-Con on a surface points; mapped actions act only while one is there |
 | Stick, Mouse & keys | on | the pointer stick points and mapped actions act, always |
-| Stick, any other game | off | the same, so the game loses that stick and those buttons until flipped back |
+| Stick, any other game | off | the same, and the game loses the whole pad until flipped back |
 
 `MouseModes` holds the rule. The Output card's status names players flipped from the start: "· mouse
 on for P1", "· mouse off for P2".
@@ -189,9 +189,14 @@ on for P1", "· mouse off for P2".
 - **Off**, `MouseRouter` and `PointerStickRouter` skip them, so no pointer, and their mapped mouse actions are dropped, so those buttons and the stick reach the game again. Other players' mice carry on.
 - **A combo acts only held whole** (`HoldCombo`): every source down at once. Its value joins source
   ids like any target's, but they're ANDed, not ORed; each running console's combo is kept whole.
-- **Its buttons still reach the game** while held, so on Android's own screens C also
-  [selects](#buttons-and-keycodes). Holding them back would delay every press that starts a combo, and
-  a one-button toggle on A would take A from every game. The hold makes a stray toggle unlikely.
+- **On, a Stick mouse in a game takes the whole pad** (`PadRest`): every button, stick and trigger
+  rests on the pad and DSU. The player is driving Android, and a pad button nothing reads
+  [falls back](#buttons-and-keycodes) to Home, Back or select; on Android's own screens nothing reads
+  them. Mouse & keys keeps the pad, as it's the player's on purpose. Desk keeps it, as it's on from the
+  start.
+- **The combo never reaches the game while held** (`MouseComboHoldback`), so C can't select on the way
+  into mouse mode. Let go before it toggles, it reaches the game as a one-packet tap: a combo bound to
+  a game button loses its hold and arrives late. The default, C, has no game use.
 - **Toggles once a hold.** Latched until a source lifts, so holding on doesn't flip it back.
 - **Not saved.** A player who leaves, or a relaunch, starts where their choice starts.
 - Like other device keys it waits while the mapping editor listens for a press.

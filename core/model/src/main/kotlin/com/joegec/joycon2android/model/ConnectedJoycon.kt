@@ -16,6 +16,22 @@ data class ConnectedJoycon(
     val connectionLost: Boolean get() = connectionState.connectionLost
 
     /** Keeps what a packet rarely changes, so the result is equal from one packet to the next. */
+    /** Nothing held and every stick and trigger centred; motion and the packet clock kept. */
+    fun atRest(): ConnectedJoycon = copy(
+        input = input.copy(
+            buttons = 0,
+            pressed = emptySet(),
+            stickX = CENTER,
+            stickY = CENTER,
+            rightStickX = CENTER,
+            rightStickY = CENTER,
+            triggerLeft = 0,
+            triggerRight = 0,
+        ),
+    )
+
+    fun withPressed(ids: Set<String>): ConnectedJoycon = copy(input = input.copy(pressed = input.pressed + ids))
+
     fun withoutLiveInput(): ConnectedJoycon =
         copy(
             input = JoyconInput(
@@ -27,3 +43,6 @@ data class ConnectedJoycon(
 
     fun withLiveInput(inputs: Map<String, JoyconInput>): ConnectedJoycon = copy(input = inputs[address] ?: input)
 }
+
+// docs/protocol.md#stick-range-and-centre
+private const val CENTER = 2048

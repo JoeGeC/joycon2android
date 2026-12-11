@@ -171,6 +171,7 @@ import com.joegec.joycon2android.gamepad.mouse.PushMouseFrameUseCase
 import com.joegec.joycon2android.gamepad.mouse.SetMouseEnabledUseCase
 import com.joegec.joycon2android.gamepad.mouse.spendsButtonsOnMouse
 import com.joegec.joycon2android.model.PlayerNumber
+import com.joegec.joycon2android.mouse.MouseComboHoldback
 import com.joegec.joycon2android.mouse.MouseMix
 import com.joegec.joycon2android.mouse.MouseModeStatus
 import com.joegec.joycon2android.mouse.MouseModeToggle
@@ -193,6 +194,7 @@ import com.joegec.joycon2android.output.SetPlayingUseCase
 import com.joegec.joycon2android.output.StartOutputsUseCase
 import com.joegec.joycon2android.output.StopOutputsUseCase
 import com.joegec.joycon2android.mouse.MouseRouter
+import com.joegec.joycon2android.mouse.PadRest
 import com.joegec.joycon2android.mouse.PointerStickRouter
 import com.joegec.joycon2android.update.ApkDownloader
 import com.joegec.joycon2android.update.ApkUpdateInstaller
@@ -442,8 +444,9 @@ class AppContainer(context: Context) {
     private val mouseModeCombos = combine(bindingsFor(observeMouseModeCombos), mouseUsers) { combos, users ->
         combos.filterKeys { it in users }
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
+    private val mouseModeComboBindings = OutputBindings(deviceKeysActing, mouseModeCombos)
     private val mouseModeToggle = MouseModeToggle(
-        OutputBindings(deviceKeysActing, mouseModeCombos),
+        mouseModeComboBindings,
         SystemClock::elapsedRealtime,
         confirmPress::invoke,
     )
@@ -494,6 +497,8 @@ class AppContainer(context: Context) {
         nowMs = SystemClock::uptimeMillis,
         push = mouseMix::add,
     )
+    private val mouseComboHoldback = MouseComboHoldback(mouseModeComboBindings, mouseModes)
+    private val padRest = PadRest(mouseModes)
     private val pushKeyboardFrame = PushKeyboardFrameUseCase(keyboardRepository)
 
     val mappedKeys: StateFlow<Set<DeviceKeyKind>> =
@@ -569,6 +574,8 @@ class AppContainer(context: Context) {
                 .let { keyboardKeyRouter.route(state, it) }
                 .let { mouseActionRouter.route(state, it) }
                 .let { pointerStickRouter.route(state, it) }
+                .let { mouseComboHoldback.route(state, it) }
+                .let { padRest.route(state, it) }
             pushKeyboardFrame(routed.keyboard)
             mouseMix.send(routed.mouseActions)
             pushGamepadState(routed.gamepad.map { it.forGame() })

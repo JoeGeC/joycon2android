@@ -71,10 +71,10 @@ These never reach the game, and need Shizuku running.
   Clicks default to R, ZR and RS (L, ZL and LS on a left Joy-Con). On Desk the right stick scrolls
   (the left on a left Joy-Con).
 - **Toggle combo**: hold it for a second while playing to switch that player's mouse on or off.
-  Desk starts on. Stick starts on in Mouse & keys and off in a game: hold the combo to take the
-  stick and the mouse buttons from the game, and again to give them back. Starts as **C**
-  (**Capture** on a left Joy-Con); tap it and hold new buttons to change it. The combo's buttons
-  still reach the game, so pick ones it rarely uses. Restarting the app puts every mouse back where
-  it starts.
+  Desk starts on. Stick starts on in Mouse & keys and off in a game: hold the combo to hand the
+  whole controller to Android, so the game sees nothing until you hold it again. Starts as **C**
+  (**Capture** on a left Joy-Con); tap it and hold new buttons to change it. The game never sees the
+  combo held, only a quick tap when you let go early, so pick buttons it rarely uses. Restarting the
+  app puts every mouse back where it starts.
 
 The keyboard and mouse turn on by themselves once a mapping uses them.

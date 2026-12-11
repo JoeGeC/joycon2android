@@ -31,6 +31,9 @@ class MouseModes(
 
     fun pointsWithStick(player: PlayerState): Boolean = isOn(player) && setupOf(player)?.control == PointerControl.STICK
 
+    /** In Mouse & keys the pad, switched on, is the player's to keep. */
+    fun takesThePad(player: PlayerState): Boolean = pointsWithStick(player) && console.value != Console.PC
+
     fun movesOnDesk(player: PlayerState): Boolean = isOn(player) && setupOf(player)?.control == PointerControl.DESK
 
     /** Null unless the stick points. */
