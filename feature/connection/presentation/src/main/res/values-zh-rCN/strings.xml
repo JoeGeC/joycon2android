@@ -1,0 +1,16 @@
+<resources>
+    <string name="imu_accel">加速度</string>
+    <string name="imu_gyro">陀螺仪</string>
+    <string name="imu_sensor_absent">无</string>
+    <string name="imu_no_gyro">此手柄没有陀螺仪，体感瞄准和倾斜操作将无法使用。</string>
+    <string name="imu_packet">数据包</string>
+    <string name="battery_percent_format">%d%%</string>
+    <string name="player_label">P%1$d</string>
+    <string name="controller_left">左手柄</string>
+    <string name="controller_right">右手柄</string>
+    <string name="controller_pro">Pro 手柄</string>
+    <string name="controller_gamecube">GameCube</string>
+    <string name="remove_player">移除玩家</string>
+    <string name="connection_lost">连接已断开</string>
+    <string name="connection_lost_press_sync">连接已断开。请按手柄上的 SYNC 键重新连接。</string>
+</resources>

@@ -1,0 +1,30 @@
+<resources>
+    <string name="settings_title">设置</string>
+    <string name="settings_layout_title">布局</string>
+    <string name="settings_layout_detailed">详细</string>
+    <string name="settings_layout_compact">紧凑</string>
+    <string name="settings_show_tips_title">显示提示</string>
+    <string name="settings_warn_unsaved_mapping_title">未保存的映射时提醒</string>
+    <string name="settings_warn_unsaved_mapping_description">当切换布局或握法会覆盖自定义映射时，先询问一次。</string>
+    <string name="settings_show_tips_description">应用内指出各项功能的提示。点任意一条即可全部关闭。</string>
+    <string name="settings_faster_updates_title">更快的控制器更新</string>
+    <string name="settings_faster_updates_description">Joy-Con 的输入发送频率约提高一倍，体感更顺、按键更跟手，但更费电。</string>
+    <string name="settings_block_device_motion_title">在 Eden 中忽略本机体感</string>
+    <string name="settings_block_device_motion_description">Eden 会把本机的陀螺仪混入 1 号玩家，导致手柄体感卡顿。虚拟手柄与 DSU 都关闭时该限制会自动解除。</string>
+    <string name="settings_low_battery_notification_title">低电量提醒通知</string>
+    <string name="settings_low_battery_beep_title">低电量蜂鸣提醒</string>
+    <string name="settings_low_battery_warn_at_title">提醒阈值</string>
+    <string name="settings_low_battery_warn_at_one">%1$d%%</string>
+    <string name="settings_low_battery_warn_at_two">%1$d%%，然后 %2$d%%</string>
+    <string name="settings_connection_loss_notification_title">断开连接通知</string>
+    <string name="settings_connection_loss_notification_description">手柄掉线时通知，并说明是否因电量耗尽。手柄恢复连接后通知自动消失。</string>
+    <string name="settings_needs_shizuku">需要 Shizuku 正在运行。</string>
+    <string name="settings_launch_on_main_screen_title">在主屏打开模拟器</string>
+    <string name="settings_launch_on_main_screen_description">双屏设备上，把模拟器启动到主屏，而不是本应用所在的屏幕。</string>
+    <string name="kofi_banner">在 Ko-fi 上支持作者：赞助会用于购买开发和测试用的手柄与设备（还有咖啡！）</string>
+    <string name="onboarding_notifications_title">电量提醒</string>
+    <string name="onboarding_notifications_why">手柄电量低时通知你，好在它断电之前充电。</string>
+    <string name="onboarding_notifications_allow">允许通知</string>
+    <string name="onboarding_notifications_not_now">以后再说</string>
+    <string name="onboarding_notifications_later">你可以随时在设置里修改。电量低时手柄仍会蜂鸣。</string>
+</resources>

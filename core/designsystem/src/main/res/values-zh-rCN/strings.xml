@@ -1,0 +1,24 @@
+<resources>
+    <string name="copy_label">复制</string>
+    <string name="more_info">更多信息</string>
+    <string name="dolphin_setup_working">正在设置…</string>
+    <string name="dolphin_setup_failed">自动设置失败，你仍然可以手动设置。</string>
+    <string name="dolphin_setup_no_access">没有特权访问，请先启动 Shizuku。</string>
+    <string name="close_emulator_title">要关闭 %1$s 吗？</string>
+    <string name="close_emulator_body">模拟器有时会在退出时改写配置，所以设置前必须先关闭它。其中未保存的进度会丢失。</string>
+    <string name="close_emulator_confirm">关闭并设置</string>
+    <string name="close_emulator_cancel">取消</string>
+    <string name="start_emulator_title">要启动 %1$s 吗？</string>
+    <string name="start_emulator_body">设置已完成。要启动 %1$s 吗？</string>
+    <string name="start_emulator_confirm">启动</string>
+    <string name="start_emulator_dismiss">以后再说</string>
+    <string name="emulator_auto_setup_configure_mapping">配置按键映射</string>
+    <string name="emulator_auto_setup_mapping_hint">遇到问题？试试手动映射！</string>
+    <string name="tips_turn_off_title">关闭提示？</string>
+    <string name="tips_turn_off_body">你可以随时在设置里重新打开。</string>
+    <string name="tips_turn_off_confirm">关闭</string>
+    <string name="tips_turn_off_dismiss">保留</string>
+    <string name="dropdown_delete_option">删除</string>
+    <string name="setting_warning">警告</string>
+    <string name="segment_running">运行中</string>
+</resources>

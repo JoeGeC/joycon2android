@@ -1,0 +1,5 @@
+<resources>
+    <string name="shizuku_setup_title">需要 Shizuku</string>
+    <string name="shizuku_setup_body">虚拟手柄需要 Shizuku 提供的特权访问。请先安装 Shizuku 并启动其服务，然后在弹出提示时授予本应用权限。</string>
+    <string name="shizuku_setup_link_description">打开 Shizuku</string>
+</resources>

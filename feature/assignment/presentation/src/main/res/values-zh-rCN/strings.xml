@@ -1,0 +1,21 @@
+<resources>
+    <string name="player_label">P%1$d</string>
+    <string name="side_left">左手柄</string>
+    <string name="side_right">右手柄</string>
+    <string name="side_pro">Pro 手柄</string>
+    <string name="side_gamecube">GameCube</string>
+    <string name="type_change">更改手柄类型</string>
+    <string name="type_detect">自动识别</string>
+    <string name="type_manual">手动指定</string>
+    <string name="type_unrecognised">无法判断这是什么手柄。点它的名称手动选择。</string>
+    <string name="type_joycon_left">左 Joy-Con</string>
+    <string name="type_joycon_right">右 Joy-Con</string>
+    <string name="type_pro">Pro 手柄</string>
+    <string name="type_gamecube">GameCube 手柄</string>
+    <string name="type_unknown">未识别</string>
+    <string name="status_connecting">连接中…</string>
+    <string name="status_connection_lost">连接已断开 · 请按 SYNC</string>
+    <string name="unassigned_title">未分配的手柄</string>
+    <string name="button_disconnect">断开</string>
+    <string name="unassigned_combo_tip">提示：按 L + R 或 SL + SR 即可分配玩家！</string>
+</resources>

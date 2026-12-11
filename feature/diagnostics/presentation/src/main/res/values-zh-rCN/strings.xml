@@ -1,0 +1,9 @@
+<resources>
+    <string name="problem_report_title">问题报告</string>
+    <string name="problem_report_description">遇到问题了？请下载日志，并附在 GitHub 的新 issue 中。</string>
+    <string name="problem_report_logs">日志</string>
+    <string name="problem_report_github">GitHub</string>
+    <string name="problem_report_saved">已保存到「下载」：%1$s</string>
+    <string name="problem_report_storage_denied">请允许存储权限以保存日志。</string>
+    <string name="problem_report_save_failed">日志保存失败。</string>
+</resources>
