@@ -2,6 +2,7 @@
 <resources>
     <string name="output_status_off">等待玩家</string>
     <string name="output_status_on_for">已开启：%1$s</string>
+    <string name="output_status_mouse_on">%1$s · %2$s 的鼠标已开启</string>
     <string name="output_status_mouse_off">%1$s · %2$s 的鼠标已关闭</string>
     <string name="player_label">P%1$d</string>
     <string name="output_playing">正在玩：</string>
@@ -10,7 +11,6 @@
     <string name="output_set_up">自动设置</string>
     <string name="output_mapping">按键映射</string>
     <string name="output_no_privileged_access">没有特权访问，请先启动 Shizuku</string>
-    <string name="output_no_pointer">点击和按键在任何手柄上都能用，但只有立在滑轨上的 Joy-Con 2 才能移动指针。</string>
     <string name="output_status_starting">正在启动…</string>
     <string name="output_dsu_only">没有 Shizuku 时，按键和体感只能通过 DSU 传输：没有震动、键盘和鼠标。</string>
     <string name="output_device_pad">手柄</string>

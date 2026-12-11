@@ -291,10 +291,11 @@ BLE notify ─→ Joycon2Manager (connection/data, ControllerRepository)
                    ├─→ MouseRouter (pointer from Joy-Cons on a surface; default clicks if unmapped) ─→ MouseMix
                    │      └─→ AndroidKeyRouter (withholds Android-key buttons; keys the pad lacks ─→ keyboard, else shell)
                    │             └─→ HeldKeyRouter × 2 (keyboard keys, mouse actions; withholds their sources)
-                   │                    ├─→ PushKeyboardFrameUseCase ─→ KeyboardOutput ─→ UHID relay
-                   │                    ├─→ MouseMix ─→ PushMouseFrameUseCase ─→ MouseOutput ─→ UHID relay
-                   │                    ├─→ PushGamepadStateUseCase  ─→ GamepadOutput  ─→ uinput relay ─→ /dev/uinput
-                   │                    └─→ PushDsuPadDataUseCase    ─→ DsuServer     ─→ UDP :26760 ─→ emulators
+                   │                    └─→ PointerStickRouter (pointer from a stick ─→ MouseMix; withholds that stick)
+                   │                           ├─→ PushKeyboardFrameUseCase ─→ KeyboardOutput ─→ UHID relay
+                   │                           ├─→ MouseMix ─→ PushMouseFrameUseCase ─→ MouseOutput ─→ UHID relay
+                   │                           ├─→ PushGamepadStateUseCase  ─→ GamepadOutput  ─→ uinput relay ─→ /dev/uinput
+                   │                           └─→ PushDsuPadDataUseCase    ─→ DsuServer     ─→ UDP :26760 ─→ emulators
                    └─→ ObserveSessionUseCase   ─→ Joycon2ViewModel ─→ AppUiState ─→ Compose
 ```
 

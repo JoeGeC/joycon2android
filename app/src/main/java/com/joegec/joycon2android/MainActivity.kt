@@ -508,7 +508,7 @@ class MainActivity : ComponentActivity() {
         val dsuStatus by dsuViewModel.status.collectAsState()
         val shizukuAvailable by gamepadViewModel.shizukuAvailable.collectAsState()
         val plannedDevices by container.plannedDevices.collectAsState()
-        val mouseOffPlayers by container.mouseOffPlayers.collectAsState()
+        val mouseModeStatus by container.mouseModeStatus.collectAsState()
         val live = buildSet {
             if (gamepadStatus.enabled) add(OutputDevice.PAD)
             if (dsuStatus.enabled) add(OutputDevice.MOTION)
@@ -529,9 +529,9 @@ class MainActivity : ComponentActivity() {
                     dsuStatus.error?.let { put(OutputDevice.MOTION, it) }
                 },
                 dsuAddress = DsuConfig.LOCAL_ADDRESS,
-                noPointerController = players.any { it.hasController } && players.none { it.canMovePointer },
                 shizukuAvailable = shizukuAvailable,
-                mouseOffPlayers = mouseOffPlayers,
+                mouseOnPlayers = mouseModeStatus.on,
+                mouseOffPlayers = mouseModeStatus.off,
             ),
             actions = OutputCardActions(
                 select = outputViewModel::select,

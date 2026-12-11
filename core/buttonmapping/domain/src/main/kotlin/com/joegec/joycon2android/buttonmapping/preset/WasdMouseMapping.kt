@@ -3,6 +3,8 @@ package com.joegec.joycon2android.buttonmapping.preset
 import com.joegec.joycon2android.buttonmapping.Console
 import com.joegec.joycon2android.buttonmapping.JoyconSide
 import com.joegec.joycon2android.buttonmapping.MappingSource
+import com.joegec.joycon2android.buttonmapping.POINTER_STICK_KEY
+import com.joegec.joycon2android.buttonmapping.pointerStickEntry
 import com.joegec.joycon2android.buttonmapping.StickDirection
 import com.joegec.joycon2android.buttonmapping.StickSource
 import com.joegec.joycon2android.buttonmapping.targetKey
@@ -15,9 +17,12 @@ object WasdMouseMapping : MappingPreset {
     override val id = "WASD_MOUSE"
     override val console = Console.PC
 
+    // Every default hold-to-scroll button already presses a key or scrolls here; the left stick walks.
     override fun entries(side: JoyconSide): Map<String, String> =
         (keys(side).mapKeys { it.key.targetKey } + mouse(side).mapKeys { it.key.targetKey })
-            .mapValues { (_, source) -> source.id }
+            .mapValues { (_, source) -> source.id } +
+            (MouseAction.SCROLL_HOLD.targetKey to "") +
+            (if (side.isLone) emptyMap() else mapOf(POINTER_STICK_KEY to pointerStickEntry(StickSource.RIGHT_STICK)))
 
     private fun keys(side: JoyconSide): Map<KeyboardKey, MappingSource> = when (side) {
         JoyconSide.DUAL, JoyconSide.GAMECUBE -> walk(StickSource.LEFT_STICK) + mapOf(

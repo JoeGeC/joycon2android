@@ -14,7 +14,7 @@ class MouseMixTest {
 
     @Test
     fun `the desk mouse and the mapping share one report`() {
-        mix.desk(MouseFrame(dx = 12, buttons = setOf(MouseButton.PRIMARY)))
+        mix.add(MouseFrame(dx = 12, buttons = setOf(MouseButton.PRIMARY)))
         mix.send(setOf(MouseAction.RIGHT_CLICK))
 
         assertEquals(MouseFrame(dx = 12, buttons = setOf(MouseButton.PRIMARY, MouseButton.SECONDARY)), pushed.single())
@@ -22,10 +22,19 @@ class MouseMixTest {
 
     @Test
     fun `a desk frame is sent once, not again on the next packet`() {
-        mix.desk(MouseFrame(dx = 12))
+        mix.add(MouseFrame(dx = 12))
         mix.send(emptySet())
         mix.send(emptySet())
 
         assertEquals(listOf(MouseFrame(dx = 12), MouseFrame()), pushed)
+    }
+
+    @Test
+    fun `the desk and a stick moving in one packet add up`() {
+        mix.add(MouseFrame(dx = 12))
+        mix.add(MouseFrame(dx = 3, dy = -4))
+        mix.send(emptySet())
+
+        assertEquals(MouseFrame(dx = 15, dy = -4), pushed.single())
     }
 }

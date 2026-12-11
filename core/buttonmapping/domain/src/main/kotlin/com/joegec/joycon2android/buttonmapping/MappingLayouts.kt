@@ -15,7 +15,9 @@ object MappingLayouts {
 
     /** Clears every target first, as the console default fills any the stored mapping omits. */
     fun entriesOf(console: Console, side: JoyconSide, layout: MappingLayout): Map<String, String> =
-        MappingPresets.default(console).entries(side).mapValues { "" } + mouseDefaults(side) + layout.entries(side)
+        layout.entries(side).let { entries ->
+            MappingPresets.default(console).entries(side).mapValues { "" } + mouseDefaults(side, entries.pointerControl) + entries
+        }
 
     /** Matched by bindings, never a stored choice: docs/architecture.md#button-mapping. Null is "Custom". */
     fun matching(

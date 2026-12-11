@@ -10,8 +10,9 @@ class OutputBindings<K>(
     private val acting: StateFlow<Boolean>,
     private val bindings: StateFlow<Map<PlayerNumber, KeyBindings<K>>>,
     private val actsFor: (PlayerState) -> Boolean = { true },
+    private val adjust: (PlayerState, KeyBindings<K>) -> KeyBindings<K> = { _, bindings -> bindings },
 ) {
-    fun of(player: PlayerState): KeyBindings<K> = if (actsFor(player)) of(player.player) else KeyBindings()
+    fun of(player: PlayerState): KeyBindings<K> = if (actsFor(player)) adjust(player, of(player.player)) else KeyBindings()
 
     fun heldKeys(player: PlayerState, wasHeld: Set<K> = emptySet()): Set<K> = of(player).heldKeys(player, wasHeld)
 

@@ -21,6 +21,7 @@ import com.joegec.joycon2android.buttonmapping.sourceIdOf
 import com.joegec.joycon2android.buttonmapping.sourceIdsOf
 import com.joegec.joycon2android.ui.components.ExpandableInfoSection
 import com.joegec.joycon2android.ui.components.MultiSelectDropdown
+import com.joegec.joycon2android.ui.components.WarningTip
 import com.joegec.joycon2android.ui.theme.Dimens
 import com.joegec.joycon2android.ui.theme.SectionBg
 import com.joegec.joycon2android.ui.theme.TextDim
@@ -33,6 +34,7 @@ internal fun MappingSectionBox(
     section: MappingSection,
     changed: Boolean = false,
     onInfoClick: (() -> Unit)? = null,
+    clashing: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     ExpandableInfoSection(
@@ -43,6 +45,7 @@ internal fun MappingSectionBox(
         insidePadding = Dimens.mappingSectionPadding,
         onInfoClick = onInfoClick,
         titleColor = changedColor(changed, TextTitle),
+        warning = clashing,
     ) {
         Column(
             Modifier.padding(top = Dimens.elementSpacing),
@@ -69,7 +72,7 @@ internal fun BindingRow(
         horizontalArrangement = Arrangement.spacedBy(Dimens.elementSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, color = changedColor(targetKey in state.changes.targets, TextDim), modifier = Modifier.weight(1f))
+        RowLabel(label, state.clashes[targetKey], changedColor(targetKey in state.changes.targets, TextDim), Modifier.weight(1f))
         MultiSelectDropdown(
             options = sources,
             selectedIds = selectedIds,
@@ -104,6 +107,17 @@ internal fun BindingRow(
 }
 
 internal fun changedColor(changed: Boolean, unchanged: Color): Color = if (changed) UnsavedText else unchanged
+
+@Composable
+internal fun RowLabel(label: String, clash: String?, color: Color, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = color, modifier = Modifier.weight(1f, fill = false))
+        if (clash != null) WarningTip(clash)
+    }
+}
+
+internal fun PlayerMappingUiState.anyClashing(targets: List<Pair<String, String>>): Boolean =
+    targets.any { (key, _) -> key in clashes }
 
 internal fun PlayerMappingUiState.anyChanged(targets: List<Pair<String, String>>): Boolean =
     targets.any { (key, _) -> key in changes.targets }

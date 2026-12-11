@@ -32,7 +32,6 @@ import androidx.compose.ui.text.AnnotatedString
 import com.joegec.joycon2android.output.Playing
 import com.joegec.joycon2android.ui.components.EmulatorAutoSetup
 import com.joegec.joycon2android.ui.components.InfoBox
-import com.joegec.joycon2android.ui.components.SettingWarning
 import com.joegec.joycon2android.ui.components.StatusLine
 import com.joegec.joycon2android.ui.theme.CardBg
 import com.joegec.joycon2android.ui.theme.Dimens
@@ -91,7 +90,6 @@ private fun PlayingContent(state: OutputCardState, actions: OutputCardActions) {
                 }
                 else -> MappingButton(actions.openMapping)
             }
-            if (playing == Playing.PC && state.noPointerController) SettingWarning(stringResource(R.string.output_no_pointer))
         }
     }
 }

@@ -21,10 +21,9 @@ data class OutputCardState(
     val errors: Map<OutputDevice, String> = emptyMap(),
     /** Where an emulator set up by hand finds DSU. */
     val dsuAddress: String = "",
-    /** Some controller is connected, but none has the Joy-Con 2's mouse sensor. */
-    val noPointerController: Boolean = false,
     val shizukuAvailable: Boolean = true,
-    /** Players who held their combo to switch their Joy-Con mouse off. */
+    /** Players whose combo switched their Joy-Con mouse from where it starts. */
+    val mouseOnPlayers: Set<PlayerNumber> = emptySet(),
     val mouseOffPlayers: Set<PlayerNumber> = emptySet(),
 ) {
     val playing: Playing get() = selection.playing

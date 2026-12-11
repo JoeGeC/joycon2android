@@ -1,0 +1,66 @@
+package com.joegec.joycon2android.buttonmapping
+
+import com.joegec.joycon2android.buttonmapping.preset.WasdMouseMapping
+import com.joegec.joycon2android.model.KeyboardKey
+import com.joegec.joycon2android.model.MouseAction
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class MouseClashesTest {
+
+    private val wasd = MappingLayouts.entriesOf(Console.PC, JoyconSide.DUAL, WasdMouseMapping)
+
+    private fun wasdWith(vararg changes: Pair<String, String>) = wasd + changes
+
+    @Test
+    fun `WASD as shipped has no clash`() {
+        assertEquals(emptyList<MouseClash>(), wasd.mouseClashes(JoyconSide.DUAL, PointerControl.STICK))
+    }
+
+    @Test
+    fun `pointing with the walking stick clashes with its keys`() {
+        val entries = wasdWith(POINTER_STICK_KEY to pointerStickEntry(StickSource.LEFT_STICK))
+
+        val clash = entries.mouseClashes(JoyconSide.DUAL, PointerControl.STICK).single()
+
+        val walk = listOf(KeyboardKey.W, KeyboardKey.A, KeyboardKey.S, KeyboardKey.D).map { it.targetKey }.toSet()
+        assertEquals(MouseClash.PointerStick(StickSource.LEFT_STICK, walk), clash)
+    }
+
+    @Test
+    fun `hold to scroll on a button that presses a key clashes with it`() {
+        val entries = wasdWith(MouseAction.SCROLL_HOLD.targetKey to "ZL")
+
+        val clash = entries.mouseClashes(JoyconSide.DUAL, PointerControl.STICK).single()
+
+        assertEquals(MouseClash.ScrollHold(setOf("ZL"), setOf(KeyboardKey.TAB.targetKey)), clash)
+    }
+
+    @Test
+    fun `hold to scroll on a click's button clashes with the click`() {
+        val entries = mapOf(MouseAction.SCROLL_HOLD.targetKey to "R", MouseAction.LEFT_CLICK.targetKey to "R")
+
+        val clash = entries.mouseClashes(JoyconSide.DUAL, PointerControl.STICK).single()
+
+        assertEquals(setOf(MouseAction.LEFT_CLICK.targetKey), clash.others)
+    }
+
+    @Test
+    fun `on the desk nothing clashes, as neither the pointer stick nor hold to scroll acts`() {
+        val entries = wasdWith(POINTER_STICK_KEY to pointerStickEntry(StickSource.LEFT_STICK), MouseAction.SCROLL_HOLD.targetKey to "ZL")
+
+        assertEquals(emptyList<MouseClash>(), entries.mouseClashes(JoyconSide.DUAL, PointerControl.DESK))
+    }
+
+    @Test
+    fun `a lone Joy-Con points with its own stick whatever is stored`() {
+        val entries = mapOf(
+            KeyboardKey.W.targetKey to "RIGHT_STICK_UP",
+            POINTER_STICK_KEY to pointerStickEntry(StickSource.LEFT_STICK),
+        )
+
+        val clash = entries.mouseClashes(JoyconSide.RIGHT, PointerControl.STICK).single()
+
+        assertEquals(MouseClash.PointerStick(StickSource.RIGHT_STICK, setOf(KeyboardKey.W.targetKey)), clash)
+    }
+}

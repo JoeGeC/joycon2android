@@ -9,14 +9,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** Holding a player's mouse mode combo switches their Joy-Con mouse off or back on: docs/virtual-gamepad.md#mouse-on-and-off */
+/** Holding a player's mouse mode combo flips their Joy-Con mouse from where it starts, or back: docs/virtual-gamepad.md#mouse-on-and-off */
 class MouseModeToggle(
     private val combos: OutputBindings<HoldCombo>,
     private val nowMillis: () -> Long,
     private val onToggled: (PlayerState) -> Unit,
 ) {
-    private val _off = MutableStateFlow(emptySet<PlayerNumber>())
-    val off: StateFlow<Set<PlayerNumber>> = _off.asStateFlow()
+    private val _flipped = MutableStateFlow(emptySet<PlayerNumber>())
+    val flipped: StateFlow<Set<PlayerNumber>> = _flipped.asStateFlow()
     private val heldSince = mutableMapOf<PlayerNumber, Long>()
 
     // Toggled this hold, so holding on doesn't toggle again.
@@ -26,7 +26,7 @@ class MouseModeToggle(
         val present = players.mapTo(mutableSetOf()) { it.player }
         heldSince.keys.retainAll(present)
         latched.retainAll(present)
-        _off.update { it intersect present }
+        _flipped.update { it intersect present }
         val now = nowMillis()
         players.forEach { onFrame(it, now) }
     }
@@ -41,7 +41,7 @@ class MouseModeToggle(
         if (id in latched) return
         if (now - heldSince.getOrPut(id) { now } < HOLD_MILLIS) return
         latched += id
-        _off.update { if (id in it) it - id else it + id }
+        _flipped.update { if (id in it) it - id else it + id }
         onToggled(player)
     }
 

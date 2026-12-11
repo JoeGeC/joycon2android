@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.unit.Dp
 import com.joegec.joycon2android.ui.theme.Accent
@@ -27,23 +28,25 @@ fun HintBubble(
     pointerCenterFromEnd: Dp,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    background: Color = AccentDim,
+    textColor: Color = Accent,
 ) {
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
-        BubblePointer(Modifier.padding(end = pointerCenterFromEnd - Dimens.hintPointerWidth / 2))
+        BubblePointer(background, Modifier.padding(end = pointerCenterFromEnd - Dimens.hintPointerWidth / 2))
         Box(
             Modifier
                 .clip(RoundedCornerShape(Dimens.buttonCorner))
-                .background(AccentDim)
+                .background(background)
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
                 .padding(horizontal = Dimens.hintPaddingHorizontal, vertical = Dimens.hintPaddingVertical),
         ) {
-            Text(text, color = Accent, style = MaterialTheme.typography.bodySmall)
+            Text(text, color = textColor, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
 
 @Composable
-private fun BubblePointer(modifier: Modifier = Modifier) {
+private fun BubblePointer(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier.size(Dimens.hintPointerWidth, Dimens.hintPointerHeight)) {
         val upward = Path().apply {
             moveTo(size.width / 2, 0f)
@@ -51,6 +54,6 @@ private fun BubblePointer(modifier: Modifier = Modifier) {
             lineTo(0f, size.height)
             close()
         }
-        drawPath(upward, AccentDim)
+        drawPath(upward, color)
     }
 }

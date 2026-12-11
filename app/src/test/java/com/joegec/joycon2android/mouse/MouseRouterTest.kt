@@ -20,7 +20,7 @@ class MouseRouterTest {
     private val enabled = MutableStateFlow(true)
     private val pushed = mutableListOf<MouseFrame>()
     private val off = mutableSetOf<PlayerNumber>()
-    private val router = MouseRouter(enabled, { it in off }) { pushed += it }
+    private val router = MouseRouter(enabled, { it.player !in off }) { pushed += it }
 
     private fun joycon(address: String, side: Side, x: Int, distance: Int, vararg pressed: JoyconButton) =
         ConnectedJoycon(

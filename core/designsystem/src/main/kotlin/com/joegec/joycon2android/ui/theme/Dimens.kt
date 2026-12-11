@@ -83,6 +83,7 @@ object Dimens {
     val iconHighlightPadding = 4.dp
     val choiceDescriptionGap = 8.dp
     val menuItemInset = 4.dp // keeps a menu item's rounded highlight off the menu's border
+    val warningTipMaxWidth = 260.dp
 
     val compactRowPaddingHorizontal = 16.dp
     val compactRowPaddingVertical = 12.dp

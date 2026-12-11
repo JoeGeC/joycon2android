@@ -18,6 +18,19 @@ fun MappingBindings(
     actions: MappingActions,
     warnings: DeviceKeyWarnings = DeviceKeyWarnings(),
 ) {
+    val pointerless = state.body in warnings.pointerlessBodies
+    Sections(console, state.copy(clashes = mouseClashMessages(console, state, pointerless)), controller, actions, warnings, pointerless)
+}
+
+@Composable
+private fun Sections(
+    console: Console,
+    state: PlayerMappingUiState,
+    controller: LiveController,
+    actions: MappingActions,
+    warnings: DeviceKeyWarnings,
+    pointerless: Boolean,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.sectionSpacing)) {
         MappingSection.entries.forEach { section ->
             val targets = MappingOptions.targets(console, section, state.body.side, state.singleJoycon, state.classicController)
@@ -28,10 +41,10 @@ fun MappingBindings(
                     if (targets.isNotEmpty() || state.offersSensitivity) MotionSection(targets, state, controller, actions)
                 targets.isEmpty() -> Unit
                 section == MappingSection.MOUSE ->
-                    MouseSection(console, targets, state, controller, actions, sectionWarnings(section, state, warnings))
+                    MouseSection(console, targets, state, controller, actions, sectionWarnings(section, warnings), pointerless)
                 section == MappingSection.KEYBOARD ->
                     KeyboardBindingSection(targets, state, controller, actions, warnings.keyboardAndMouseNeedShizuku)
-                else -> BindingSection(section, targets, state, controller, actions, sectionWarnings(section, state, warnings))
+                else -> BindingSection(section, targets, state, controller, actions, sectionWarnings(section, warnings))
             }
         }
     }
@@ -46,7 +59,7 @@ private fun BindingSection(
     actions: MappingActions,
     warnings: List<String>,
 ) {
-    MappingSectionBox(section, changed = state.anyChanged(targets)) {
+    MappingSectionBox(section, changed = state.anyChanged(targets), clashing = state.anyClashing(targets)) {
         warnings.forEach { SettingWarning(it) }
         val sources = MappingOptions.sources(state.body.side, section)
         targets.forEach { (key, label) -> BindingRow(label, key, sources, state, controller, actions) }
@@ -56,15 +69,11 @@ private fun BindingSection(
 @Composable
 private fun sectionWarnings(
     section: MappingSection,
-    state: PlayerMappingUiState,
     warnings: DeviceKeyWarnings,
 ): List<String> = buildList {
     when (section) {
         MappingSection.ANDROID -> if (warnings.androidNeedsShizuku) add(stringResource(R.string.android_keys_need_shizuku))
-        MappingSection.MOUSE -> {
-            if (warnings.keyboardAndMouseNeedShizuku) add(stringResource(R.string.mouse_needs_shizuku))
-            if (state.body in warnings.pointerlessBodies) add(stringResource(R.string.mouse_no_pointer))
-        }
+        MappingSection.MOUSE -> if (warnings.keyboardAndMouseNeedShizuku) add(stringResource(R.string.mouse_needs_shizuku))
         else -> Unit
     }
 }

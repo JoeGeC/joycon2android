@@ -32,6 +32,10 @@ fun PlayerState.withoutTilt(stick: StickSource, direction: StickDirection): Play
     else -> copy(left = left?.withoutOwnTilt(direction))
 }
 
+/** [stick] held at centre. */
+fun PlayerState.withoutStick(stick: StickSource): PlayerState =
+    StickDirection.entries.fold(this) { state, direction -> state.withoutTilt(stick, direction) }
+
 private fun ConnectedJoycon.withoutOwnTilt(direction: StickDirection) =
     withInput { it.copy(stickX = it.stickX.cutX(direction), stickY = it.stickY.cutY(direction)) }
 

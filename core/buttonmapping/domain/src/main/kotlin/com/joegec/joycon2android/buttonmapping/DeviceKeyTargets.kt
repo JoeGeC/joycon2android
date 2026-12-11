@@ -15,7 +15,7 @@ const val MOUSE_MODE_KEY = "MOUSE_MODE"
 /** Targets the app presses itself rather than an emulator, so a grip switch keeps them. */
 val DEVICE_KEY_TARGETS: Set<String> =
     (AndroidKey.entries.map { it.targetKey } + KeyboardKey.entries.map { it.targetKey } + MouseAction.entries.map { it.targetKey })
-        .toSet() + MOUSE_MODE_KEY + JOYCON_MOUSE_KEY
+        .toSet() + MOUSE_MODE_KEY + JOYCON_MOUSE_KEY + POINTER_CONTROL_KEY + POINTER_SPEED_KEY + POINTER_STICK_KEY
 
 /** Only buttons press an Android key; a stick direction in the entry is ignored. */
 fun Map<String, String>.androidKeyBindings(): KeyBindings<AndroidKey> =

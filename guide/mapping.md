@@ -59,14 +59,22 @@ These never reach the game, and need Shizuku running.
 - **Keyboard**: **Add a key** binds a button or stick direction to a key (arrows, Enter, Esc, Space,
   letters, digits, F1–F12, Shift, Ctrl, Alt). A stick presses at half tilt. While a letter is bound,
   Android hides the on-screen keyboard: tap **Other** on the letter to bring it back.
-- **Mouse**: **Use the mouse** (on for Mouse & keys, off elsewhere) lets a Joy-Con 2 standing on its
-  rail move the pointer, even in an emulator. Clicks and scroll default to R, ZR, RS and the right stick (L, ZL, LS and the left stick
-  on a left Joy-Con). They only take those buttons from the game while the Joy-Con stands on the
-  desk. Pro, GameCube and third-party controllers can't move the pointer, but always click, as does
-  anyone on Mouse & keys.
-- **Toggle combo**: hold it for a second while playing to switch that player's Joy-Con mouse off or
-  on. Starts as **C** (**Capture** on a left Joy-Con); tap it and hold new buttons to change it. The
-  buttons still reach the game, so pick ones it rarely uses. Everyone's mouse is back on when the
-  app restarts.
+- **Mouse**: **Use the mouse** (on for Mouse & keys, off elsewhere), then pick what moves the pointer:
+  - **Desk**: stand a Joy-Con 2 on its rail and slide it like a mouse, even in an emulator. The
+    buttons only leave the game while the Joy-Con stands on the desk.
+  - **Stick**: **Pointer stick** (left by default; a lone Joy-Con uses its own) moves the pointer, as
+    fast as **Pointer speed** says. Hold **Hold to scroll** (ZL on a pair, the button in A's place
+    on a sideways Joy-Con) and push the stick up or down to scroll. If **Scroll up/down** sit on
+    another stick, that stick scrolls only while Hold to scroll is held, or always if it's None. Pro,
+    GameCube and third-party Joy-Cons only offer Stick.
+
+  Clicks default to R, ZR and RS (L, ZL and LS on a left Joy-Con). On Desk the right stick scrolls
+  (the left on a left Joy-Con).
+- **Toggle combo**: hold it for a second while playing to switch that player's mouse on or off.
+  Desk starts on. Stick starts on in Mouse & keys and off in a game: hold the combo to take the
+  stick and the mouse buttons from the game, and again to give them back. Starts as **C**
+  (**Capture** on a left Joy-Con); tap it and hold new buttons to change it. The combo's buttons
+  still reach the game, so pick ones it rarely uses. Restarting the app puts every mouse back where
+  it starts.
 
 The keyboard and mouse turn on by themselves once a mapping uses them.

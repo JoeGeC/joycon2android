@@ -35,10 +35,10 @@ class MouseModeToggleTest {
     }
 
     @Test
-    fun `holding the combo for a second switches the mouse off`() {
+    fun `holding the combo for a second flips the mouse`() {
         holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
 
-        assertEquals(setOf(PlayerNumber.P1), toggle.off.value)
+        assertEquals(setOf(PlayerNumber.P1), toggle.flipped.value)
         assertEquals(listOf(PlayerNumber.P1), toggled)
     }
 
@@ -46,26 +46,26 @@ class MouseModeToggleTest {
     fun `a shorter hold does nothing`() {
         holdFor(MouseModeToggle.HOLD_MILLIS - 1, JoyconButton.Chat, JoyconButton.RS)
 
-        assertEquals(emptySet<PlayerNumber>(), toggle.off.value)
+        assertEquals(emptySet<PlayerNumber>(), toggle.flipped.value)
     }
 
     @Test
     fun `half the combo never toggles`() {
         holdFor(MouseModeToggle.HOLD_MILLIS * 3, JoyconButton.Chat)
 
-        assertEquals(emptySet<PlayerNumber>(), toggle.off.value)
+        assertEquals(emptySet<PlayerNumber>(), toggle.flipped.value)
     }
 
     @Test
     fun `holding on toggles once, and the next hold switches it back`() {
         holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
         holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
-        assertEquals(setOf(PlayerNumber.P1), toggle.off.value)
+        assertEquals(setOf(PlayerNumber.P1), toggle.flipped.value)
 
         toggle.onFrame(listOf(player()))
         holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
 
-        assertEquals(emptySet<PlayerNumber>(), toggle.off.value)
+        assertEquals(emptySet<PlayerNumber>(), toggle.flipped.value)
     }
 
     @Test
@@ -74,7 +74,7 @@ class MouseModeToggleTest {
 
         holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
 
-        assertEquals(emptySet<PlayerNumber>(), toggle.off.value)
+        assertEquals(emptySet<PlayerNumber>(), toggle.flipped.value)
     }
 
     @Test
@@ -83,6 +83,6 @@ class MouseModeToggleTest {
 
         toggle.onFrame(emptyList())
 
-        assertEquals(emptySet<PlayerNumber>(), toggle.off.value)
+        assertEquals(emptySet<PlayerNumber>(), toggle.flipped.value)
     }
 }

@@ -1,0 +1,150 @@
+package com.joegec.joycon2android.mouse
+
+import com.joegec.joycon2android.buttonmapping.Console
+import com.joegec.joycon2android.buttonmapping.JoyconMouseSetup
+import com.joegec.joycon2android.buttonmapping.KeyBindings
+import com.joegec.joycon2android.buttonmapping.MappingSource
+import com.joegec.joycon2android.buttonmapping.PointerControl
+import com.joegec.joycon2android.buttonmapping.StickDirection
+import com.joegec.joycon2android.buttonmapping.StickSource
+import com.joegec.joycon2android.model.ConnectedJoycon
+import com.joegec.joycon2android.model.JoyconButton
+import com.joegec.joycon2android.model.JoyconInput
+import com.joegec.joycon2android.model.MouseAction
+import com.joegec.joycon2android.model.MouseSensor
+import com.joegec.joycon2android.model.PlayerNumber
+import com.joegec.joycon2android.model.PlayerState
+import com.joegec.joycon2android.model.Side
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MouseModesTest {
+
+    private val setups = MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup()))
+    private val console = MutableStateFlow(Console.SWITCH_PRO)
+    private val flipped = MutableStateFlow(emptySet<PlayerNumber>())
+    private val modes = MouseModes(setups, console, flipped)
+
+    private val joycon2 = PlayerState(
+        PlayerNumber.P1,
+        right = ConnectedJoycon("r", Side.RIGHT, "R", input = JoyconInput(mouse = MouseSensor(0, 0, 3100))),
+    )
+    private val pro = PlayerState(PlayerNumber.P1, left = ConnectedJoycon("pro", Side.PRO, "Pro"))
+
+    private fun stick() {
+        setups.value = mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.STICK))
+    }
+
+    @Test
+    fun `the desk starts on`() {
+        assertTrue(modes.movesOnDesk(joycon2))
+        assertFalse(modes.pointsWithStick(joycon2))
+    }
+
+    @Test
+    fun `the stick starts off in a game, so the game keeps it`() {
+        stick()
+
+        assertFalse(modes.isOn(joycon2))
+    }
+
+    @Test
+    fun `the stick starts on in Mouse & keys`() {
+        stick()
+        console.value = Console.PC
+
+        assertTrue(modes.pointsWithStick(joycon2))
+    }
+
+    @Test
+    fun `the combo flips the mouse from where it starts`() {
+        stick()
+        flipped.value = setOf(PlayerNumber.P1)
+
+        assertTrue(modes.pointsWithStick(joycon2))
+        assertEquals(MouseModeStatus(on = setOf(PlayerNumber.P1)), modes.status(listOf(joycon2)))
+    }
+
+    @Test
+    fun `a controller without the desk sensor points with its stick`() {
+        assertEquals(PointerControl.STICK, modes.setupOf(pro)?.control)
+        assertFalse(modes.isOn(pro))
+    }
+
+    @Test
+    fun `a player not using the mouse has no setup and no mouse`() {
+        setups.value = emptyMap()
+
+        assertEquals(null, modes.setupOf(joycon2))
+        assertFalse(modes.isOn(joycon2))
+    }
+
+    @Test
+    fun `a desk mouse switched off shows as off`() {
+        flipped.value = setOf(PlayerNumber.P1)
+
+        assertEquals(MouseModeStatus(off = setOf(PlayerNumber.P1)), modes.status(listOf(joycon2)))
+    }
+
+    @Test
+    fun `in Stick mode the pointer stick's bindings drop out, and on the desk hold to scroll does`() {
+        val scrollUp = MappingSource.Stick(StickSource.RIGHT_STICK, StickDirection.UP)
+        val zl = MappingSource.Button(JoyconButton.ZL)
+        val bindings = KeyBindings(mapOf(MouseAction.SCROLL_UP to listOf(scrollUp), MouseAction.SCROLL_HOLD to listOf(zl)))
+
+        assertEquals(mapOf(MouseAction.SCROLL_UP to listOf(scrollUp)), modes.actingBindings(joycon2, bindings).sources)
+        stick()
+        flipped.value = setOf(PlayerNumber.P1)
+        assertEquals(mapOf(MouseAction.SCROLL_HOLD to listOf(zl)), modes.actingBindings(joycon2, bindings).sources)
+    }
+
+    private val zl = MappingSource.Button(JoyconButton.ZL)
+    private val rightUp = MappingSource.Stick(StickSource.RIGHT_STICK, StickDirection.UP)
+    private val leftUp = MappingSource.Stick(StickSource.LEFT_STICK, StickDirection.UP)
+
+    private fun pairPointing(vararg pressed: JoyconButton): PlayerState {
+        stick()
+        console.value = Console.PC
+        return PlayerState(
+            PlayerNumber.P1,
+            left = ConnectedJoycon("l", Side.LEFT, "L", input = JoyconInput(pressed = pressed.map { it.id }.toSet())),
+            right = ConnectedJoycon("r", Side.RIGHT, "R"),
+        )
+    }
+
+    @Test
+    fun `scroll on another stick waits for hold to scroll`() {
+        val bindings = KeyBindings(mapOf(MouseAction.SCROLL_UP to listOf(rightUp), MouseAction.SCROLL_HOLD to listOf(zl)))
+
+        assertFalse(MouseAction.SCROLL_UP in modes.actingBindings(pairPointing(), bindings).sources)
+        assertTrue(MouseAction.SCROLL_UP in modes.actingBindings(pairPointing(JoyconButton.ZL), bindings).sources)
+        assertFalse(modes.scrollsWithPointer(pairPointing(JoyconButton.ZL), bindings))
+    }
+
+    @Test
+    fun `with hold to scroll on None, scroll on another stick always scrolls`() {
+        val bindings = KeyBindings(mapOf(MouseAction.SCROLL_UP to listOf(rightUp)))
+
+        assertTrue(MouseAction.SCROLL_UP in modes.actingBindings(pairPointing(), bindings).sources)
+    }
+
+    @Test
+    fun `scroll on the pointer stick turns it into the wheel only while hold to scroll is held`() {
+        val bindings = KeyBindings(mapOf(MouseAction.SCROLL_UP to listOf(leftUp), MouseAction.SCROLL_HOLD to listOf(zl)))
+
+        assertFalse(modes.scrollsWithPointer(pairPointing(), bindings))
+        assertTrue(modes.scrollsWithPointer(pairPointing(JoyconButton.ZL), bindings))
+    }
+
+    @Test
+    fun `the right stick points when chosen`() {
+        setups.value = mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.STICK, stick = StickSource.RIGHT_STICK))
+        console.value = Console.PC
+        val pair = PlayerState(PlayerNumber.P1, left = ConnectedJoycon("l", Side.LEFT, "L"), right = ConnectedJoycon("r", Side.RIGHT, "R"))
+
+        assertEquals(StickSource.RIGHT_STICK, modes.pointerStickOf(pair))
+    }
+}

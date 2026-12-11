@@ -47,4 +47,38 @@ class MouseDefaultsTest {
 
         assertEquals("X", entries[MouseAction.SCROLL_UP.targetKey])
     }
+
+    @Test
+    fun `hold to scroll is ZL on a pair, and the button in A's place on a sideways Joy-Con`() {
+        assertEquals("ZL", applied(JoyconSide.DUAL)[MouseAction.SCROLL_HOLD.targetKey])
+        assertEquals("Down", applied(JoyconSide.LEFT)[MouseAction.SCROLL_HOLD.targetKey])
+        assertEquals("X", applied(JoyconSide.RIGHT)[MouseAction.SCROLL_HOLD.targetKey])
+    }
+
+    @Test
+    fun `WASD leaves hold to scroll unbound, as its buttons already press keys`() {
+        JoyconSide.entries.forEach { side ->
+            assertEquals("$side", "", MappingLayouts.entriesOf(Console.PC, side, WasdMouseMapping)[MouseAction.SCROLL_HOLD.targetKey])
+        }
+    }
+
+    @Test
+    fun `on Stick a pair scrolls with the left stick, which also points`() {
+        val entries = mouseDefaults(JoyconSide.DUAL, PointerControl.STICK)
+
+        assertEquals("LEFT_STICK_UP", entries[MouseAction.SCROLL_UP.targetKey])
+        assertEquals(StickSource.LEFT_STICK, entries.pointerStickChoice)
+    }
+
+    @Test
+    fun `a lone Joy-Con has no pointer stick to choose`() {
+        assertEquals(null, applied(JoyconSide.LEFT)[POINTER_STICK_KEY])
+    }
+
+    @Test
+    fun `WASD points with the right stick, as the left walks`() {
+        val entries = MappingLayouts.entriesOf(Console.PC, JoyconSide.DUAL, WasdMouseMapping)
+
+        assertEquals(StickSource.RIGHT_STICK, entries.pointerStickChoice)
+    }
 }

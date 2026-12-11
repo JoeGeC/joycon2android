@@ -183,13 +183,13 @@ In `JoyconScreen.kt`:
   - an emulator the app sets up: Auto set up and Mapping, bare, since the picker names the emulator; an `InfoBox` saying it isn't installed when it's not;
   - Other emulator: an `InfoBox` with the steps, then Mapping. With Motion on it adds DSU's address,
     which a tap copies;
-  - Android and Mouse & keys: Mapping alone. Mouse & keys warns when nothing can move the pointer
-    (`SettingWarning`), so clicks that work without a moving pointer don't read as broken.
+  - Android and Mouse & keys: Mapping alone.
 - **Motion's switch is in the mapping editor**, not the card: it's a choice about the game's
   controls, beside the rest of them.
 - **The status names what's actually up:** "Waiting for a player", "Starting…", or
   "On: gamepad, motion" or "On: mouse, keys", so a device that failed to start is missing from
-  it. "· mouse off for P1" follows while a player has toggled their mouse off.
+  it. "· mouse on for P1" or "· mouse off for P2" follows while a player's combo has switched their
+  mouse from where it starts.
 - **Errors sit in a red line at the foot**: a planned device's failed start, or Shizuku's absence,
   which says what's lost ("buttons and motion go over DSU alone") where DSU carries on. A warning
   for the whole card, such as DSU's slot limit, sits below that.
@@ -231,7 +231,18 @@ In `JoyconScreen.kt`:
   matter. A bound letter adds a `SettingWarning` that the on-screen keyboard hides.
 - **Mouse opens on a Use the mouse switch**, the rest expanding beneath it only while it's on, as an
   Output card's setup does: rows for a mouse that isn't up would read as broken.
-- **Mouse is five plain rows**, like Android: few enough to show whole, then **Toggle combo**.
+- **Desk or Stick is an untitled `SegmentedChoice`** under the switch, as the Wii controller is, its
+  description cross-fading beneath. A controller without the desk sensor gets the Stick description
+  alone: offering Desk would offer a pointer that can't move. Stick adds **Pointer speed** beneath,
+  and on a two-stick controller a **Pointer stick** row (`OptionDropdown`, Left or Right only): a
+  single choice of two sticks, not a list of sources.
+- **A mouse clash is a `WarningTip` beside each row's label**, on both sides (Hold to scroll and
+  Tab), and a warning icon by the section's title, so a collapsed one shows it. The icon alone: the
+  label keeps its colour, so the teal of a change still reads. Tapping the icon floats the clash in
+  an amber tip bubble under it; a tap anywhere closes it. A sentence doesn't need a sheet, and unlike
+  a tip it ignores **Show tips**: it's a warning ([rule](virtual-gamepad.md#clashes)).
+- **Mouse is plain rows**, like Android: few enough to show whole, **Hold to scroll** only on Stick,
+  then **Toggle combo**.
   Tapping it opens `PressComboDialog`, which collects everything held until the controller lets go
   and binds it as one combo; **Clear** unbinds it. It has no list: a dropdown would tick sources that
   fire alone, which a combo doesn't. Its trigger reads "C + RS", "Hold for 1 second" beneath.
@@ -283,6 +294,7 @@ Shared in `core/designsystem/.../ui/components/`:
   `warning` icon for a problem inside
 - `InfoBox` — an accent note with an exclamation-circle icon, at the top of a screen (mapping tips)
 - `HintBubble` — an accent bubble pointing up at a control (the mapping button, under Auto set up; the save button, under a Custom group or player layout)
+- `WarningTip` — a warning icon that floats a `HintBubble` in `WarningBg`/`WarningText` beneath it (mouse clashes)
 - Tips (`InfoBox`, `HintBubble`) show only while `LocalTips` is visible and pass its `onTap`;
   `ProvideTips` at the root supplies it from **Show tips** and asks before turning them off
 

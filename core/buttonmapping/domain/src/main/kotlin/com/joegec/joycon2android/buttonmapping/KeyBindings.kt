@@ -23,6 +23,13 @@ data class KeyBindings<K>(val sources: Map<K, List<MappingSource>> = emptyMap())
             (sources[key].orEmpty() + other.sources[key].orEmpty()).distinct()
         })
 
+    fun without(key: K): KeyBindings<K> = if (key in sources) KeyBindings(sources - key) else this
+
+    fun withoutStick(stick: StickSource): KeyBindings<K> = KeyBindings(
+        sources.mapValues { (_, bound) -> bound.filterNot { it is MappingSource.Stick && it.stick == stick } }
+            .filterValues { it.isNotEmpty() },
+    )
+
     fun withheldFrom(state: PlayerState): PlayerState {
         if (boundButtonIds.isEmpty() && boundTilts.isEmpty()) return state
         val buttonsWithheld = state.copy(

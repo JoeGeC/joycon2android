@@ -41,7 +41,7 @@ class HeldKeyRouterTest {
     /** [routed] is what reaches this router after earlier ones withheld their own buttons. */
     @Test
     fun `a player the bindings don't act for keeps their buttons and holds no keys`() {
-        val router = HeldKeyRouter(OutputBindings(running, bindings) { false }) { held ->
+        val router = HeldKeyRouter(OutputBindings(running, bindings, actsFor = { false })) { held ->
             copy(keyboard = keyboard.copy(keys = held))
         }
         val player = holding(JoyconButton.A)

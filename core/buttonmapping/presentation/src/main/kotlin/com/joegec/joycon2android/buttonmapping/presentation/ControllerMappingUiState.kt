@@ -36,6 +36,8 @@ data class PlayerMappingUiState(
     val offersRumble: Boolean,
     val mapping: Map<String, String>,
     val changes: MappingChanges = MappingChanges(),
+    /** Target key to the warning its row shows: [mouseClashMessages]. */
+    val clashes: Map<String, String> = emptyMap(),
 ) {
     val singleJoycon: Boolean get() = offersProController && !proController
     val classicController: Boolean get() = wiiController == WiiController.CLASSIC

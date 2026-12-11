@@ -2,6 +2,7 @@
 <resources>
     <string name="output_status_off">Waiting for a player</string>
     <string name="output_status_on_for">On: %1$s</string>
+    <string name="output_status_mouse_on">%1$s · mouse on for %2$s</string>
     <string name="output_status_mouse_off">%1$s · mouse off for %2$s</string>
     <string name="player_label">P%1$d</string>
     <string name="output_playing">Playing:</string>
@@ -10,7 +11,6 @@
     <string name="output_set_up">Auto set up</string>
     <string name="output_mapping">Mapping</string>
     <string name="output_no_privileged_access">No privileged access — set up Shizuku</string>
-    <string name="output_no_pointer">Clicks and keys work on any controller, but only a Joy-Con 2 standing on its rail moves the pointer.</string>
     <string name="output_status_starting">Starting…</string>
     <string name="output_dsu_only">Without Shizuku, buttons and motion go over DSU alone: no rumble, keys or mouse.</string>
     <string name="output_device_pad">gamepad</string>
