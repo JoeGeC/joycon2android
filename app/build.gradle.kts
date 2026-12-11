@@ -73,6 +73,10 @@ android {
         compose = true
     }
 
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     testOptions {
         // android.util.Log no-ops on the JVM instead of throwing (DsuServer logs in its loops)
         unitTests.isReturnDefaultValues = true
