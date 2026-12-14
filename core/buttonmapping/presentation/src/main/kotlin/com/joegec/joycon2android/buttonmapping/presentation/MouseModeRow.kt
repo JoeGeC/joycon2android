@@ -2,6 +2,7 @@ package com.joegec.joycon2android.buttonmapping.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
@@ -14,6 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.joegec.joycon2android.buttonmapping.MOUSE_MODE_KEY
+import com.joegec.joycon2android.buttonmapping.MOUSE_TOGGLE_HOLD_KEY
+import com.joegec.joycon2android.buttonmapping.mouseToggleHoldEntry
+import com.joegec.joycon2android.buttonmapping.mouseToggleHoldMillis
 import com.joegec.joycon2android.buttonmapping.sourceIdOf
 import com.joegec.joycon2android.buttonmapping.sourceIdsOf
 import com.joegec.joycon2android.core.buttonmapping.presentation.R
@@ -33,17 +37,12 @@ internal fun MouseModeRow(
     val names = sourceIdsOf(state.mapping[MOUSE_MODE_KEY].orEmpty())
         .mapNotNull { id -> sources.firstOrNull { it.first == id }?.second }
     var listening by remember { mutableStateOf(false) }
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.elementSpacing),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, color = changedColor(MOUSE_MODE_KEY in state.changes.targets, TextDim), modifier = Modifier.weight(1f))
-        Box(Modifier.weight(1f)) {
-            DropdownTrigger(
-                label = names.takeIf { it.isNotEmpty() }?.joinToString(" + ") ?: stringResource(R.string.source_none),
-                subLabel = if (names.isEmpty()) null else stringResource(R.string.mouse_mode_hold),
-            ) { listening = true }
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.elementSpacing)) {
+        ComboRow(label, names, MOUSE_MODE_KEY in state.changes.targets) { listening = true }
+        if (names.isNotEmpty()) {
+            MouseToggleHoldSlider(state.mapping.mouseToggleHoldMillis, MOUSE_TOGGLE_HOLD_KEY in state.changes.targets) {
+                actions.setMapping(state.body, MOUSE_TOGGLE_HOLD_KEY, mouseToggleHoldEntry(it))
+            }
         }
     }
     if (listening) {
@@ -65,5 +64,23 @@ internal fun MouseModeRow(
             },
             onDismiss = { listening = false },
         )
+    }
+}
+
+@Composable
+private fun ComboRow(label: String, names: List<String>, changed: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.elementSpacing),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, color = changedColor(changed, TextDim), modifier = Modifier.weight(1f))
+        Box(Modifier.weight(1f)) {
+            DropdownTrigger(
+                label = names.takeIf { it.isNotEmpty() }?.joinToString(" + ") ?: stringResource(R.string.source_none),
+                subLabel = null,
+                onClick = onClick,
+            )
+        }
     }
 }

@@ -16,7 +16,7 @@ import org.junit.Test
 
 class MouseModeToggleTest {
 
-    private val combo = HoldCombo(listOf(MappingSource.Button(JoyconButton.Chat), MappingSource.Button(JoyconButton.RS)))
+    private val combo = HoldCombo(listOf(MappingSource.Button(JoyconButton.Chat), MappingSource.Button(JoyconButton.RS)), HOLD_MILLIS)
     private val acting = MutableStateFlow(true)
     private val bindings = MutableStateFlow(mapOf(PlayerNumber.P1 to KeyBindings(mapOf(combo to combo.sources))))
     private var now = 0L
@@ -36,33 +36,33 @@ class MouseModeToggleTest {
 
     @Test
     fun `holding the combo for a second flips the mouse`() {
-        holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
+        holdFor(HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
 
         assertEquals(listOf(PlayerNumber.P1), toggled)
     }
 
     @Test
     fun `a shorter hold does nothing`() {
-        holdFor(MouseModeToggle.HOLD_MILLIS - 1, JoyconButton.Chat, JoyconButton.RS)
+        holdFor(HOLD_MILLIS - 1, JoyconButton.Chat, JoyconButton.RS)
 
         assertEquals(emptyList<PlayerNumber>(), toggled)
     }
 
     @Test
     fun `half the combo never toggles`() {
-        holdFor(MouseModeToggle.HOLD_MILLIS * 3, JoyconButton.Chat)
+        holdFor(HOLD_MILLIS * 3, JoyconButton.Chat)
 
         assertEquals(emptyList<PlayerNumber>(), toggled)
     }
 
     @Test
     fun `holding on toggles once, and the next hold toggles again`() {
-        holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
-        holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
+        holdFor(HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
+        holdFor(HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
         assertEquals(listOf(PlayerNumber.P1), toggled)
 
         toggle.onFrame(listOf(player()))
-        holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
+        holdFor(HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
 
         assertEquals(listOf(PlayerNumber.P1, PlayerNumber.P1), toggled)
     }
@@ -71,8 +71,21 @@ class MouseModeToggleTest {
     fun `nothing toggles while device keys are paused`() {
         acting.value = false
 
-        holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
+        holdFor(HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
 
         assertEquals(emptyList<PlayerNumber>(), toggled)
+    }
+
+    @Test
+    fun `a tap combo toggles as soon as it's all down`() {
+        bindings.value = mapOf(PlayerNumber.P1 to KeyBindings(mapOf(combo.copy(holdMillis = 0) to combo.sources)))
+
+        toggle.onFrame(listOf(player(JoyconButton.Chat, JoyconButton.RS)))
+
+        assertEquals(listOf(PlayerNumber.P1), toggled)
+    }
+
+    private companion object {
+        const val HOLD_MILLIS = 1_000L
     }
 }

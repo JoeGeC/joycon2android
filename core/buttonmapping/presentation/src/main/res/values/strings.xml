@@ -53,7 +53,9 @@
     <string name="mouse_pointer_speed_description">How fast the stick moves the pointer, pushed all the way.</string>
     <string name="mouse_pointer_speed_motion_description">How far the pointer moves as you turn the controller.</string>
     <string name="mouse_mode_target">Toggle combo</string>
-    <string name="mouse_mode_hold">Hold for 1 second</string>
+    <string name="mouse_toggle_hold_target">Hold for</string>
+    <string name="mouse_toggle_tap">Tap</string>
+    <string name="mouse_toggle_seconds">%1$.1f s</string>
     <string name="controller_mapping_pro_controller">Pro Controller</string>
     <string name="controller_mapping_pro_controller_description">Eden will recognise it as a Pro Controller instead of a single Joy-Con.</string>
     <string name="controller_mapping_thrust">Thrusts</string>

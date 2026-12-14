@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import com.joegec.joycon2android.buttonmapping.Console
 import com.joegec.joycon2android.buttonmapping.JOYCON_MOUSE_KEY
 import com.joegec.joycon2android.buttonmapping.MOUSE_MODE_KEY
+import com.joegec.joycon2android.buttonmapping.MOUSE_TOGGLE_HOLD_KEY
 import com.joegec.joycon2android.buttonmapping.POINTER_CONTROL_KEY
 import com.joegec.joycon2android.buttonmapping.POINTER_SPEED_KEY
 import com.joegec.joycon2android.buttonmapping.POINTER_STICK_KEY
@@ -91,4 +92,4 @@ private val HOLD_CONTROLS = mapOf(
     MouseAction.SCROLL_HOLD.targetKey to PointerControl.STICK,
     MouseAction.PAUSE_HOLD.targetKey to PointerControl.MOTION,
 )
-private val MOUSE_SETTING_KEYS = setOf(MOUSE_MODE_KEY, POINTER_CONTROL_KEY, POINTER_SPEED_KEY, POINTER_STICK_KEY)
+private val MOUSE_SETTING_KEYS = setOf(MOUSE_MODE_KEY, MOUSE_TOGGLE_HOLD_KEY, POINTER_CONTROL_KEY, POINTER_SPEED_KEY, POINTER_STICK_KEY)

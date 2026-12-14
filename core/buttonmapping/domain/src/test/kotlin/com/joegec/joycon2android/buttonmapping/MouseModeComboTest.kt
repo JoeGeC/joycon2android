@@ -35,7 +35,16 @@ class MouseModeComboTest {
     fun `the mouse mode entry reads as one combo`() {
         val entries = mapOf(MOUSE_MODE_KEY to "Chat|RS")
 
-        assertEquals(setOf(combo), entries.mouseModeCombos(JoyconSide.RIGHT, sidewaysRemote = false).sources.keys)
+        assertEquals(setOf(combo.copy(holdMillis = 1_000)), entries.mouseModeCombos(JoyconSide.RIGHT, sidewaysRemote = false).sources.keys)
+    }
+
+    @Test
+    fun `the combo holds for the chosen time, and the default is stored as nothing`() {
+        val entries = mapOf(MOUSE_MODE_KEY to "Chat|RS", MOUSE_TOGGLE_HOLD_KEY to mouseToggleHoldEntry(300))
+
+        assertEquals(300L, entries.mouseModeCombos(JoyconSide.RIGHT, sidewaysRemote = false).sources.keys.single().holdMillis)
+        assertEquals("", mouseToggleHoldEntry(DEFAULT_TOGGLE_HOLD_MILLIS))
+        assertTrue(MOUSE_TOGGLE_HOLD_KEY in DEVICE_KEY_TARGETS)
     }
 
     @Test

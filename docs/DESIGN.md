@@ -284,6 +284,8 @@ Shared in `core/designsystem/.../ui/components/`:
 - `SettingSlider` / `PercentSlider` / `PercentRangeSlider` — a titled, described slider. Left and
   right change it; up and down move focus on (`passesVerticalFocus`), as a Material slider takes
   every arrow and a d-pad could never leave it
+- `InlineSlider` — an untitled slider with its value beside it, for a row's input column. A setting
+  that belongs to the row above (the toggle combo's hold time) hangs under it with a ↳ icon
 - `EndDrawer` — a modal drawer from the end edge (the settings panel)
 - `ConfirmDialog` · `TextInputDialog` — ask before a change lands, or ask it for a name
 - `OptionListDialog` — `DropdownOption`s as a radio list in a dialog, for picking with no screen

@@ -37,6 +37,7 @@ object Dimens {
     val iconSizeSmall = 18.dp
     val iconSizeMedium = 20.dp
     val iconSizeLarge = 48.dp
+    val connectorIconGap = 6.dp
     val onboardingMaxWidth = 480.dp
     val progressIndicatorSmall = 14.dp
 

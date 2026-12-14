@@ -22,7 +22,7 @@ import org.junit.Test
 
 class MouseRoutingTest {
 
-    private val combo = HoldCombo(listOf(MappingSource.Button(JoyconButton.Chat)))
+    private val combo = HoldCombo(listOf(MappingSource.Button(JoyconButton.Chat)), holdMillis = 1_000)
     private var now = 0L
     private val confirmed = mutableListOf<PlayerNumber>()
     private val pushed = mutableListOf<MouseFrame>()
@@ -60,7 +60,7 @@ class MouseRoutingTest {
     fun `the frame the combo switches a stick mouse on the pad rests`() {
         pressedAt(0, player(JoyconButton.Chat, JoyconButton.A))
 
-        assertEquals(emptySet<String>(), pressedAt(MouseModeToggle.HOLD_MILLIS, player(JoyconButton.Chat, JoyconButton.A)))
+        assertEquals(emptySet<String>(), pressedAt(combo.holdMillis, player(JoyconButton.Chat, JoyconButton.A)))
         assertEquals(listOf(PlayerNumber.P1), confirmed)
         assertEquals(setOf(PlayerNumber.P1), routing.status.value.on)
     }

@@ -53,7 +53,9 @@
     <string name="mouse_pointer_speed_description">摇杆推到底时指针移动的速度。</string>
     <string name="mouse_pointer_speed_motion_description">转动手柄时指针移动的距离。</string>
     <string name="mouse_mode_target">切换组合键</string>
-    <string name="mouse_mode_hold">按住 1 秒</string>
+    <string name="mouse_toggle_hold_target">按住时长</string>
+    <string name="mouse_toggle_tap">轻按</string>
+    <string name="mouse_toggle_seconds">%1$.1f 秒</string>
     <string name="controller_mapping_pro_controller">Pro 手柄</string>
     <string name="controller_mapping_pro_controller_description">Eden 会把它识别为 Pro 手柄，而不是单只 Joy-Con。</string>
     <string name="controller_mapping_thrust">推击</string>

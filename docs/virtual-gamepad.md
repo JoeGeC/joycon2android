@@ -211,7 +211,9 @@ involved (`mouseClashMessages`).
 
 Each player can switch their own Joy-Con mouse while playing: holding their **Toggle combo**
 (`MOUSE_MODE_KEY`, a [device key](#android-keys) target, so a grip switch and layouts keep it) for
-1 s (`MouseModeToggle.HOLD_MILLIS`) switches it on or off, with the same buzz as a mapped press.
+its **Hold for** time switches it on or off, with the same buzz as a mapped press. The
+time (`MOUSE_MODE_HOLD`, in ms, 0–1000 in steps of 100, unset = 1000) rides on the `HoldCombo`
+(`holdMillis`); 0 is Tap, toggling on the first frame the combo is whole.
 
 | Choice | Starts | On means |
 |---|---|---|
@@ -238,7 +240,8 @@ they start: "· mouse on for P1", "· mouse off for P2".
   start.
 - **The combo never reaches the game while held** (`MouseComboHoldback`), so C can't select on the way
   into mouse mode. Let go before it toggles, it reaches the game as a one-packet tap: a combo bound to
-  a game button loses its hold and arrives late. The default, C, has no game use.
+  a game button loses its hold and arrives late. The default, C, has no game use. On Tap the combo
+  always toggles, so it never reaches the game.
 - **Toggles once a hold.** Latched until a source lifts, so holding on doesn't flip it back.
 - **Not saved.** A player who leaves, or a relaunch, starts where their choice starts.
 - Like other device keys it waits while the mapping editor listens for a press.

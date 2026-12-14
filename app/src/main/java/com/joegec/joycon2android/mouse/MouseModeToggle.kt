@@ -26,18 +26,15 @@ class MouseModeToggle(
 
     private fun onFrame(player: PlayerState, now: Long) {
         val id = player.player
-        if (combos.of(player).sources.keys.none { it.heldBy(player) }) {
+        val held = combos.of(player).sources.keys.filter { it.heldBy(player) }
+        if (held.isEmpty()) {
             heldSince -= id
             latched -= id
             return
         }
         if (id in latched) return
-        if (now - heldSince.getOrPut(id) { now } < HOLD_MILLIS) return
+        if (now - heldSince.getOrPut(id) { now } < held.minOf { it.holdMillis }) return
         latched += id
         onToggled(player)
-    }
-
-    companion object {
-        const val HOLD_MILLIS = 1_000L
     }
 }
