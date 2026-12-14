@@ -68,8 +68,9 @@ These never reach the game, and need Shizuku running.
     another stick, that stick scrolls only while Hold to scroll is held, or always if it's None.
   - **Motion**: point the controller (a pair's right Joy-Con) to move the pointer, flat or upright.
     **Pointer speed** sets how far it goes for a turn. Hold **Hold to pause pointer** (ZL on a pair,
-    the button in A's place on a lone Joy-Con) to stop it while you re-aim. Hold still for a couple
-    of seconds after connecting so it stops drifting.
+    the button in A's place on a lone Joy-Con) to stop it while you re-aim. A click holds the
+    pointer still for a moment so it lands where you aimed; keep holding to drag. Hold still for a
+    couple of seconds after connecting so it stops drifting.
 
   Desk needs a Joy-Con 2 and Motion a controller with a gyroscope; any controller can use Stick, and
   the screen only offers what the held controller has.

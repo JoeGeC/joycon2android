@@ -186,6 +186,9 @@ nothing from the pad; in a game the [pad rests](#mouse-on-and-off) anyway.
   protocol has a usable clock here: the console one's packet id is a report counter.
 - **Hold to pause pointer** (`MouseAction.PAUSE_HOLD`) stops it while held, to re-aim as a mouse is
   lifted. Dropped off Motion.
+- **A click holds it still for 150 ms** from the press of a left, right or middle click, as pressing a
+  button turns the controller. The window outlasts a tap's release and restarts on a double-click's
+  second press; a click held longer drags.
 - **Signs are unverified on hardware**: if a direction reads backwards, flip it in `MotionPointer`
   (horizontal) or `PointerMotion` (pitch), and record the device and date here.
 

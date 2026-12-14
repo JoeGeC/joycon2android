@@ -38,8 +38,14 @@ class MotionPointerRouter(
             if (lastPackets.put(player.player, source.input.packetId) == source.input.packetId) return@forEach
             val speed = modes.setupOf(player)?.speedPercent ?: return@forEach
             val motion = PointerMotion.of(calibrator.calibrate(source.address, source.input))
-            val paused = modes.holdsPause(player, mouseActions.of(player))
-            push(pointers.getOrPut(player.player, ::MotionPointer).read(motion, now, speed, paused))
+            val bindings = mouseActions.of(player)
+            val paused = modes.holdsPause(player, bindings)
+            val clicking = bindings.heldKeys(player).any { it in CLICKS }
+            push(pointers.getOrPut(player.player, ::MotionPointer).read(motion, now, speed, paused, clicking))
         }
+    }
+
+    private companion object {
+        val CLICKS = setOf(MouseAction.LEFT_CLICK, MouseAction.RIGHT_CLICK, MouseAction.MIDDLE_CLICK)
     }
 }

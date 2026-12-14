@@ -13,11 +13,18 @@ class MotionPointer {
     private var sampleMs = NOMINAL_SAMPLE_MS
     private var restX = 0f
     private var restY = 0f
+    private var wasClicking = false
+    private var stillUntilMs = Long.MIN_VALUE
 
-    /** Call once per new sample, bias already removed; [arrivalMs] times the controller's report rate. */
-    fun read(motion: PointerMotion, arrivalMs: Long, speedPercent: Int, paused: Boolean): MouseFrame {
+    /**
+     * Call once per new sample, bias already removed; [arrivalMs] times the controller's report rate.
+     * [clicking] while a click is held: pressing one holds the pointer still a moment, so it lands where aimed.
+     */
+    fun read(motion: PointerMotion, arrivalMs: Long, speedPercent: Int, paused: Boolean, clicking: Boolean = false): MouseFrame {
         timeSample(arrivalMs)
-        if (paused) {
+        if (clicking && !wasClicking) stillUntilMs = arrivalMs + CLICK_STILL_MS
+        wasClicking = clicking
+        if (paused || arrivalMs < stillUntilMs) {
             restX = 0f
             restY = 0f
             return MouseFrame()
@@ -71,5 +78,8 @@ class MotionPointer {
         const val TIGHTENING_DPS = 5f
         const val FAST_DPS = 75f
         const val FAST_GAIN = 2f
+
+        // Covers a tap's release too, and restarts on a double-click's second press.
+        const val CLICK_STILL_MS = 150L
     }
 }

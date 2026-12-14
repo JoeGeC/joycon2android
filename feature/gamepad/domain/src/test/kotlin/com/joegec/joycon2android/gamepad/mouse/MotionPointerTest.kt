@@ -104,4 +104,25 @@ class MotionPointerTest {
 
         assertEquals(MouseFrame(), frame)
     }
+
+    private fun clickFrames(clickingFor: Int): List<MouseFrame> {
+        val pointer = MotionPointer()
+        val turn = PointerMotion(pitch = 0f, yaw = -60f, roll = 0f, up = faceUp)
+        return (1..60).map { i -> pointer.read(turn, i * 8L, 50, paused = false, clicking = i <= clickingFor) }
+    }
+
+    @Test
+    fun `a held click keeps the pointer still for 150 ms, then drags`() {
+        val frames = clickFrames(clickingFor = 60)
+
+        assertTrue(frames.take(18).all { it == MouseFrame() })
+        assertTrue(frames.drop(19).sumOf { it.dx } > 0)
+    }
+
+    @Test
+    fun `a quick tap's release stays put too`() {
+        val frames = clickFrames(clickingFor = 3)
+
+        assertTrue(frames.take(18).all { it == MouseFrame() })
+    }
 }
