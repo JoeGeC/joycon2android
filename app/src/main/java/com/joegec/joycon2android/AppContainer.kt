@@ -164,19 +164,14 @@ import com.joegec.joycon2android.gamepad.keyboard.KeyboardRepository
 import com.joegec.joycon2android.gamepad.keyboard.DeclareKeyboardKeysUseCase
 import com.joegec.joycon2android.gamepad.keyboard.PushKeyboardFrameUseCase
 import com.joegec.joycon2android.gamepad.keyboard.SetKeyboardEnabledUseCase
-import com.joegec.joycon2android.gamepad.mouse.MappedMouse
 import com.joegec.joycon2android.gamepad.mouse.MouseOutput
 import com.joegec.joycon2android.gamepad.mouse.MouseRepository
 import com.joegec.joycon2android.gamepad.mouse.ObserveMouseEnabledUseCase
 import com.joegec.joycon2android.gamepad.mouse.PushMouseFrameUseCase
 import com.joegec.joycon2android.gamepad.mouse.SetMouseEnabledUseCase
-import com.joegec.joycon2android.gamepad.mouse.spendsButtonsOnMouse
 import com.joegec.joycon2android.model.PlayerNumber
-import com.joegec.joycon2android.mouse.MouseComboHoldback
-import com.joegec.joycon2android.mouse.MouseMix
 import com.joegec.joycon2android.mouse.MouseModeStatus
-import com.joegec.joycon2android.mouse.MouseModeToggle
-import com.joegec.joycon2android.mouse.MouseModes
+import com.joegec.joycon2android.mouse.MouseRouting
 import com.joegec.joycon2android.model.PlayerState
 import com.joegec.joycon2android.output.DeviceKeyKind
 import com.joegec.joycon2android.output.EmulatorTarget
@@ -194,9 +189,6 @@ import com.joegec.joycon2android.output.SetPadUseCase
 import com.joegec.joycon2android.output.SetPlayingUseCase
 import com.joegec.joycon2android.output.StartOutputsUseCase
 import com.joegec.joycon2android.output.StopOutputsUseCase
-import com.joegec.joycon2android.mouse.MouseRouter
-import com.joegec.joycon2android.mouse.PadRest
-import com.joegec.joycon2android.mouse.PointerStickRouter
 import com.joegec.joycon2android.update.ApkDownloader
 import com.joegec.joycon2android.update.ApkUpdateInstaller
 import com.joegec.joycon2android.update.CheckForUpdateUseCase
@@ -215,7 +207,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -359,12 +350,6 @@ class AppContainer(context: Context) {
 
     // --- Mouse ---
     private val mouseRepository: MouseRepository = MouseOutput(scope, appContext, privilegedAccess::acquire)
-    private val mouseMix = MouseMix(MappedMouse(SystemClock::uptimeMillis), PushMouseFrameUseCase(mouseRepository)::invoke)
-    private val mouseRouter = MouseRouter(
-        enabled = mouseRepository.enabled,
-        movesOnDesk = { mouseModes.movesOnDesk(it) },
-        push = mouseMix::add,
-    )
     val observeMouseEnabled = ObserveMouseEnabledUseCase(mouseRepository)
 
     // --- Keyboard ---
@@ -446,17 +431,18 @@ class AppContainer(context: Context) {
         combine(bindingsFor(observeMouseModeCombos), mouseUsers) { combos, users ->
             combos.filterKeys { it in users }
         }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
-    private val mouseModeComboBindings = OutputBindings(deviceKeysActing, mouseModeCombos)
-    private val mouseModes = MouseModes(mouseSetups, console)
-    private val mouseModeToggle = MouseModeToggle(
-        mouseModeComboBindings,
-        SystemClock::elapsedRealtime,
-    ) { player ->
-        mouseModes.switch(player)
-        confirmPress(player)
-    }
-    private val _mouseModeStatus = MutableStateFlow(MouseModeStatus())
-    val mouseModeStatus: StateFlow<MouseModeStatus> = _mouseModeStatus.asStateFlow()
+    private val mouseRouting = MouseRouting(
+        setups = mouseSetups,
+        console = console,
+        acting = deviceKeysActing,
+        actionBindings = mouseBindings,
+        comboBindings = mouseModeCombos,
+        enabled = mouseRepository.enabled,
+        nowMs = SystemClock::uptimeMillis,
+        confirmPress = { confirmPress(it) },
+        push = PushMouseFrameUseCase(mouseRepository)::invoke,
+    )
+    val mouseModeStatus: StateFlow<MouseModeStatus> = mouseRouting.status
 
     private val observeAndroidPadLayouts = ObserveAndroidPadLayoutsUseCase(observeControllerMapping)
     private val observeUnreadHome = ObserveUnreadHomeUseCase(observeControllerMapping)
@@ -485,24 +471,6 @@ class AppContainer(context: Context) {
     private val keyboardKeyRouter = HeldKeyRouter(OutputBindings(deviceKeysActing, keyboardBindings)) { held ->
         copy(keyboard = keyboard.copy(keys = held))
     }
-    // A player with their mouse off clicks nothing, so the game gets those buttons back. Mouse & keys
-    // has no game to hand them to.
-    private val mouseActions = OutputBindings(
-        deviceKeysActing,
-        mouseBindings,
-        actsFor = { mouseModes.isOn(it) && (console.value == Console.PC || mouseModes.pointsWithStick(it) || it.spendsButtonsOnMouse) },
-        adjust = mouseModes::actingBindings,
-    )
-    private val mouseActionRouter = HeldKeyRouter(mouseActions) { held -> copy(mouseActions = held) }
-    private val pointerStickRouter = PointerStickRouter(
-        enabled = mouseRepository.enabled,
-        modes = mouseModes,
-        mouseActions = OutputBindings(deviceKeysActing, mouseBindings),
-        nowMs = SystemClock::uptimeMillis,
-        push = mouseMix::add,
-    )
-    private val mouseComboHoldback = MouseComboHoldback(mouseModeComboBindings, mouseModes)
-    private val padRest = PadRest(mouseModes)
     private val pushKeyboardFrame = PushKeyboardFrameUseCase(keyboardRepository)
 
     val mappedKeys: StateFlow<Set<DeviceKeyKind>> =
@@ -571,18 +539,10 @@ class AppContainer(context: Context) {
             activePlayers = state.activePlayers
             hasActivePlayers.value = state.activePlayers.isNotEmpty()
             deviceKeysPause.onFrame(state.activePlayers)
-            mouseModes.keepOnly(state.activePlayers)
-            mouseModeToggle.onFrame(state.activePlayers)
-            _mouseModeStatus.value = mouseModes.status(state.activePlayers)
-            mouseRouter.route(state)
             val routed = androidKeyRouter.route(state)
                 .let { keyboardKeyRouter.route(state, it) }
-                .let { mouseActionRouter.route(state, it) }
-                .let { pointerStickRouter.route(state, it) }
-                .let { mouseComboHoldback.route(state, it) }
-                .let { padRest.route(state, it) }
+                .let { mouseRouting.route(state, it) }
             pushKeyboardFrame(routed.keyboard)
-            mouseMix.send(routed.mouseActions)
             pushGamepadState(routed.gamepad.map { it.forGame() })
             pushDsuPadData(routed.dsu.map { edenSingleJoycons.markedFor(console.value, it) })
         },

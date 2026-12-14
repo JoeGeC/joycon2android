@@ -288,14 +288,17 @@ BLE notify ─→ Joycon2Manager (connection/data, ControllerRepository)
                    ▼
             SessionCoordinator (core/session) ── combines connections + assignments
                    │  onState(state)
-                   ├─→ MouseRouter (pointer from Joy-Cons on a surface; default clicks if unmapped) ─→ MouseMix
-                   │      └─→ AndroidKeyRouter (withholds Android-key buttons; keys the pad lacks ─→ keyboard, else shell)
-                   │             └─→ HeldKeyRouter × 2 (keyboard keys, mouse actions; withholds their sources)
-                   │                    └─→ PointerStickRouter (pointer from a stick ─→ MouseMix; withholds that stick)
-                   │                           ├─→ PushKeyboardFrameUseCase ─→ KeyboardOutput ─→ UHID relay
-                   │                           ├─→ MouseMix ─→ PushMouseFrameUseCase ─→ MouseOutput ─→ UHID relay
-                   │                           ├─→ PushGamepadStateUseCase  ─→ GamepadOutput  ─→ uinput relay ─→ /dev/uinput
-                   │                           └─→ PushDsuPadDataUseCase    ─→ DsuServer     ─→ UDP :26760 ─→ emulators
+                   ├─→ AndroidKeyRouter (withholds Android-key buttons; keys the pad lacks ─→ keyboard, else shell)
+                   │      └─→ HeldKeyRouter (keyboard keys; withholds their sources)
+                   │             └─→ MouseRouting (app/mouse; sends the frame's report, returns what the mouse left)
+                   │                    │   MouseModes + MouseModeToggle (on or off, the combo)
+                   │                    │   MouseRouter (pointer from Joy-Cons on a surface; default clicks if unmapped)
+                   │                    │   HeldKeyRouter (mouse actions) ─→ PointerStickRouter (pointer from a stick)
+                   │                    │   ─→ MouseComboHoldback ─→ PadRest
+                   │                    │   MouseMix ─→ PushMouseFrameUseCase ─→ MouseOutput ─→ UHID relay
+                   │                    ├─→ PushKeyboardFrameUseCase ─→ KeyboardOutput ─→ UHID relay
+                   │                    ├─→ PushGamepadStateUseCase  ─→ GamepadOutput  ─→ uinput relay ─→ /dev/uinput
+                   │                    └─→ PushDsuPadDataUseCase    ─→ DsuServer     ─→ UDP :26760 ─→ emulators
                    └─→ ObserveSessionUseCase   ─→ Joycon2ViewModel ─→ AppUiState ─→ Compose
 ```
 
