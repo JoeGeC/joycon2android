@@ -16,5 +16,11 @@ object OutputPlan {
             if (playing.buttonsOverDsu) setOf(OutputDevice.MOTION) else emptySet()
     }
 
+    // The keyboard is the Android keys' fast path, so they need it as keyboard keys do.
+    fun devicesFor(mapped: Set<DeviceKeyKind>): Set<OutputDevice> = buildSet {
+        if (DeviceKeyKind.ANDROID in mapped || DeviceKeyKind.KEYBOARD in mapped) add(OutputDevice.KEYBOARD)
+        if (DeviceKeyKind.MOUSE in mapped) add(OutputDevice.MOUSE)
+    }
+
     private val NEEDS_SHIZUKU = setOf(OutputDevice.PAD, OutputDevice.KEYBOARD, OutputDevice.MOUSE)
 }

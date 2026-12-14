@@ -63,4 +63,12 @@ class OutputPlanTest {
         assertEquals(null, Playing.OTHER_EMULATOR.emulator)
         assertEquals(setOf(Playing.ANDROID), Playing.entries.filter { it.console == Console.ANDROID }.toSet())
     }
+
+    @Test
+    fun `mapped Android keys and keyboard keys need the keyboard, mapped clicks the mouse`() {
+        assertEquals(setOf(KEYBOARD), OutputPlan.devicesFor(setOf(DeviceKeyKind.ANDROID)))
+        assertEquals(setOf(KEYBOARD), OutputPlan.devicesFor(setOf(DeviceKeyKind.KEYBOARD)))
+        assertEquals(setOf(MOUSE), OutputPlan.devicesFor(setOf(DeviceKeyKind.MOUSE)))
+        assertEquals(emptySet<OutputDevice>(), OutputPlan.devicesFor(emptySet()))
+    }
 }

@@ -482,13 +482,7 @@ class AppContainer(context: Context) {
             }
         }.stateIn(scope, SharingStarted.Eagerly, emptySet())
 
-    // The keyboard is the Android keys' fast path, so they need it as keyboard keys do.
-    private val mappedDevices = mappedKeys.map { kinds ->
-        buildSet {
-            if (DeviceKeyKind.ANDROID in kinds || DeviceKeyKind.KEYBOARD in kinds) add(OutputDevice.KEYBOARD)
-            if (DeviceKeyKind.MOUSE in kinds) add(OutputDevice.MOUSE)
-        }
-    }
+    private val mappedDevices = mappedKeys.map(OutputPlan::devicesFor)
     val plannedDevices: StateFlow<Set<OutputDevice>> =
         combine(playing, outputOn, observeShizukuAvailability(), mappedDevices) { selection, on, shizuku, mapped ->
             if (on) OutputPlan.devices(selection.playing, selection.motion, selection.pad, shizuku, mapped) else emptySet()
