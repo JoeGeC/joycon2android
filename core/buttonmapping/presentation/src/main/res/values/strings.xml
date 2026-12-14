@@ -40,14 +40,18 @@
     <string name="mouse_on_description">Move the pointer and click with this controller.</string>
     <string name="pointer_control_desk">Desk</string>
     <string name="pointer_control_stick">Stick</string>
+    <string name="pointer_control_motion">Motion</string>
     <string name="pointer_control_desk_description">Stand a Joy-Con 2 on its rail and slide it like a mouse.</string>
-    <string name="pointer_control_stick_description">The stick moves the pointer. In a game, hold the toggle combo to switch between the mouse and the game.</string>
+    <string name="pointer_control_stick_description">The stick moves the pointer.</string>
+    <string name="pointer_control_motion_description">Point the controller to move the pointer.</string>
     <string name="mouse_clash_presses">%1$s also presses %2$s.</string>
     <string name="mouse_clash_points">%1$s also moves the pointer while the mouse is on.</string>
     <string name="mouse_clash_scrolls">%1$s also holds to scroll while the mouse is on.</string>
+    <string name="mouse_clash_pauses">%1$s also pauses the pointer while the mouse is on.</string>
     <string name="mouse_pointer_stick">Pointer stick</string>
     <string name="mouse_pointer_speed">Pointer speed</string>
     <string name="mouse_pointer_speed_description">How fast the stick moves the pointer, pushed all the way.</string>
+    <string name="mouse_pointer_speed_motion_description">How far the pointer moves as you turn the controller.</string>
     <string name="mouse_mode_target">Toggle combo</string>
     <string name="mouse_mode_hold">Hold for 1 second</string>
     <string name="controller_mapping_pro_controller">Pro Controller</string>
@@ -159,6 +163,7 @@
     <string name="mouse_scroll_up">Scroll up</string>
     <string name="mouse_scroll_down">Scroll down</string>
     <string name="mouse_scroll_hold">Hold to scroll</string>
+    <string name="mouse_pause_hold">Hold to pause pointer</string>
     <string name="keyboard_key_up">Up arrow</string>
     <string name="keyboard_key_down">Down arrow</string>
     <string name="keyboard_key_left">Left arrow</string>

@@ -16,6 +16,7 @@ data class PlayerState(
     val hasAnalogTriggers: Boolean get() = hasPro && left!!.model.hasAnalogTriggers
     val hasGameCube: Boolean get() = hasPro && left!!.model == ControllerModel.GAMECUBE
     val canMovePointer: Boolean get() = listOfNotNull(left, right).any { it.input.hasMouseSensor }
+    val canPointWithMotion: Boolean get() = motionSource?.input?.motionSupport?.measuresRotation == true
 
     // As the hardware reports it, before any sideways rotation or rail remap ([gamepad]).
     val pressed: Set<String>

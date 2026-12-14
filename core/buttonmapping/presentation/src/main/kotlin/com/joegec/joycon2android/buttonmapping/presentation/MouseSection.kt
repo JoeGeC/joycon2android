@@ -22,6 +22,7 @@ import com.joegec.joycon2android.buttonmapping.pointerControl
 import com.joegec.joycon2android.buttonmapping.pointerControlEntry
 import com.joegec.joycon2android.buttonmapping.pointerSpeedEntry
 import com.joegec.joycon2android.buttonmapping.pointerSpeedPercent
+import com.joegec.joycon2android.buttonmapping.resolve
 import com.joegec.joycon2android.buttonmapping.targetKey
 import com.joegec.joycon2android.core.buttonmapping.presentation.R
 import com.joegec.joycon2android.model.MouseAction
@@ -41,10 +42,10 @@ internal fun MouseSection(
     controller: LiveController,
     actions: MappingActions,
     warnings: List<String>,
-    pointerless: Boolean,
+    pointerControls: Set<PointerControl>,
 ) {
     val on = state.mapping.joyconMouse(console)
-    val control = if (pointerless) PointerControl.STICK else state.mapping.pointerControl
+    val control = pointerControls.resolve(state.mapping.pointerControl)
     val switchChanged = JOYCON_MOUSE_KEY in state.changes.targets
     val changed = switchChanged || state.changes.targets.any { it in MOUSE_SETTING_KEYS } || state.anyChanged(targets)
     MappingSectionBox(MappingSection.MOUSE, changed, clashing = state.anyClashing(targets) || POINTER_STICK_KEY in state.clashes) {
@@ -64,18 +65,20 @@ internal fun MouseSection(
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.elementSpacing)) {
                 warnings.forEach { SettingWarning(it) }
                 PointerControlChoice(
-                    options = if (pointerless) listOf(PointerControl.STICK) else PointerControl.entries,
+                    options = PointerControl.entries.filter { it in pointerControls },
                     selected = control,
                     changed = POINTER_CONTROL_KEY in state.changes.targets,
                 ) { actions.setMapping(state.body, POINTER_CONTROL_KEY, pointerControlEntry(it)) }
-                if (control == PointerControl.STICK) {
-                    PointerSpeedSlider(state.mapping.pointerSpeedPercent, POINTER_SPEED_KEY in state.changes.targets) {
+                if (control != PointerControl.DESK) {
+                    val description = if (control == PointerControl.MOTION) R.string.mouse_pointer_speed_motion_description
+                        else R.string.mouse_pointer_speed_description
+                    PointerSpeedSlider(state.mapping.pointerSpeedPercent, POINTER_SPEED_KEY in state.changes.targets, stringResource(description)) {
                         actions.setMapping(state.body, POINTER_SPEED_KEY, pointerSpeedEntry(it))
                     }
-                    if (!state.body.side.isLone) PointerStickRow(state, actions)
                 }
+                if (control == PointerControl.STICK && !state.body.side.isLone) PointerStickRow(state, actions)
                 val sources = MappingOptions.sources(state.body.side, MappingSection.MOUSE)
-                targets.filter { (key, _) -> control == PointerControl.STICK || key != SCROLL_HOLD_KEY }
+                targets.filter { (key, _) -> HOLD_CONTROLS[key]?.let { it == control } ?: true }
                     .forEach { (key, label) -> BindingRow(label, key, sources, state, controller, actions) }
                 MouseModeRow(sources, state, controller, actions)
             }
@@ -83,5 +86,9 @@ internal fun MouseSection(
     }
 }
 
-private val SCROLL_HOLD_KEY = MouseAction.SCROLL_HOLD.targetKey
+// Each hold acts only in its control's mode.
+private val HOLD_CONTROLS = mapOf(
+    MouseAction.SCROLL_HOLD.targetKey to PointerControl.STICK,
+    MouseAction.PAUSE_HOLD.targetKey to PointerControl.MOTION,
+)
 private val MOUSE_SETTING_KEYS = setOf(MOUSE_MODE_KEY, POINTER_CONTROL_KEY, POINTER_SPEED_KEY, POINTER_STICK_KEY)

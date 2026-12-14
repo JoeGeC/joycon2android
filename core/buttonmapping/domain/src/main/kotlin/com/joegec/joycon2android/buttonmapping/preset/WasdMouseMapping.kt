@@ -17,11 +17,11 @@ object WasdMouseMapping : MappingPreset {
     override val id = "WASD_MOUSE"
     override val console = Console.PC
 
-    // Every default hold-to-scroll button already presses a key or scrolls here; the left stick walks.
+    // Every default hold button already presses a key or scrolls here; the left stick walks.
     override fun entries(side: JoyconSide): Map<String, String> =
         (keys(side).mapKeys { it.key.targetKey } + mouse(side).mapKeys { it.key.targetKey })
             .mapValues { (_, source) -> source.id } +
-            (MouseAction.SCROLL_HOLD.targetKey to "") +
+            (MouseAction.SCROLL_HOLD.targetKey to "") + (MouseAction.PAUSE_HOLD.targetKey to "") +
             (if (side.isLone) emptyMap() else mapOf(POINTER_STICK_KEY to pointerStickEntry(StickSource.RIGHT_STICK)))
 
     private fun keys(side: JoyconSide): Map<KeyboardKey, MappingSource> = when (side) {

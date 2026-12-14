@@ -24,7 +24,7 @@ Joycon2Android connects to them itself and gives each player an ordinary gamepad
 - **One-tap setup** for Eden and Dolphin.
 - **Custom mapping** per player and console, including keyboard keys, mouse clicks and Android's Home,
   Back and Screenshot.
-- **Joy-Con mouse**: stand a Joy-Con 2 on its rail, or push any controller's stick, to move Android's pointer.
+- **Joy-Con mouse**: stand a Joy-Con 2 on its rail, push any controller's stick, or point it, to move Android's pointer.
 - **Home-screen widget** to reconnect without opening the app.
 - **Third-party clones** that use the console protocol, tested with the NYXI Hyperion 3. These have
   no gyro, and need Android 10+ to stay connected.

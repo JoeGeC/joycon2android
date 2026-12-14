@@ -28,7 +28,7 @@ class MappedMouse(private val nowMs: () -> Long) {
             MouseAction.LEFT_CLICK -> MouseButton.PRIMARY
             MouseAction.RIGHT_CLICK -> MouseButton.SECONDARY
             MouseAction.MIDDLE_CLICK -> MouseButton.MIDDLE
-            MouseAction.SCROLL_UP, MouseAction.SCROLL_DOWN, MouseAction.SCROLL_HOLD -> null
+            MouseAction.SCROLL_UP, MouseAction.SCROLL_DOWN, MouseAction.SCROLL_HOLD, MouseAction.PAUSE_HOLD -> null
         }
     }
 

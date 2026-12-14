@@ -45,6 +45,7 @@ class MouseRouting(
         OutputBindings(acting, actionBindings, actsFor = ::clicks, adjust = modes::actingBindings),
     ) { held -> copy(mouseActions = held) }
     private val stickRouter = PointerStickRouter(enabled, modes, OutputBindings(acting, actionBindings), nowMs, mix::add)
+    private val motionRouter = MotionPointerRouter(enabled, modes, OutputBindings(acting, actionBindings), nowMs, mix::add)
     private val comboHoldback = MouseComboHoldback(combos, modes)
     private val padRest = PadRest(modes)
 
@@ -57,6 +58,7 @@ class MouseRouting(
         toggle.onFrame(state.activePlayers)
         _status.value = modes.status(state.activePlayers)
         deskRouter.route(state)
+        motionRouter.route(state)
         return actionRouter.route(state, routed)
             .let { stickRouter.route(state, it) }
             .let { comboHoldback.route(state, it) }
@@ -65,5 +67,5 @@ class MouseRouting(
     }
 
     private fun clicks(player: PlayerState) =
-        modes.isOn(player) && (console.value == Console.PC || modes.pointsWithStick(player) || player.spendsButtonsOnMouse)
+        modes.isOn(player) && (console.value == Console.PC || modes.pointsWithController(player) || player.spendsButtonsOnMouse)
 }

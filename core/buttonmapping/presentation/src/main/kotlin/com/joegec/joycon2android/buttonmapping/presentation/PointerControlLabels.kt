@@ -9,10 +9,12 @@ import com.joegec.joycon2android.core.buttonmapping.presentation.R
 internal fun PointerControl.label(): String = when (this) {
     PointerControl.DESK -> stringResource(R.string.pointer_control_desk)
     PointerControl.STICK -> stringResource(R.string.pointer_control_stick)
+    PointerControl.MOTION -> stringResource(R.string.pointer_control_motion)
 }
 
 @Composable
 internal fun PointerControl.description(): String = when (this) {
     PointerControl.DESK -> stringResource(R.string.pointer_control_desk_description)
     PointerControl.STICK -> stringResource(R.string.pointer_control_stick_description)
+    PointerControl.MOTION -> stringResource(R.string.pointer_control_motion_description)
 }

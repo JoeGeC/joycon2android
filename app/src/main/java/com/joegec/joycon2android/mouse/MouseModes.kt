@@ -6,6 +6,8 @@ import com.joegec.joycon2android.buttonmapping.KeyBindings
 import com.joegec.joycon2android.buttonmapping.MappingSource
 import com.joegec.joycon2android.buttonmapping.PointerControl
 import com.joegec.joycon2android.buttonmapping.StickSource
+import com.joegec.joycon2android.buttonmapping.pointerControls
+import com.joegec.joycon2android.buttonmapping.resolve
 import com.joegec.joycon2android.gamepad.mouse.pointerStick
 import com.joegec.joycon2android.model.MouseAction
 import com.joegec.joycon2android.model.PlayerNumber
@@ -21,10 +23,10 @@ class MouseModes(
     @Volatile
     private var chosen = emptyMap<PlayerNumber, Boolean>()
 
-    /** Null for a player not using the mouse. A controller without the desk sensor points with its stick. */
+    /** Null for a player not using the mouse. A controller that can't point as chosen points with its stick. */
     fun setupOf(player: PlayerState): JoyconMouseSetup? {
         val setup = setups.value[player.player] ?: return null
-        return if (player.canMovePointer) setup else setup.copy(control = PointerControl.STICK)
+        return setup.copy(control = player.pointerControls.resolve(setup.control))
     }
 
     fun isOn(player: PlayerState): Boolean {
@@ -45,8 +47,13 @@ class MouseModes(
 
     fun pointsWithStick(player: PlayerState): Boolean = isOn(player) && setupOf(player)?.control == PointerControl.STICK
 
+    fun pointsWithMotion(player: PlayerState): Boolean = isOn(player) && setupOf(player)?.control == PointerControl.MOTION
+
+    /** A stick or motion pointer spends the controller itself, so its buttons go to the mouse. */
+    fun pointsWithController(player: PlayerState): Boolean = pointsWithStick(player) || pointsWithMotion(player)
+
     /** In Mouse & keys the pad, switched on, is the player's to keep. */
-    fun takesThePad(player: PlayerState): Boolean = pointsWithStick(player) && console.value != Console.PC
+    fun takesThePad(player: PlayerState): Boolean = pointsWithController(player) && console.value != Console.PC
 
     fun movesOnDesk(player: PlayerState): Boolean = isOn(player) && setupOf(player)?.control == PointerControl.DESK
 
@@ -56,6 +63,11 @@ class MouseModes(
 
     /** docs/virtual-gamepad.md#stick-pointer */
     fun actingBindings(player: PlayerState, bindings: KeyBindings<MouseAction>): KeyBindings<MouseAction> {
+        val holding = if (pointsWithMotion(player)) bindings else bindings.without(MouseAction.PAUSE_HOLD)
+        return stickBindings(player, holding)
+    }
+
+    private fun stickBindings(player: PlayerState, bindings: KeyBindings<MouseAction>): KeyBindings<MouseAction> {
         val stick = pointerStickOf(player) ?: return bindings.without(MouseAction.SCROLL_HOLD)
         val pointing = bindings.withoutStick(stick)
         return if (scrollHeldBack(player, bindings)) pointing.without(MouseAction.SCROLL_UP).without(MouseAction.SCROLL_DOWN) else pointing
@@ -68,6 +80,9 @@ class MouseModes(
             bindings.sources[row].orEmpty().any { it is MappingSource.Stick && it.stick == stick }
         }
     }
+
+    fun holdsPause(player: PlayerState, bindings: KeyBindings<MouseAction>): Boolean =
+        MouseAction.PAUSE_HOLD in bindings.heldKeys(player)
 
     private fun scrollHeldBack(player: PlayerState, bindings: KeyBindings<MouseAction>) =
         MouseAction.SCROLL_HOLD in bindings.sources && !holdsScroll(player, bindings)

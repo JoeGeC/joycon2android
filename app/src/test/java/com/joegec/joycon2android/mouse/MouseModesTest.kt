@@ -16,6 +16,7 @@ import com.joegec.joycon2android.model.PlayerNumber
 import com.joegec.joycon2android.model.PlayerState
 import com.joegec.joycon2android.model.Side
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.joegec.joycon2android.model.MotionSupport
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -176,5 +177,39 @@ class MouseModesTest {
         val pair = PlayerState(PlayerNumber.P1, left = ConnectedJoycon("l", Side.LEFT, "L"), right = ConnectedJoycon("r", Side.RIGHT, "R"))
 
         assertEquals(StickSource.RIGHT_STICK, modes.pointerStickOf(pair))
+    }
+
+    private fun motion() {
+        setups.value = mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.MOTION))
+    }
+
+    @Test
+    fun `motion starts off in a game, and switched on takes the pad`() {
+        motion()
+
+        assertFalse(modes.isOn(joycon2))
+        modes.switch(joycon2)
+        assertTrue(modes.pointsWithMotion(joycon2))
+        assertTrue(modes.takesThePad(joycon2))
+    }
+
+    @Test
+    fun `a controller without a gyroscope points with its stick instead of motion`() {
+        motion()
+        console.value = Console.PC
+        val noGyro = PlayerState(PlayerNumber.P1, left = ConnectedJoycon("pro", Side.PRO, "Pro", input = JoyconInput(motionSupport = MotionSupport.None)))
+
+        assertTrue(modes.pointsWithStick(noGyro))
+        assertFalse(modes.pointsWithMotion(noGyro))
+    }
+
+    @Test
+    fun `hold to pause acts only while motion points`() {
+        val bindings = KeyBindings(mapOf(MouseAction.PAUSE_HOLD to listOf(MappingSource.Button(JoyconButton.ZR))))
+        console.value = Console.PC
+
+        assertTrue(MouseAction.PAUSE_HOLD !in modes.actingBindings(joycon2, bindings).sources)
+        motion()
+        assertTrue(MouseAction.PAUSE_HOLD in modes.actingBindings(joycon2, bindings).sources)
     }
 }

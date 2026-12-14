@@ -1,7 +1,7 @@
 package com.joegec.joycon2android.buttonmapping
 
 /** What moves the pointer: docs/virtual-gamepad.md#mouse */
-enum class PointerControl { DESK, STICK }
+enum class PointerControl { DESK, STICK, MOTION }
 
 /** Stored among a body's bindings, so layouts save it. */
 const val POINTER_CONTROL_KEY = "MOUSE_POINTER"

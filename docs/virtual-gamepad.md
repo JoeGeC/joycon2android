@@ -56,17 +56,19 @@ layout. Off, that player's Joy-Cons move no pointer and their mapped clicks are 
 (`ObserveJoyconMouseSetupsUseCase`); the editor hides the section's rows.
 
 **One mouse, three inputs to it.** Clicks and scroll come from each player's **Mouse** mapping. The
-pointer moves by the player's Desk or Stick choice under the switch (`PointerControl`, stored as
-`MOUSE_POINTER`, unset = Desk):
+pointer moves by the player's Desk, Stick or Motion choice under the switch (`PointerControl`, stored
+as `MOUSE_POINTER`, unset = Desk):
 
 | Choice | Moves the pointer | Offered |
 |---|---|---|
 | Desk | a Joy-Con 2 standing on a surface | a controller with the [sensor](protocol.md#mouse-0x100x17) (`canMovePointer`) |
 | Stick | the [pointer stick](#stick-pointer) | always |
+| Motion | the [motion source's gyroscope](#motion-pointer) | a controller whose motion source measures rotation (`canPointWithMotion`): any but a console-protocol one |
 
-A controller without the sensor points with its stick whatever is stored (`MouseModes.setupOf`), as
-a body is a shape: a genuine pair and a Mobapad M12 S pair share one mapping. The editor shows it
-Stick, without the choice.
+A controller that can't point as stored points with its stick (`pointerControls.resolve`, in
+`MouseModes.setupOf`), as a body is a shape: a genuine pair and a Mobapad M12 S pair share one
+mapping. The editor offers only the choices the held controller has, and every choice for a body no
+one holds.
 
 `mouseDefaults` sits under every layout, as the console default does, so every body starts bound and
 a layout's own mouse bindings win:
@@ -78,12 +80,13 @@ a layout's own mouse bindings win:
 | Middle click | LS | RS |
 | Scroll up/down | left stick | right stick; a pair's left on Stick |
 | Hold to scroll | Down | ZL on a pair, Pro or GameCube; X on a right Joy-Con |
+| Hold to pause pointer | Down | ZL on a pair, Pro or GameCube; X on a right Joy-Con |
 | Pointer stick | — | left; a lone right Joy-Con has only its own |
 | Toggle combo | Capture | C |
 
 `mouseDefaults` takes the stored Desk/Stick choice, so on Stick a pair's scroll sits on the stick that
-points. A lone Joy-Con's hold to scroll is the button in A's place when held sideways. WASD + Mouse
-leaves it unbound, since each of those buttons already presses a key or scrolls there, and points
+points. The two holds share a button, as scroll acts only on Stick and pause only on Motion; a lone
+Joy-Con's is the button in A's place when held sideways. WASD + Mouse leaves both unbound, since each of those buttons already presses a key or scrolls there, and points
 with the right stick, as the left walks.
 
 A Joy-Con no player holds clicks and scrolls with fixed defaults on the surface (`JoyconMouse`):
@@ -110,9 +113,9 @@ the Joy-Con stands on its rail; lifted, it is a plain controller again.
 - **On Desk, in the hands, the buttons go back to the game** (`spendsButtonsOnMouse`): a player's
   mapped actions act only while one of their Joy-Cons is on a surface, and both hands of a pair count,
   so the held hand can click for the one on the desk. On Mouse & keys, which has no game to hand them
-  to, they always act; on Stick, whenever the mouse is [on](#mouse-on-and-off).
+  to, they always act; on Stick or Motion, whenever the mouse is [on](#mouse-on-and-off).
 - **One report a packet.** A report's buttons replace the last's, so `MouseMix` adds the mapped
-  frame to the surface Joy-Cons' and the pointer sticks' before pushing.
+  frame to the surface Joy-Cons', the pointer sticks' and the motion pointers' before pushing.
 - **Movement is summed, never conflated.** A pad report replaces the last; a mouse delta skipped is
   lost, so `PendingMouseFrame` adds deltas up until the relay writes.
 - **A mapped scroll steps once on press, then every 100 ms while held** (`MappedMouse`, by uptime),
@@ -155,18 +158,50 @@ In Stick mode, while the player's mouse is on, `PointerStickRouter` reads the po
   nothing.
 - **The pointer stick only points.** Other mouse rows bound to it are dropped (`MouseModes.actingBindings`).
 
+### Motion pointer
+
+In Motion mode, while the player's mouse is on, `MotionPointerRouter` feeds each new report from the
+player's motion source (a pair's right Joy-Con, else whichever it has) into `MotionPointer`. It takes
+nothing from the pad; in a game the [pad rests](#mouse-on-and-off) anyway.
+
+- **One sample a report.** A pair's frame comes with either Joy-Con's report, so a sample repeats;
+  the router skips a packet id it has seen.
+- **Bias off first.** Its own `GyroCalibrator` ([gyro bias](dsu-motion.md#gyro-bias)), kept for the
+  router's lifetime, so a fresh controller drifts until it has been still ~2 s.
+- **Pointing axes, not the DSU wire's** (`PointerMotion`): pitch about raw x, yaw about raw z (out of
+  the face), roll about −y (out of the top); `up` is the raw accel, which points away from the ground.
+  Held like a remote or flat like a pad, a lone Joy-Con isn't turned sideways as the pad turns it.
+- **Horizontal is player space** ([GyroWiki](http://gyrowiki.jibbsmart.com/blog:player-space-gyro-and-alternatives-explained)):
+  the turn's size is |(yaw, roll)| and its sign the turn about gravity, squeezed to zero past ±60° from
+  it (relax factor 2, as JoyShockMapper). So it turns the same held flat, upright or between.
+  Vertical is pitch, local. Without an accel reading, plain yaw.
+- **Tremor is tightened, not cut**: below 5 °/s the rate scales by speed / 5, so a still hand's shake
+  cancels while a slow aim still moves.
+- **Gentle acceleration**: the gain rises linearly from 1× at rest to 2× at 75 °/s (GyroWiki's
+  example), so a flick crosses the screen and slow aiming stays fine.
+- **Counts** = degrees × 100 × **Pointer speed** (the same `MOUSE_POINTER_SPEED`, default 50%: ~50
+  counts a degree). Fractions carry over.
+- **Timed by the report rate, not each arrival.** Reports bunch up behind a late one, so each sample
+  counts the running average gap (5% a sample, gaps capped at 50 ms), starting at 7.5 ms. Neither
+  protocol has a usable clock here: the console one's packet id is a report counter.
+- **Hold to pause pointer** (`MouseAction.PAUSE_HOLD`) stops it while held, to re-aim as a mouse is
+  lifted. Dropped off Motion.
+- **Signs are unverified on hardware**: if a direction reads backwards, flip it in `MotionPointer`
+  (horizontal) or `PointerMotion` (pitch), and record the device and date here.
+
 ### Clashes
 
 One source may fire several device keys on purpose ([Home and Enter](#keyboard)), so overlaps are
-marked, never held back. `mouseClashes` reports only the two that hurt while the stick points:
+marked, never held back. `mouseClashes` reports only those that hurt while the stick or motion points:
 
 | Clash | Effect |
 |---|---|
 | A keyboard or Android key on the pointer stick | pointing types |
 | Hold to scroll on a source another keyboard key, Android key or mouse row uses | scrolling presses it |
+| Hold to pause pointer, on Motion, the same | pausing presses it |
 
 The game's own bindings on the same stick or button don't count: mouse mode takes those from the game
-on purpose. Nothing clashes on Desk, where neither acts. The editor puts a warning icon on every row
+on purpose. Nothing clashes on Desk, where none of them acts. The editor puts a warning icon on every row
 involved (`mouseClashMessages`).
 
 ### Mouse on and off
@@ -180,19 +215,20 @@ Each player can switch their own Joy-Con mouse while playing: holding their **To
 | Desk | on | a Joy-Con on a surface points; mapped actions act only while one is there |
 | Stick, Mouse & keys | on | the pointer stick points and mapped actions act, always |
 | Stick, any other game | off | the same, and the game loses the whole pad until flipped back |
+| Motion | as Stick | the gyroscope points instead of the stick |
 
 `MouseModes` holds the rule. The Output card's status names players the combo has away from where
 they start: "· mouse on for P1", "· mouse off for P2".
 
 - **The combo sets on or off, not a flip.** Switched on, a mouse stays on through a change of Desk or
-  Stick, or of game, even where the new choice starts off.
+  Stick or Motion, or of game, even where the new choice starts off.
 
 - **Only while Use the mouse is on.** Every layout binds a combo (`mouseDefaults`), so elsewhere a
   held C would buzz and toggle nothing.
-- **Off**, `MouseRouter` and `PointerStickRouter` skip them, so no pointer, and their mapped mouse actions are dropped, so those buttons and the stick reach the game again. Other players' mice carry on.
+- **Off**, `MouseRouter`, `PointerStickRouter` and `MotionPointerRouter` skip them, so no pointer, and their mapped mouse actions are dropped, so those buttons and the stick reach the game again. Other players' mice carry on.
 - **A combo acts only held whole** (`HoldCombo`): every source down at once. Its value joins source
   ids like any target's, but they're ANDed, not ORed; each running console's combo is kept whole.
-- **On, a Stick mouse in a game takes the whole pad** (`PadRest`): every button, stick and trigger
+- **On, a Stick or Motion mouse in a game takes the whole pad** (`PadRest`): every button, stick and trigger
   rests on the pad and DSU. The player is driving Android, and a pad button nothing reads
   [falls back](#buttons-and-keycodes) to Home, Back or select; on Android's own screens nothing reads
   them. Mouse & keys keeps the pad, as it's the player's on purpose. Desk keeps it, as it's on from the

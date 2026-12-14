@@ -30,6 +30,7 @@ Not listed? Settings → **Problem report** → **Logs**, then **GitHub**, and a
 | Joy-Con mouse doesn't move | The Output card must list "mouse", and the player's toggle combo mustn't have it off. Stand the Joy-Con on its rail on a flat, matte surface |
 | Mouse pointer won't move with a Pro, GameCube or third-party Joy-Con | Only a Joy-Con 2 has the desk sensor. Under Mapping → Mouse these controllers move the pointer with a stick: in a game, hold the toggle combo for a second to switch the mouse on |
 | Pointer drifts or starts off-screen | Rest the controller for 2 s, then press Recenter |
+| Motion pointer creeps on its own | Hold the controller still for 2 s; the app then learns its gyro's offset |
 | Battery reads high after a short charge | It settles; it's accurate after a full charge |
 | App is in the wrong language | It follows the phone's language (English or Simplified Chinese). On Android 13+, pick one for this app alone in Android Settings → Apps → Joycon2Android → Language |
 | No battery or disconnect notification | Turn it on in Settings and allow notifications |

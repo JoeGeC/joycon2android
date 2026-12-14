@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.joegec.joycon2android.buttonmapping.Console
+import com.joegec.joycon2android.buttonmapping.PointerControl
 import com.joegec.joycon2android.buttonmapping.RUMBLE_PERCENT_KEY
 import com.joegec.joycon2android.core.buttonmapping.presentation.R
 import com.joegec.joycon2android.ui.components.SettingWarning
@@ -18,8 +19,8 @@ fun MappingBindings(
     actions: MappingActions,
     warnings: DeviceKeyWarnings = DeviceKeyWarnings(),
 ) {
-    val pointerless = state.body in warnings.pointerlessBodies
-    Sections(console, state.copy(clashes = mouseClashMessages(console, state, pointerless)), controller, actions, warnings, pointerless)
+    val pointerControls = warnings.pointerControlsOf(state.body)
+    Sections(console, state.copy(clashes = mouseClashMessages(console, state, pointerControls)), controller, actions, warnings, pointerControls)
 }
 
 @Composable
@@ -29,7 +30,7 @@ private fun Sections(
     controller: LiveController,
     actions: MappingActions,
     warnings: DeviceKeyWarnings,
-    pointerless: Boolean,
+    pointerControls: Set<PointerControl>,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.sectionSpacing)) {
         MappingSection.entries.forEach { section ->
@@ -41,7 +42,7 @@ private fun Sections(
                     if (targets.isNotEmpty() || state.offersSensitivity) MotionSection(targets, state, controller, actions)
                 targets.isEmpty() -> Unit
                 section == MappingSection.MOUSE ->
-                    MouseSection(console, targets, state, controller, actions, sectionWarnings(section, warnings), pointerless)
+                    MouseSection(console, targets, state, controller, actions, sectionWarnings(section, warnings), pointerControls)
                 section == MappingSection.KEYBOARD ->
                     KeyboardBindingSection(targets, state, controller, actions, warnings.keyboardAndMouseNeedShizuku)
                 else -> BindingSection(section, targets, state, controller, actions, sectionWarnings(section, warnings))

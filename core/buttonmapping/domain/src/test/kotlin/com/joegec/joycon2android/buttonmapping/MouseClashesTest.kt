@@ -33,7 +33,7 @@ class MouseClashesTest {
 
         val clash = entries.mouseClashes(JoyconSide.DUAL, PointerControl.STICK).single()
 
-        assertEquals(MouseClash.ScrollHold(setOf("ZL"), setOf(KeyboardKey.TAB.targetKey)), clash)
+        assertEquals(MouseClash.Hold(MouseAction.SCROLL_HOLD, setOf("ZL"), setOf(KeyboardKey.TAB.targetKey)), clash)
     }
 
     @Test
@@ -62,5 +62,26 @@ class MouseClashesTest {
         val clash = entries.mouseClashes(JoyconSide.RIGHT, PointerControl.STICK).single()
 
         assertEquals(MouseClash.PointerStick(StickSource.RIGHT_STICK, setOf(KeyboardKey.W.targetKey)), clash)
+    }
+
+    @Test
+    fun `WASD as shipped has no clash with motion either`() {
+        assertEquals(emptyList<MouseClash>(), wasd.mouseClashes(JoyconSide.DUAL, PointerControl.MOTION))
+    }
+
+    @Test
+    fun `with motion, hold to pause on a button that presses a key clashes with it, and hold to scroll doesn't`() {
+        val entries = wasdWith(MouseAction.PAUSE_HOLD.targetKey to "ZL", MouseAction.SCROLL_HOLD.targetKey to "ZL")
+
+        val clash = entries.mouseClashes(JoyconSide.DUAL, PointerControl.MOTION).single()
+
+        assertEquals(MouseClash.Hold(MouseAction.PAUSE_HOLD, setOf("ZL"), setOf(KeyboardKey.TAB.targetKey)), clash)
+    }
+
+    @Test
+    fun `on the desk nothing clashes`() {
+        val entries = wasdWith(MouseAction.PAUSE_HOLD.targetKey to "ZL", POINTER_STICK_KEY to pointerStickEntry(StickSource.LEFT_STICK))
+
+        assertEquals(emptyList<MouseClash>(), entries.mouseClashes(JoyconSide.DUAL, PointerControl.DESK))
     }
 }

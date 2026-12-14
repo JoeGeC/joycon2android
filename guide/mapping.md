@@ -65,13 +65,19 @@ These never reach the game, and need Shizuku running.
   - **Stick**: **Pointer stick** (left by default; a lone Joy-Con uses its own) moves the pointer, as
     fast as **Pointer speed** says. Hold **Hold to scroll** (ZL on a pair, the button in A's place
     on a sideways Joy-Con) and push the stick up or down to scroll. If **Scroll up/down** sit on
-    another stick, that stick scrolls only while Hold to scroll is held, or always if it's None. Pro,
-    GameCube and third-party Joy-Cons only offer Stick.
+    another stick, that stick scrolls only while Hold to scroll is held, or always if it's None.
+  - **Motion**: point the controller (a pair's right Joy-Con) to move the pointer, flat or upright.
+    **Pointer speed** sets how far it goes for a turn. Hold **Hold to pause pointer** (ZL on a pair,
+    the button in A's place on a lone Joy-Con) to stop it while you re-aim. Hold still for a couple
+    of seconds after connecting so it stops drifting.
+
+  Desk needs a Joy-Con 2 and Motion a controller with a gyroscope; any controller can use Stick, and
+  the screen only offers what the held controller has.
 
   Clicks default to R, ZR and RS (L, ZL and LS on a left Joy-Con). On Desk the right stick scrolls
   (the left on a left Joy-Con).
 - **Toggle combo**: hold it for a second while playing to switch that player's mouse on or off.
-  Desk starts on. Stick starts on in Mouse & keys and off in a game: hold the combo to hand the
+  Desk starts on. Stick and Motion start on in Mouse & keys and off in a game: hold the combo to hand the
   whole controller to Android, so the game sees nothing until you hold it again. Starts as **C**
   (**Capture** on a left Joy-Con); tap it and hold new buttons to change it. The game never sees the
   combo held, only a quick tap when you let go early, so pick buttons it rarely uses. Restarting the
