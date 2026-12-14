@@ -16,8 +16,11 @@ import kotlinx.coroutines.flow.StateFlow
 class MouseModes(
     private val setups: StateFlow<Map<PlayerNumber, JoyconMouseSetup>>,
     private val console: StateFlow<Console>,
-    private val flipped: StateFlow<Set<PlayerNumber>>,
 ) {
+    // Set by the combo and kept through a change of Desk, Stick or game; unset, a mouse starts where its choice does.
+    @Volatile
+    private var chosen = emptyMap<PlayerNumber, Boolean>()
+
     /** Null for a player not using the mouse. A controller without the desk sensor points with its stick. */
     fun setupOf(player: PlayerState): JoyconMouseSetup? {
         val setup = setups.value[player.player] ?: return null
@@ -26,7 +29,18 @@ class MouseModes(
 
     fun isOn(player: PlayerState): Boolean {
         val setup = setupOf(player) ?: return false
-        return startsOn(setup.control) != (player.player in flipped.value)
+        return chosen[player.player] ?: startsOn(setup.control)
+    }
+
+    fun switch(player: PlayerState) {
+        if (setupOf(player) == null) return
+        chosen = chosen + (player.player to !isOn(player))
+    }
+
+    /** A player who leaves starts where their choice does when they're back. */
+    fun keepOnly(players: List<PlayerState>) {
+        val present = players.mapTo(mutableSetOf()) { it.player }
+        if (!present.containsAll(chosen.keys)) chosen = chosen.filterKeys { it in present }
     }
 
     fun pointsWithStick(player: PlayerState): Boolean = isOn(player) && setupOf(player)?.control == PointerControl.STICK
@@ -61,9 +75,12 @@ class MouseModes(
     private fun holdsScroll(player: PlayerState, bindings: KeyBindings<MouseAction>) =
         MouseAction.SCROLL_HOLD in bindings.heldKeys(player)
 
-    /** Players whose combo has moved their mouse from where it started. */
+    /** Players whose combo has their mouse away from where it starts. */
     fun status(players: List<PlayerState>): MouseModeStatus {
-        val moved = players.filter { player -> setupOf(player) != null && player.player in flipped.value }
+        val moved = players.filter { player ->
+            val setup = setupOf(player)
+            setup != null && chosen[player.player]?.let { it != startsOn(setup.control) } == true
+        }
         val (on, off) = moved.partition(::isOn)
         return MouseModeStatus(on = on.mapTo(mutableSetOf()) { it.player }, off = off.mapTo(mutableSetOf()) { it.player })
     }

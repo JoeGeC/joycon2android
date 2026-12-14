@@ -25,8 +25,7 @@ class MouseModesTest {
 
     private val setups = MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup()))
     private val console = MutableStateFlow(Console.SWITCH_PRO)
-    private val flipped = MutableStateFlow(emptySet<PlayerNumber>())
-    private val modes = MouseModes(setups, console, flipped)
+    private val modes = MouseModes(setups, console)
 
     private val joycon2 = PlayerState(
         PlayerNumber.P1,
@@ -62,10 +61,41 @@ class MouseModesTest {
     @Test
     fun `the combo flips the mouse from where it starts`() {
         stick()
-        flipped.value = setOf(PlayerNumber.P1)
+        modes.switch(joycon2)
 
         assertTrue(modes.pointsWithStick(joycon2))
         assertEquals(MouseModeStatus(on = setOf(PlayerNumber.P1)), modes.status(listOf(joycon2)))
+    }
+
+    @Test
+    fun `a mouse switched on stays on when Stick changes to Desk`() {
+        stick()
+        modes.switch(joycon2)
+
+        setups.value = mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.DESK))
+
+        assertTrue(modes.movesOnDesk(joycon2))
+        assertEquals(MouseModeStatus(), modes.status(listOf(joycon2)))
+    }
+
+    @Test
+    fun `a mouse switched off stays off when Desk changes to Stick in Mouse & keys`() {
+        console.value = Console.PC
+        modes.switch(joycon2)
+
+        stick()
+
+        assertFalse(modes.isOn(joycon2))
+    }
+
+    @Test
+    fun `a player who leaves starts where their choice does when they're back`() {
+        stick()
+        modes.switch(joycon2)
+
+        modes.keepOnly(emptyList())
+
+        assertFalse(modes.isOn(joycon2))
     }
 
     @Test
@@ -84,7 +114,7 @@ class MouseModesTest {
 
     @Test
     fun `a desk mouse switched off shows as off`() {
-        flipped.value = setOf(PlayerNumber.P1)
+        modes.switch(joycon2)
 
         assertEquals(MouseModeStatus(off = setOf(PlayerNumber.P1)), modes.status(listOf(joycon2)))
     }
@@ -97,7 +127,7 @@ class MouseModesTest {
 
         assertEquals(mapOf(MouseAction.SCROLL_UP to listOf(scrollUp)), modes.actingBindings(joycon2, bindings).sources)
         stick()
-        flipped.value = setOf(PlayerNumber.P1)
+        modes.switch(joycon2)
         assertEquals(mapOf(MouseAction.SCROLL_HOLD to listOf(zl)), modes.actingBindings(joycon2, bindings).sources)
     }
 

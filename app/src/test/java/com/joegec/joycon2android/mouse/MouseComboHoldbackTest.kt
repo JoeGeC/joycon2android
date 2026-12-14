@@ -23,17 +23,16 @@ import org.junit.Test
 class MouseComboHoldbackTest {
 
     private val combo = HoldCombo(listOf(MappingSource.Button(JoyconButton.Chat)))
-    private val flipped = MutableStateFlow(emptySet<PlayerNumber>())
+    private val modes = MouseModes(
+        MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.STICK))),
+        MutableStateFlow(Console.SWITCH_PRO),
+    )
     private val holdback = MouseComboHoldback(
         OutputBindings(
             MutableStateFlow(true),
             MutableStateFlow(mapOf(PlayerNumber.P1 to KeyBindings(mapOf(combo to combo.sources)))),
         ),
-        MouseModes(
-            MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.STICK))),
-            MutableStateFlow(Console.SWITCH_PRO),
-            flipped,
-        ),
+        modes,
     )
 
     private fun player(vararg pressed: JoyconButton) = PlayerState(
@@ -62,7 +61,7 @@ class MouseComboHoldbackTest {
     @Test
     fun `a combo that toggled the mouse is never replayed`() {
         pressedAfter(player(JoyconButton.Chat))
-        flipped.value = setOf(PlayerNumber.P1)
+        modes.switch(player())
 
         assertEquals(emptySet<String>(), pressedAfter(player()))
     }

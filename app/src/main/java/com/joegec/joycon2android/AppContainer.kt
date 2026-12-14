@@ -29,6 +29,7 @@ import com.joegec.joycon2android.androidkeys.ShellAndroidKeyPresser
 import com.joegec.joycon2android.buttonmapping.ApplyGlobalLayoutUseCase
 import com.joegec.joycon2android.buttonmapping.ConfirmPressUseCase
 import com.joegec.joycon2android.buttonmapping.Console
+import com.joegec.joycon2android.buttonmapping.HoldCombo
 import com.joegec.joycon2android.buttonmapping.JoyconMouseSetup
 import com.joegec.joycon2android.buttonmapping.KeyBindings
 import com.joegec.joycon2android.buttonmapping.ObserveJoyconMouseSetupsUseCase
@@ -441,16 +442,19 @@ class AppContainer(context: Context) {
     }
 
     // Every layout binds a combo, so only a player using the mouse can toggle it.
-    private val mouseModeCombos = combine(bindingsFor(observeMouseModeCombos), mouseUsers) { combos, users ->
-        combos.filterKeys { it in users }
-    }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
+    private val mouseModeCombos: StateFlow<Map<PlayerNumber, KeyBindings<HoldCombo>>> =
+        combine(bindingsFor(observeMouseModeCombos), mouseUsers) { combos, users ->
+            combos.filterKeys { it in users }
+        }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
     private val mouseModeComboBindings = OutputBindings(deviceKeysActing, mouseModeCombos)
+    private val mouseModes = MouseModes(mouseSetups, console)
     private val mouseModeToggle = MouseModeToggle(
         mouseModeComboBindings,
         SystemClock::elapsedRealtime,
-        confirmPress::invoke,
-    )
-    private val mouseModes = MouseModes(mouseSetups, console, mouseModeToggle.flipped)
+    ) { player ->
+        mouseModes.switch(player)
+        confirmPress(player)
+    }
     private val _mouseModeStatus = MutableStateFlow(MouseModeStatus())
     val mouseModeStatus: StateFlow<MouseModeStatus> = _mouseModeStatus.asStateFlow()
 
@@ -567,6 +571,7 @@ class AppContainer(context: Context) {
             activePlayers = state.activePlayers
             hasActivePlayers.value = state.activePlayers.isNotEmpty()
             deviceKeysPause.onFrame(state.activePlayers)
+            mouseModes.keepOnly(state.activePlayers)
             mouseModeToggle.onFrame(state.activePlayers)
             _mouseModeStatus.value = mouseModes.status(state.activePlayers)
             mouseRouter.route(state)

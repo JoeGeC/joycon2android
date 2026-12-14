@@ -38,7 +38,6 @@ class MouseModeToggleTest {
     fun `holding the combo for a second flips the mouse`() {
         holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
 
-        assertEquals(setOf(PlayerNumber.P1), toggle.flipped.value)
         assertEquals(listOf(PlayerNumber.P1), toggled)
     }
 
@@ -46,26 +45,26 @@ class MouseModeToggleTest {
     fun `a shorter hold does nothing`() {
         holdFor(MouseModeToggle.HOLD_MILLIS - 1, JoyconButton.Chat, JoyconButton.RS)
 
-        assertEquals(emptySet<PlayerNumber>(), toggle.flipped.value)
+        assertEquals(emptyList<PlayerNumber>(), toggled)
     }
 
     @Test
     fun `half the combo never toggles`() {
         holdFor(MouseModeToggle.HOLD_MILLIS * 3, JoyconButton.Chat)
 
-        assertEquals(emptySet<PlayerNumber>(), toggle.flipped.value)
+        assertEquals(emptyList<PlayerNumber>(), toggled)
     }
 
     @Test
-    fun `holding on toggles once, and the next hold switches it back`() {
+    fun `holding on toggles once, and the next hold toggles again`() {
         holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
         holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
-        assertEquals(setOf(PlayerNumber.P1), toggle.flipped.value)
+        assertEquals(listOf(PlayerNumber.P1), toggled)
 
         toggle.onFrame(listOf(player()))
         holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
 
-        assertEquals(emptySet<PlayerNumber>(), toggle.flipped.value)
+        assertEquals(listOf(PlayerNumber.P1, PlayerNumber.P1), toggled)
     }
 
     @Test
@@ -74,15 +73,6 @@ class MouseModeToggleTest {
 
         holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
 
-        assertEquals(emptySet<PlayerNumber>(), toggle.flipped.value)
-    }
-
-    @Test
-    fun `a player who leaves gets their mouse back next time`() {
-        holdFor(MouseModeToggle.HOLD_MILLIS, JoyconButton.Chat, JoyconButton.RS)
-
-        toggle.onFrame(emptyList())
-
-        assertEquals(emptySet<PlayerNumber>(), toggle.flipped.value)
+        assertEquals(emptyList<PlayerNumber>(), toggled)
     }
 }

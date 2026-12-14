@@ -173,7 +173,7 @@ involved (`mouseClashMessages`).
 
 Each player can switch their own Joy-Con mouse while playing: holding their **Toggle combo**
 (`MOUSE_MODE_KEY`, a [device key](#android-keys) target, so a grip switch and layouts keep it) for
-1 s (`MouseModeToggle.HOLD_MILLIS`) flips it from where it starts, with the same buzz as a mapped press.
+1 s (`MouseModeToggle.HOLD_MILLIS`) switches it on or off, with the same buzz as a mapped press.
 
 | Choice | Starts | On means |
 |---|---|---|
@@ -181,8 +181,11 @@ Each player can switch their own Joy-Con mouse while playing: holding their **To
 | Stick, Mouse & keys | on | the pointer stick points and mapped actions act, always |
 | Stick, any other game | off | the same, and the game loses the whole pad until flipped back |
 
-`MouseModes` holds the rule. The Output card's status names players flipped from the start: "· mouse
-on for P1", "· mouse off for P2".
+`MouseModes` holds the rule. The Output card's status names players the combo has away from where
+they start: "· mouse on for P1", "· mouse off for P2".
+
+- **The combo sets on or off, not a flip.** Switched on, a mouse stays on through a change of Desk or
+  Stick, or of game, even where the new choice starts off.
 
 - **Only while Use the mouse is on.** Every layout binds a combo (`mouseDefaults`), so elsewhere a
   held C would buzz and toggle nothing.

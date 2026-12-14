@@ -30,7 +30,6 @@ class PointerStickRouterTest {
     private val modes = MouseModes(
         MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.STICK, speedPercent = 100))),
         console,
-        MutableStateFlow(emptySet()),
     )
     private val bindings = MutableStateFlow(
         mapOf(

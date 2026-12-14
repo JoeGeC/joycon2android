@@ -18,15 +18,9 @@ import org.junit.Test
 
 class PadRestTest {
 
-    private val flipped = MutableStateFlow(emptySet<PlayerNumber>())
     private val console = MutableStateFlow(Console.SWITCH_PRO)
-    private val rest = PadRest(
-        MouseModes(
-            MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.STICK))),
-            console,
-            flipped,
-        ),
-    )
+    private val modes = MouseModes(MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.STICK))), console)
+    private val rest = PadRest(modes)
 
     private val player = PlayerState(
         PlayerNumber.P1,
@@ -43,7 +37,7 @@ class PadRestTest {
 
     @Test
     fun `with the stick mouse on in a game the pad rests`() {
-        flipped.value = setOf(PlayerNumber.P1)
+        modes.switch(player)
 
         val routed = route()
 
