@@ -111,21 +111,21 @@ class MainActivity : ComponentActivity() {
             initializer {
                 val c = (application as JoyconApplication).container
                 SettingsViewModel(
-                    c.observeOutputSettings,
-                    c.setFasterUpdates,
-                    c.setBlockDeviceMotion,
-                    c.observeShowTips,
-                    c.setShowTips,
-                    c.observeLaunchOnMainScreen,
-                    c.setLaunchOnMainScreen,
-                    c.observeWarnUnsavedMapping,
-                    c.setWarnUnsavedMapping,
-                    c.observeLowBatteryAlert,
-                    c.setLowBatteryNotification,
-                    c.setLowBatteryVibration,
-                    c.setLowBatteryWarnings,
-                    c.observeConnectionLossNotification,
-                    c.setConnectionLossNotification,
+                    c.settings.observeOutputSettings,
+                    c.settings.setFasterUpdates,
+                    c.settings.setBlockDeviceMotion,
+                    c.settings.observeShowTips,
+                    c.settings.setShowTips,
+                    c.settings.observeLaunchOnMainScreen,
+                    c.settings.setLaunchOnMainScreen,
+                    c.settings.observeWarnUnsavedMapping,
+                    c.settings.setWarnUnsavedMapping,
+                    c.settings.observeLowBatteryAlert,
+                    c.settings.setLowBatteryNotification,
+                    c.settings.setLowBatteryVibration,
+                    c.settings.setLowBatteryWarnings,
+                    c.settings.observeConnectionLossNotification,
+                    c.settings.setConnectionLossNotification,
                 )
             }
         }
@@ -134,7 +134,7 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val c = (application as JoyconApplication).container
-                NotificationOnboardingViewModel(c.observeNotificationOnboardingSeen, c.markNotificationOnboardingSeen)
+                NotificationOnboardingViewModel(c.settings.observeNotificationOnboardingSeen, c.settings.markNotificationOnboardingSeen)
             }
         }
     }
@@ -142,7 +142,7 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val c = (application as JoyconApplication).container
-                ProblemReportViewModel(c.needsStoragePermission, c.saveProblemReport, c.getNewIssueUrl)
+                ProblemReportViewModel(c.support.needsStoragePermission, c.support.saveProblemReport, c.support.getNewIssueUrl)
             }
         }
     }
@@ -150,7 +150,7 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val c = (application as JoyconApplication).container
-                UpdateViewModel(c.checkForUpdate, c.skipUpdate, c.installUpdate)
+                UpdateViewModel(c.support.checkForUpdate, c.support.skipUpdate, c.support.installUpdate)
             }
         }
     }

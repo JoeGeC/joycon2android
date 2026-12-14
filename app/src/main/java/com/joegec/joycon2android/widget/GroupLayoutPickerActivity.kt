@@ -39,7 +39,7 @@ class GroupLayoutPickerActivity : ComponentActivity() {
             Joycon2AndroidTheme {
                 val players by bodies.collectAsState(initial = null)
                 val state by mappingViewModel.uiState.collectAsState()
-                val warnUnsavedMapping by container.observeWarnUnsavedMapping().collectAsState(initial = true)
+                val warnUnsavedMapping by container.settings.observeWarnUnsavedMapping().collectAsState(initial = true)
 
                 LaunchedEffect(players) {
                     val current = players ?: return@LaunchedEffect
@@ -50,7 +50,7 @@ class GroupLayoutPickerActivity : ComponentActivity() {
                         state = it,
                         warnUnsavedMapping = warnUnsavedMapping,
                         onSelect = { layoutId -> mappingViewModel.selectGlobalLayout(layoutId)?.invokeOnCompletion { finish() } },
-                        onStopWarningUnsavedMapping = { lifecycleScope.launch { container.setWarnUnsavedMapping(false) } },
+                        onStopWarningUnsavedMapping = { lifecycleScope.launch { container.settings.setWarnUnsavedMapping(false) } },
                         onDismiss = ::finish,
                     )
                 }

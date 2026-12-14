@@ -68,7 +68,7 @@ class Joycon2ViewModel(application: Application) : AndroidViewModel(application)
     val locationBlocksScanning: StateFlow<Boolean> = locationServices.observeBlocksScanning()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
 
-    val viewMode: StateFlow<ConnectionViewMode> = container.observeViewMode()
+    val viewMode: StateFlow<ConnectionViewMode> = container.settings.observeViewMode()
         .stateIn(viewModelScope, SharingStarted.Eagerly, ConnectionViewMode.DETAILED)
 
     // Bound only for the service's lifetime; state comes from the container, not the binder.
@@ -137,7 +137,7 @@ class Joycon2ViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun setViewMode(mode: ConnectionViewMode) {
-        viewModelScope.launch { container.setViewMode(mode) }
+        viewModelScope.launch { container.settings.setViewMode(mode) }
     }
 
     fun stopService() {

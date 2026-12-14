@@ -4,22 +4,22 @@ import com.joegec.joycon2android.buttonmapping.presentation.ControllerMappingVie
 import com.joegec.joycon2android.output.presentation.OutputViewModel
 
 fun AppContainer.controllerMappingViewModel() = ControllerMappingViewModel(
-    observeGlobalMapping,
-    observeSavedLayouts,
-    applyMappingLayout,
-    applyGlobalLayout,
-    setControllerMapping,
-    setWiiController,
-    setThrust,
-    setSensitivity,
-    setRumbleStrength,
-    setProController,
+    mapping.observeGlobalMapping,
+    mapping.observeSavedLayouts,
+    mapping.applyMappingLayout,
+    mapping.applyGlobalLayout,
+    mapping.setControllerMapping,
+    mapping.setWiiController,
+    mapping.setThrust,
+    mapping.setSensitivity,
+    mapping.setRumbleStrength,
+    mapping.setProController,
     setDeviceKeysPaused,
     confirmPress,
-    saveCustomLayout,
-    saveGlobalLayout,
-    deleteCustomLayout,
-    deleteGlobalLayout,
+    mapping.saveCustomLayout,
+    mapping.saveGlobalLayout,
+    mapping.deleteCustomLayout,
+    mapping.deleteGlobalLayout,
 )
 
 fun AppContainer.outputViewModel() = OutputViewModel(

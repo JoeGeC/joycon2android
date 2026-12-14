@@ -14,19 +14,18 @@ import com.joegec.joycon2android.connection.ControllerRepository
 import com.joegec.joycon2android.connection.ControllerTypePreferencesDataStore
 import com.joegec.joycon2android.connection.DisconnectControllerUseCase
 import com.joegec.joycon2android.connection.Joycon2Manager
-import com.joegec.joycon2android.connection.ObserveViewModeUseCase
 import com.joegec.joycon2android.connection.SetHighConnectionPriorityUseCase
-import com.joegec.joycon2android.connection.SetViewModeUseCase
 import com.joegec.joycon2android.connection.StartScanUseCase
 import com.joegec.joycon2android.connection.StopScanUseCase
-import com.joegec.joycon2android.connection.ViewModePreferences
-import com.joegec.joycon2android.connection.ViewModePreferencesDataStore
+import com.joegec.joycon2android.container.AlertsContainer
+import com.joegec.joycon2android.container.MappingContainer
+import com.joegec.joycon2android.container.SettingsContainer
+import com.joegec.joycon2android.container.SupportContainer
 import com.joegec.joycon2android.androidkeys.AndroidKeyRouter
 import com.joegec.joycon2android.androidkeys.DeviceKeysPause
 import com.joegec.joycon2android.androidkeys.HeldKeyRouter
 import com.joegec.joycon2android.androidkeys.OutputBindings
 import com.joegec.joycon2android.androidkeys.ShellAndroidKeyPresser
-import com.joegec.joycon2android.buttonmapping.ApplyGlobalLayoutUseCase
 import com.joegec.joycon2android.buttonmapping.ConfirmPressUseCase
 import com.joegec.joycon2android.buttonmapping.Console
 import com.joegec.joycon2android.buttonmapping.HoldCombo
@@ -40,49 +39,12 @@ import com.joegec.joycon2android.buttonmapping.mouseActionBindings
 import com.joegec.joycon2android.buttonmapping.mouseModeCombos
 import com.joegec.joycon2android.buttonmapping.PlayerBody
 import com.joegec.joycon2android.buttonmapping.body
-import com.joegec.joycon2android.buttonmapping.ApplyMappingLayoutUseCase
-import com.joegec.joycon2android.buttonmapping.ControllerMappingDataStore
-import com.joegec.joycon2android.buttonmapping.ControllerMappingRepository
-import com.joegec.joycon2android.buttonmapping.DeleteCustomLayoutUseCase
-import com.joegec.joycon2android.buttonmapping.DeleteGlobalLayoutUseCase
-import com.joegec.joycon2android.buttonmapping.GetEffectiveControllerMappingUseCase
-import com.joegec.joycon2android.buttonmapping.GetRemoteMotionUseCase
-import com.joegec.joycon2android.buttonmapping.GlobalLayoutDataStore
-import com.joegec.joycon2android.buttonmapping.GlobalLayoutRepository
-import com.joegec.joycon2android.buttonmapping.ApplyPlayerMappingUseCase
-import com.joegec.joycon2android.buttonmapping.ObserveControllerMappingUseCase
-import com.joegec.joycon2android.buttonmapping.ObserveGlobalMappingUseCase
-import com.joegec.joycon2android.buttonmapping.ObserveSavedLayoutsUseCase
-import com.joegec.joycon2android.buttonmapping.ObservePlayerMappingUseCase
-import com.joegec.joycon2android.buttonmapping.ObserveRemoteMotionUseCase
-import com.joegec.joycon2android.buttonmapping.ObserveRumbleStrengthsUseCase
-import com.joegec.joycon2android.buttonmapping.ObserveSensitivityUseCase
-import com.joegec.joycon2android.buttonmapping.ObserveWiiControllerUseCase
-import com.joegec.joycon2android.buttonmapping.ObserveThrustUseCase
-import com.joegec.joycon2android.buttonmapping.SaveCustomLayoutUseCase
-import com.joegec.joycon2android.buttonmapping.SaveGlobalLayoutUseCase
-import com.joegec.joycon2android.buttonmapping.SavedLayoutDataStore
-import com.joegec.joycon2android.buttonmapping.SavedLayoutRepository
-import com.joegec.joycon2android.buttonmapping.SetControllerMappingUseCase
-import com.joegec.joycon2android.buttonmapping.SensitivityDataStore
-import com.joegec.joycon2android.buttonmapping.ObserveSingleJoyconBodiesUseCase
-import com.joegec.joycon2android.buttonmapping.SetProControllerUseCase
-import com.joegec.joycon2android.buttonmapping.SensitivityRepository
-import com.joegec.joycon2android.buttonmapping.SetRumbleStrengthUseCase
-import com.joegec.joycon2android.buttonmapping.SetSensitivityUseCase
 import com.joegec.joycon2android.buttonmapping.SetDeviceKeysPausedUseCase
-import com.joegec.joycon2android.buttonmapping.SetWiiControllerUseCase
-import com.joegec.joycon2android.buttonmapping.SetThrustUseCase
-import com.joegec.joycon2android.buttonmapping.WiiControllerDataStore
-import com.joegec.joycon2android.buttonmapping.WiiControllerRepository
-import com.joegec.joycon2android.buttonmapping.ThrustDataStore
-import com.joegec.joycon2android.buttonmapping.ThrustRepository
 import com.joegec.joycon2android.assignment.AssignmentRepository
 import com.joegec.joycon2android.assignment.ComboAssignmentDetector
 import com.joegec.joycon2android.assignment.PlayerAssignmentManager
 import com.joegec.joycon2android.assignment.PlayerStateResolver
 import com.joegec.joycon2android.emulator.DeviceScreens
-import com.joegec.joycon2android.emulator.EdenSingleJoycons
 import com.joegec.joycon2android.emulator.EmulatorLauncher
 import com.joegec.joycon2android.emulator.EmulatorSetup
 import com.joegec.joycon2android.emulator.dolphinGamepadIds
@@ -92,55 +54,13 @@ import com.joegec.joycon2android.session.ObserveSessionUseCase
 import com.joegec.joycon2android.session.SessionCoordinator
 import com.joegec.joycon2android.session.SetControllerTypeUseCase
 import com.joegec.joycon2android.session.UnassignControllerUseCase
-import com.joegec.joycon2android.diagnostics.GetNewIssueUrlUseCase
-import com.joegec.joycon2android.diagnostics.NeedsStoragePermissionUseCase
-import com.joegec.joycon2android.diagnostics.ProblemReports
-import com.joegec.joycon2android.diagnostics.SaveProblemReportUseCase
 import com.joegec.joycon2android.dsu.DisableDsuUseCase
 import com.joegec.joycon2android.dsu.DsuRepository
 import com.joegec.joycon2android.dsu.DsuServer
 import com.joegec.joycon2android.dsu.EnableDsuUseCase
 import com.joegec.joycon2android.dsu.ObserveDsuStatusUseCase
 import com.joegec.joycon2android.dsu.PushDsuPadDataUseCase
-import com.joegec.joycon2android.battery.LowBatteryAlertPolicy
-import com.joegec.joycon2android.battery.LowBatteryNotification
-import com.joegec.joycon2android.battery.LowBatteryWarning
-import com.joegec.joycon2android.connectionloss.ConnectionLossAlertPolicy
-import com.joegec.joycon2android.connectionloss.ConnectionLossNotification
-import com.joegec.joycon2android.notification.AlertPoster
-import com.joegec.joycon2android.notification.ControllerNames
-import com.joegec.joycon2android.settings.ConnectionLossAlertDataStore
-import com.joegec.joycon2android.settings.ConnectionLossAlertRepository
-import com.joegec.joycon2android.settings.ObserveConnectionLossNotificationUseCase
-import com.joegec.joycon2android.settings.SetConnectionLossNotificationUseCase
-import com.joegec.joycon2android.settings.LowBatteryAlertDataStore
-import com.joegec.joycon2android.settings.LowBatteryAlertRepository
-import com.joegec.joycon2android.settings.MainScreenLaunchDataStore
-import com.joegec.joycon2android.settings.MarkNotificationOnboardingSeenUseCase
-import com.joegec.joycon2android.settings.NotificationOnboardingDataStore
-import com.joegec.joycon2android.settings.NotificationOnboardingRepository
-import com.joegec.joycon2android.settings.ObserveNotificationOnboardingSeenUseCase
-import com.joegec.joycon2android.settings.MainScreenLaunchRepository
-import com.joegec.joycon2android.settings.ObserveLaunchOnMainScreenUseCase
-import com.joegec.joycon2android.settings.ObserveLowBatteryAlertUseCase
-import com.joegec.joycon2android.settings.ObserveOutputSettingsUseCase
-import com.joegec.joycon2android.settings.ObserveShowTipsUseCase
-import com.joegec.joycon2android.settings.ObserveWarnUnsavedMappingUseCase
-import com.joegec.joycon2android.settings.OutputSettingsDataStore
-import com.joegec.joycon2android.settings.OutputSettingsRepository
-import com.joegec.joycon2android.settings.SetBlockDeviceMotionUseCase
 import com.joegec.joycon2android.settings.SetDeviceMotionBlockedUseCase
-import com.joegec.joycon2android.settings.SetFasterUpdatesUseCase
-import com.joegec.joycon2android.settings.SetLaunchOnMainScreenUseCase
-import com.joegec.joycon2android.settings.SetLowBatteryNotificationUseCase
-import com.joegec.joycon2android.settings.SetLowBatteryVibrationUseCase
-import com.joegec.joycon2android.settings.SetLowBatteryWarningsUseCase
-import com.joegec.joycon2android.settings.SetShowTipsUseCase
-import com.joegec.joycon2android.settings.SetWarnUnsavedMappingUseCase
-import com.joegec.joycon2android.settings.TipsDataStore
-import com.joegec.joycon2android.settings.TipsRepository
-import com.joegec.joycon2android.settings.UnsavedMappingWarningDataStore
-import com.joegec.joycon2android.settings.UnsavedMappingWarningRepository
 import com.joegec.joycon2android.emulator.EdenDeviceMotionBlocker
 import com.joegec.joycon2android.gamepad.DisableGamepadUseCase
 import com.joegec.joycon2android.gamepad.EnableGamepadUseCase
@@ -189,17 +109,6 @@ import com.joegec.joycon2android.output.SetPadUseCase
 import com.joegec.joycon2android.output.SetPlayingUseCase
 import com.joegec.joycon2android.output.StartOutputsUseCase
 import com.joegec.joycon2android.output.StopOutputsUseCase
-import com.joegec.joycon2android.update.ApkDownloader
-import com.joegec.joycon2android.update.ApkUpdateInstaller
-import com.joegec.joycon2android.update.CheckForUpdateUseCase
-import com.joegec.joycon2android.update.GitHubReleases
-import com.joegec.joycon2android.update.InstallUpdateUseCase
-import com.joegec.joycon2android.update.SkipUpdateUseCase
-import com.joegec.joycon2android.update.SkippedVersionRepository
-import com.joegec.joycon2android.update.SystemPackageInstaller
-import com.joegec.joycon2android.update.UpdatePreferencesDataStore
-import com.joegec.joycon2android.update.UpdateRepository
-import com.joegec.joycon2android.update.installedAppVersion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -211,7 +120,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import java.io.File
 
 /** Composition root: docs/architecture.md#composition-root--appcontainer */
 class AppContainer(context: Context) {
@@ -228,86 +136,9 @@ class AppContainer(context: Context) {
     val stopScan = StopScanUseCase(controllerRepository)
     val disconnectController = DisconnectControllerUseCase(controllerRepository)
 
-    private val viewModePreferences: ViewModePreferences = ViewModePreferencesDataStore(appContext)
-    val observeViewMode = ObserveViewModeUseCase(viewModePreferences)
-    val setViewMode = SetViewModeUseCase(viewModePreferences)
-
-    private val tipsRepository: TipsRepository = TipsDataStore(appContext)
-    val observeShowTips = ObserveShowTipsUseCase(tipsRepository)
-    val setShowTips = SetShowTipsUseCase(tipsRepository)
-
-    private val unsavedMappingWarning: UnsavedMappingWarningRepository = UnsavedMappingWarningDataStore(appContext)
-    val observeWarnUnsavedMapping = ObserveWarnUnsavedMappingUseCase(unsavedMappingWarning)
-    val setWarnUnsavedMapping = SetWarnUnsavedMappingUseCase(unsavedMappingWarning)
-
-    private val mainScreenLaunchRepository: MainScreenLaunchRepository = MainScreenLaunchDataStore(appContext)
-    val observeLaunchOnMainScreen = ObserveLaunchOnMainScreenUseCase(mainScreenLaunchRepository)
-    val setLaunchOnMainScreen = SetLaunchOnMainScreenUseCase(mainScreenLaunchRepository)
-
-    private val lowBatteryAlertRepository: LowBatteryAlertRepository = LowBatteryAlertDataStore(appContext)
-    val observeLowBatteryAlert = ObserveLowBatteryAlertUseCase(lowBatteryAlertRepository)
-    val setLowBatteryNotification = SetLowBatteryNotificationUseCase(lowBatteryAlertRepository)
-    val setLowBatteryVibration = SetLowBatteryVibrationUseCase(lowBatteryAlertRepository)
-    val setLowBatteryWarnings = SetLowBatteryWarningsUseCase(lowBatteryAlertRepository)
-
-    private val connectionLossAlertRepository: ConnectionLossAlertRepository = ConnectionLossAlertDataStore(appContext)
-    val observeConnectionLossNotification = ObserveConnectionLossNotificationUseCase(connectionLossAlertRepository)
-    val setConnectionLossNotification = SetConnectionLossNotificationUseCase(connectionLossAlertRepository)
-
-    private val notificationOnboardingRepository: NotificationOnboardingRepository =
-        NotificationOnboardingDataStore(appContext)
-    val observeNotificationOnboardingSeen = ObserveNotificationOnboardingSeenUseCase(notificationOnboardingRepository)
-    val markNotificationOnboardingSeen = MarkNotificationOnboardingSeenUseCase(notificationOnboardingRepository)
-
-    // --- Controller button mapping (shared by Gamepad and DSU) ---
-    private val controllerMappingRepository: ControllerMappingRepository = ControllerMappingDataStore(appContext)
-    private val savedLayoutRepository: SavedLayoutRepository = SavedLayoutDataStore(appContext)
-    private val globalLayoutRepository: GlobalLayoutRepository = GlobalLayoutDataStore(appContext)
-    private val wiiControllerRepository: WiiControllerRepository = WiiControllerDataStore(appContext)
-    private val thrustRepository: ThrustRepository = ThrustDataStore(appContext)
-    private val sensitivityRepository: SensitivityRepository = SensitivityDataStore(appContext)
-
-    private val observeControllerMapping = ObserveControllerMappingUseCase(controllerMappingRepository)
-    private val observeRumbleStrengths = ObserveRumbleStrengthsUseCase(observeControllerMapping)
-    private val observeWiiController = ObserveWiiControllerUseCase(wiiControllerRepository)
-    private val observeRemoteMotion = ObserveRemoteMotionUseCase(
-        observeWiiController,
-        ObserveThrustUseCase(thrustRepository),
-        ObserveSensitivityUseCase(sensitivityRepository),
-    )
-    private val observePlayerMapping =
-        ObservePlayerMappingUseCase(observeControllerMapping, observeRemoteMotion, savedLayoutRepository)
-    private val applyPlayerMapping =
-        ApplyPlayerMappingUseCase(
-            controllerMappingRepository,
-            wiiControllerRepository,
-            thrustRepository,
-            sensitivityRepository,
-        )
-
-    val observeGlobalMapping = ObserveGlobalMappingUseCase(observePlayerMapping, globalLayoutRepository)
-    val observeSavedLayouts = ObserveSavedLayoutsUseCase(savedLayoutRepository)
-    val setControllerMapping = SetControllerMappingUseCase(controllerMappingRepository)
-    val setWiiController =
-        SetWiiControllerUseCase(wiiControllerRepository, observeControllerMapping, controllerMappingRepository)
-    val setThrust = SetThrustUseCase(thrustRepository)
-    val setSensitivity = SetSensitivityUseCase(sensitivityRepository)
-    val setRumbleStrength = SetRumbleStrengthUseCase(controllerMappingRepository)
-    val setProController = SetProControllerUseCase(observeControllerMapping, controllerMappingRepository)
-    private val edenSingleJoycons = EdenSingleJoycons(
-        ObserveSingleJoyconBodiesUseCase(observeControllerMapping)()
-            .stateIn(scope, SharingStarted.Eagerly, ObserveSingleJoyconBodiesUseCase.LONE_BODIES.toSet()),
-    )
-    val applyMappingLayout = ApplyMappingLayoutUseCase(savedLayoutRepository, applyPlayerMapping)
-    val applyGlobalLayout =
-        ApplyGlobalLayoutUseCase(globalLayoutRepository, savedLayoutRepository, applyMappingLayout, applyPlayerMapping)
-    val saveCustomLayout = SaveCustomLayoutUseCase(savedLayoutRepository, observePlayerMapping)
-    val saveGlobalLayout = SaveGlobalLayoutUseCase(globalLayoutRepository, observePlayerMapping)
-    val deleteCustomLayout = DeleteCustomLayoutUseCase(savedLayoutRepository)
-    val deleteGlobalLayout = DeleteGlobalLayoutUseCase(globalLayoutRepository)
-
-    private val getControllerMapping = GetEffectiveControllerMappingUseCase(observeControllerMapping)
-    private val getRemoteMotion = GetRemoteMotionUseCase(observeRemoteMotion)
+    val settings = SettingsContainer(appContext)
+    val mapping = MappingContainer(appContext, scope)
+    val support = SupportContainer(appContext)
 
     // --- DSU ---
     private val dsuRepository: DsuRepository = DsuServer(scope)
@@ -316,12 +147,6 @@ class AppContainer(context: Context) {
     val pushDsuPadData = PushDsuPadDataUseCase(dsuRepository)
     val observeDsuStatus = ObserveDsuStatusUseCase(dsuRepository)
 
-
-    // --- Settings (apply to whichever output runs) ---
-    private val outputSettings: OutputSettingsRepository = OutputSettingsDataStore(appContext)
-    val observeOutputSettings = ObserveOutputSettingsUseCase(outputSettings)
-    val setFasterUpdates = SetFasterUpdatesUseCase(outputSettings)
-    val setBlockDeviceMotion = SetBlockDeviceMotionUseCase(outputSettings)
 
     // --- Assignment ---
     val assignmentRepository: AssignmentRepository = PlayerAssignmentManager()
@@ -362,9 +187,9 @@ class AppContainer(context: Context) {
         scope = scope,
         gamepadDevices = { edenGamepads(appContext) },
         gamepadControllerNumbers = { dolphinGamepadIds(appContext) },
-        getControllerMapping = getControllerMapping,
-        getRemoteMotion = getRemoteMotion,
-        markSingleJoycons = edenSingleJoycons::marked,
+        getControllerMapping = mapping.getControllerMapping,
+        getRemoteMotion = mapping.getRemoteMotion,
+        markSingleJoycons = mapping.edenSingleJoycons::marked,
     )
 
     val emulatorLauncher = EmulatorLauncher(appContext)
@@ -398,13 +223,13 @@ class AppContainer(context: Context) {
 
     // --- Device keys: Android, keyboard and mouse, from every running tab's mapping ---
     private val activeBodies = MutableStateFlow(emptyList<PlayerBody>())
-    private val observeAndroidKeyBindings = ObserveKeyBindingsUseCase(observeControllerMapping, observeWiiController) { entries, _, _ ->
+    private val observeAndroidKeyBindings = ObserveKeyBindingsUseCase(mapping.observeControllerMapping, mapping.observeWiiController) { entries, _, _ ->
         entries.androidKeyBindings()
     }
-    private val observeKeyboardKeyBindings = ObserveKeyBindingsUseCase(observeControllerMapping, observeWiiController) { entries, side, sideways ->
+    private val observeKeyboardKeyBindings = ObserveKeyBindingsUseCase(mapping.observeControllerMapping, mapping.observeWiiController) { entries, side, sideways ->
         entries.keyboardKeyBindings(side, sideways)
     }
-    private val observeMouseActionBindings = ObserveKeyBindingsUseCase(observeControllerMapping, observeWiiController) { entries, side, sideways ->
+    private val observeMouseActionBindings = ObserveKeyBindingsUseCase(mapping.observeControllerMapping, mapping.observeWiiController) { entries, side, sideways ->
         entries.mouseActionBindings(side, sideways)
     }
     private val deviceKeysPause = DeviceKeysPause()
@@ -414,7 +239,7 @@ class AppContainer(context: Context) {
     private val androidBindings = bindingsFor(observeAndroidKeyBindings)
     private val keyboardBindings = bindingsFor(observeKeyboardKeyBindings)
     private val mouseBindings = bindingsFor(observeMouseActionBindings)
-    private val observeJoyconMouseSetups = ObserveJoyconMouseSetupsUseCase(observeControllerMapping)
+    private val observeJoyconMouseSetups = ObserveJoyconMouseSetupsUseCase(mapping.observeControllerMapping)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val mouseSetups: StateFlow<Map<PlayerNumber, JoyconMouseSetup>> = combine(runningConsoles, activeBodies, ::Pair)
@@ -422,7 +247,7 @@ class AppContainer(context: Context) {
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
     private val mouseUsers: StateFlow<Set<PlayerNumber>> = mouseSetups.map { it.keys }
         .stateIn(scope, SharingStarted.Eagerly, emptySet())
-    private val observeMouseModeCombos = ObserveKeyBindingsUseCase(observeControllerMapping, observeWiiController) { entries, side, sideways ->
+    private val observeMouseModeCombos = ObserveKeyBindingsUseCase(mapping.observeControllerMapping, mapping.observeWiiController) { entries, side, sideways ->
         entries.mouseModeCombos(side, sideways)
     }
 
@@ -444,8 +269,8 @@ class AppContainer(context: Context) {
     )
     val mouseModeStatus: StateFlow<MouseModeStatus> = mouseRouting.status
 
-    private val observeAndroidPadLayouts = ObserveAndroidPadLayoutsUseCase(observeControllerMapping)
-    private val observeUnreadHome = ObserveUnreadHomeUseCase(observeControllerMapping)
+    private val observeAndroidPadLayouts = ObserveAndroidPadLayoutsUseCase(mapping.observeControllerMapping)
+    private val observeUnreadHome = ObserveUnreadHomeUseCase(mapping.observeControllerMapping)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val unreadHome: StateFlow<UnreadHome> = combine(console, activeBodies, ::Pair)
@@ -459,7 +284,7 @@ class AppContainer(context: Context) {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val rumbleStrengths: StateFlow<Map<PlayerNumber, Int>> = combine(console, activeBodies, ::Pair)
-        .flatMapLatest { (console, bodies) -> observeRumbleStrengths(console, bodies) }
+        .flatMapLatest { (console, bodies) -> mapping.observeRumbleStrengths(console, bodies) }
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     private val androidKeyRouter = AndroidKeyRouter(
@@ -493,7 +318,7 @@ class AppContainer(context: Context) {
     @Volatile private var activePlayers = emptyList<PlayerState>()
 
     private fun GamepadFrame.forGame(): GamepadFrame {
-        val marked = edenSingleJoycons.markedFor(console.value, state)
+        val marked = mapping.edenSingleJoycons.markedFor(console.value, state)
         return unreadHome.value.withheldFrom(copy(state = marked, remapped = androidPadLayouts.value[marked.player]?.padFor(marked)))
     }
 
@@ -502,24 +327,6 @@ class AppContainer(context: Context) {
         combine(runningConsoles, activeBodies, ::Pair)
             .flatMapLatest { (consoles, bodies) -> observe(consoles, bodies) }
             .stateIn(scope, SharingStarted.Eagerly, emptyMap())
-
-    private val problemReports = ProblemReports(appContext)
-    val needsStoragePermission = NeedsStoragePermissionUseCase(problemReports)
-    val saveProblemReport = SaveProblemReportUseCase(problemReports)
-    val getNewIssueUrl = GetNewIssueUrlUseCase(problemReports)
-
-    // --- Updates ---
-    private val skippedVersions: SkippedVersionRepository = UpdatePreferencesDataStore(appContext)
-    private val updateRepository: UpdateRepository = GitHubReleases(GITHUB_REPOSITORY)
-    val checkForUpdate = CheckForUpdateUseCase(updateRepository, skippedVersions, installedAppVersion(appContext))
-    val skipUpdate = SkipUpdateUseCase(skippedVersions)
-    val installUpdate = InstallUpdateUseCase(
-        ApkUpdateInstaller(
-            downloadDirectory = File(appContext.cacheDir, UPDATE_CACHE_DIRECTORY),
-            downloader = ApkDownloader(),
-            systemInstaller = SystemPackageInstaller(appContext),
-        )
-    )
 
     // --- Session (cross-feature coordinator) ---
     private val sessionCoordinator = SessionCoordinator(
@@ -538,7 +345,7 @@ class AppContainer(context: Context) {
                 .let { mouseRouting.route(state, it) }
             pushKeyboardFrame(routed.keyboard)
             pushGamepadState(routed.gamepad.map { it.forGame() })
-            pushDsuPadData(routed.dsu.map { edenSingleJoycons.markedFor(console.value, it) })
+            pushDsuPadData(routed.dsu.map { mapping.edenSingleJoycons.markedFor(console.value, it) })
         },
         onPlayerAssigned = { onPlayerAssigned(it) },
         onPlayerUnassigned = { onPlayerUnassigned(it) },
@@ -563,14 +370,14 @@ class AppContainer(context: Context) {
     private val fasterUpdatesPolicy = FasterUpdatesPolicy(
         scope = scope,
         outputActive = outputOn,
-        fasterUpdates = observeOutputSettings().map { it.fasterUpdates },
+        fasterUpdates = settings.observeOutputSettings().map { it.fasterUpdates },
         setHighConnectionPriority = setHighConnectionPriority,
     ).also { it.start() }
 
     private val deviceMotionBlockPolicy = DeviceMotionBlockPolicy(
         scope = scope,
         outputActive = outputActive,
-        blockDeviceMotion = observeOutputSettings().map { it.blockDeviceMotion },
+        blockDeviceMotion = settings.observeOutputSettings().map { it.blockDeviceMotion },
         privilegedShellAvailable = observeShizukuAvailability(),
         setDeviceMotionBlocked = SetDeviceMotionBlockedUseCase(EdenDeviceMotionBlocker(privilegedAccess::readyShell)),
     ).also { it.start() }
@@ -595,29 +402,14 @@ class AppContainer(context: Context) {
         declare = DeclareKeyboardKeysUseCase(keyboardRepository)::invoke,
     ).also { it.start() }
 
-    private val alertPoster = AlertPoster(appContext)
-    private val controllerNames = ControllerNames(appContext)
-
-    private val lowBatteryAlertPolicy = LowBatteryAlertPolicy(
+    private val alerts = AlertsContainer(
+        appContext = appContext,
         scope = scope,
         session = sessionCoordinator.uiState,
-        alert = observeLowBatteryAlert(),
-        warn = LowBatteryWarning(
-            LowBatteryNotification(appContext, alertPoster, controllerNames).apply { createChannel() },
-            controllerRepository,
-        )::warn,
-    ).also { it.start() }
-
-    private val connectionLossNotification =
-        ConnectionLossNotification(appContext, alertPoster, controllerNames).apply { createChannel() }
-
-    private val connectionLossAlertPolicy = ConnectionLossAlertPolicy(
-        scope = scope,
-        session = sessionCoordinator.uiState,
-        notify = observeConnectionLossNotification(),
-        show = connectionLossNotification::show,
-        clear = connectionLossNotification::clear,
-    ).also { it.start() }
+        observeLowBatteryAlert = settings.observeLowBatteryAlert,
+        observeConnectionLossNotification = settings.observeConnectionLossNotification,
+        controllerRepository = controllerRepository,
+    )
 
     val observeSession = ObserveSessionUseCase(sessionCoordinator)
     val assignController = AssignControllerUseCase(sessionCoordinator)
@@ -632,7 +424,7 @@ class AppContainer(context: Context) {
         emulatorFor = { emulatorTargets[it.playing].orEmpty().selected(it.emulatorId) },
         shizukuAvailable = observeShizukuAvailability(),
         blocker = scanReadiness.observe(),
-        observeGlobalMapping = observeGlobalMapping::invoke,
+        observeGlobalMapping = mapping.observeGlobalMapping::invoke,
     ).observe().stateIn(scope, SharingStarted.Eagerly, HomeWidgetState())
 
     private val homeWidgetRefreshPolicy = HomeWidgetRefreshPolicy(scope, homeWidgetState) {
@@ -650,10 +442,5 @@ class AppContainer(context: Context) {
         stopOutputs()
         assignmentRepository.unassignAll()
         controllerRepository.disconnectAll()
-    }
-
-    private companion object {
-        const val GITHUB_REPOSITORY = "JoeGeC/joycon2android"
-        const val UPDATE_CACHE_DIRECTORY = "updates"
     }
 }

@@ -199,7 +199,18 @@ The only place abstractions and implementations meet. It:
   `PlayerAssignmentManager`, `GamepadOutput`, `PrivilegedAccess`) as **app-scoped singletons**,
 - binds each to its **use cases** (`StartScanUseCase(controllerRepository)`, …),
 - owns the **`SessionCoordinator`**, wiring connection + assignment into the gamepad/DSU outputs,
-- exposes a flat surface of use cases that `MainActivity` hands to each feature's ViewModel.
+- exposes the use cases that `MainActivity` hands to each feature's ViewModel.
+
+A container takes the use cases it needs, never another container.
+
+| Wiring, in `app/.../container/` | Holds |
+|---|---|
+| `SettingsContainer` | the settings screen's preferences, the view mode, notification onboarding |
+| `MappingContainer` | button mapping and saved layouts, shared by the gamepad and DSU |
+| `SupportContainer` | problem reports and app updates |
+| `AlertsContainer` | the low battery and lost connection notifications |
+
+Callers reach their use cases through these (`container.settings.setShowTips`).
 
 It's held by `JoyconApplication`, so connections and servers **outlive any Activity or the
 foreground service**. The `Service` only manages the foreground-notification lifetime (while
