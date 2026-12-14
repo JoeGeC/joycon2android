@@ -1,0 +1,23 @@
+package com.joegec.joycon2android.frames
+
+import com.joegec.joycon2android.androidkeys.RoutedOutputs
+import com.joegec.joycon2android.gamepad.GamepadFrame
+import com.joegec.joycon2android.model.AppUiState
+import com.joegec.joycon2android.model.PlayerState
+
+/** Each session frame: device keys take theirs, then the game's mapping shapes what's left for the pad and DSU. */
+class SessionFrames(
+    private val activePlayers: ActivePlayers,
+    private val routeDeviceKeys: (AppUiState) -> RoutedOutputs,
+    private val forGame: (GamepadFrame) -> GamepadFrame,
+    private val forDsu: (PlayerState) -> PlayerState,
+    private val pushGamepad: (List<GamepadFrame>) -> Unit,
+    private val pushDsu: (List<PlayerState>) -> Unit,
+) {
+    fun onState(state: AppUiState) {
+        activePlayers.update(state)
+        val routed = routeDeviceKeys(state)
+        pushGamepad(routed.gamepad.map(forGame))
+        pushDsu(routed.dsu.map(forDsu))
+    }
+}

@@ -14,7 +14,7 @@ fun AppContainer.controllerMappingViewModel() = ControllerMappingViewModel(
     mapping.setSensitivity,
     mapping.setRumbleStrength,
     mapping.setProController,
-    setDeviceKeysPaused,
+    deviceKeys.setDeviceKeysPaused,
     confirmPress,
     mapping.saveCustomLayout,
     mapping.saveGlobalLayout,

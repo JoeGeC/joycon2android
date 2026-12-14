@@ -1,0 +1,131 @@
+package com.joegec.joycon2android.androidkeys
+
+import com.joegec.joycon2android.KeyboardDeclarationPolicy
+import com.joegec.joycon2android.buttonmapping.ConfirmPressUseCase
+import com.joegec.joycon2android.buttonmapping.Console
+import com.joegec.joycon2android.buttonmapping.HoldCombo
+import com.joegec.joycon2android.buttonmapping.JoyconMouseSetup
+import com.joegec.joycon2android.buttonmapping.JoyconSide
+import com.joegec.joycon2android.buttonmapping.KeyBindings
+import com.joegec.joycon2android.buttonmapping.ObserveJoyconMouseSetupsUseCase
+import com.joegec.joycon2android.buttonmapping.ObserveControllerMappingUseCase
+import com.joegec.joycon2android.buttonmapping.ObserveKeyBindingsUseCase
+import com.joegec.joycon2android.buttonmapping.ObserveWiiControllerUseCase
+import com.joegec.joycon2android.buttonmapping.PlayerBody
+import com.joegec.joycon2android.buttonmapping.SetDeviceKeysPausedUseCase
+import com.joegec.joycon2android.buttonmapping.androidKeyBindings
+import com.joegec.joycon2android.buttonmapping.keyboardKeyBindings
+import com.joegec.joycon2android.buttonmapping.mouseActionBindings
+import com.joegec.joycon2android.buttonmapping.mouseModeCombos
+import com.joegec.joycon2android.gamepad.keyboard.DeclareKeyboardKeysUseCase
+import com.joegec.joycon2android.gamepad.keyboard.KeyboardRepository
+import com.joegec.joycon2android.gamepad.keyboard.PushKeyboardFrameUseCase
+import com.joegec.joycon2android.gamepad.mouse.MouseRepository
+import com.joegec.joycon2android.gamepad.mouse.PushMouseFrameUseCase
+import com.joegec.joycon2android.gamepad.privileged.PrivilegedShell
+import com.joegec.joycon2android.model.AppUiState
+import com.joegec.joycon2android.model.PlayerNumber
+import com.joegec.joycon2android.mouse.MouseModeStatus
+import com.joegec.joycon2android.mouse.MouseRouting
+import com.joegec.joycon2android.output.DeviceKeyKind
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+
+/** Android keys, keyboard keys and the Joy-Con mouse, from every running tab's mapping, in each frame. */
+class DeviceKeysRouting(
+    private val scope: CoroutineScope,
+    private val observeControllerMapping: ObserveControllerMappingUseCase,
+    private val observeWiiController: ObserveWiiControllerUseCase,
+    console: StateFlow<Console>,
+    private val runningConsoles: StateFlow<Set<Console>>,
+    outputOn: Flow<Boolean>,
+    private val activeBodies: StateFlow<List<PlayerBody>>,
+    confirmPress: ConfirmPressUseCase,
+    padEnabled: StateFlow<Boolean>,
+    keyboardRepository: KeyboardRepository,
+    mouseRepository: MouseRepository,
+    readyShell: () -> PrivilegedShell?,
+    nowMs: () -> Long,
+) {
+    private val pause = DeviceKeysPause()
+    val setDeviceKeysPaused = SetDeviceKeysPausedUseCase(pause)
+    private val acting = combine(outputOn, pause.paused) { on, paused -> on && !paused }.stateIn(scope, SharingStarted.Eagerly, false)
+
+    private val androidBindings = bindingsFor { entries, _, _ -> entries.androidKeyBindings() }
+    private val keyboardBindings = bindingsFor { entries, side, sideways -> entries.keyboardKeyBindings(side, sideways) }
+    private val mouseBindings = bindingsFor { entries, side, sideways -> entries.mouseActionBindings(side, sideways) }
+
+    private val observeJoyconMouseSetups = ObserveJoyconMouseSetupsUseCase(observeControllerMapping)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val mouseSetups: StateFlow<Map<PlayerNumber, JoyconMouseSetup>> = combine(runningConsoles, activeBodies, ::Pair)
+        .flatMapLatest { (consoles, bodies) -> observeJoyconMouseSetups(consoles, bodies) }
+        .stateIn(scope, SharingStarted.Eagerly, emptyMap())
+    private val mouseUsers: StateFlow<Set<PlayerNumber>> = mouseSetups.map { it.keys }
+        .stateIn(scope, SharingStarted.Eagerly, emptySet())
+
+    // Every layout binds a combo, so only a player using the mouse can toggle it.
+    private val mouseModeCombos: StateFlow<Map<PlayerNumber, KeyBindings<HoldCombo>>> =
+        combine(bindingsFor { entries, side, sideways -> entries.mouseModeCombos(side, sideways) }, mouseUsers) { combos, users ->
+            combos.filterKeys { it in users }
+        }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
+
+    private val androidKeyRouter = AndroidKeyRouter(
+        bindings = OutputBindings(acting, androidBindings),
+        padEnabled = padEnabled,
+        keyboardEnabled = keyboardRepository.enabled,
+        pressKey = ShellAndroidKeyPresser(scope, readyShell)::press,
+    )
+    private val keyboardKeyRouter = HeldKeyRouter(OutputBindings(acting, keyboardBindings)) { held ->
+        copy(keyboard = keyboard.copy(keys = held))
+    }
+    private val pushKeyboardFrame = PushKeyboardFrameUseCase(keyboardRepository)
+    private val mouseRouting = MouseRouting(
+        setups = mouseSetups,
+        console = console,
+        acting = acting,
+        actionBindings = mouseBindings,
+        comboBindings = mouseModeCombos,
+        enabled = mouseRepository.enabled,
+        nowMs = nowMs,
+        confirmPress = { confirmPress(it) },
+        push = PushMouseFrameUseCase(mouseRepository)::invoke,
+    )
+    val mouseModeStatus: StateFlow<MouseModeStatus> = mouseRouting.status
+
+    val mappedKeys: StateFlow<Set<DeviceKeyKind>> =
+        combine(androidBindings, keyboardBindings, mouseUsers, ::mappedKeyKinds).stateIn(scope, SharingStarted.Eagerly, emptySet())
+
+    private val keyboardDeclarationPolicy = KeyboardDeclarationPolicy(
+        scope = scope,
+        bound = keyboardBindings.map { bindings -> bindings.values.flatMapTo(mutableSetOf()) { it.sources.keys } },
+        declare = DeclareKeyboardKeysUseCase(keyboardRepository)::invoke,
+    ).also { it.start() }
+
+    /** Presses this frame's keys and mouse, and returns the pad and DSU without what they took. */
+    fun route(state: AppUiState): RoutedOutputs {
+        pause.onFrame(state.activePlayers)
+        val routed = androidKeyRouter.route(state)
+            .let { keyboardKeyRouter.route(state, it) }
+            .let { mouseRouting.route(state, it) }
+        pushKeyboardFrame(routed.keyboard)
+        return routed
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun <K> bindingsFor(
+        bind: (entries: Map<String, String>, side: JoyconSide, heldSideways: Boolean) -> KeyBindings<K>,
+    ): StateFlow<Map<PlayerNumber, KeyBindings<K>>> {
+        val observe = ObserveKeyBindingsUseCase(observeControllerMapping, observeWiiController, bind)
+        return combine(runningConsoles, activeBodies, ::Pair)
+            .flatMapLatest { (consoles, bodies) -> observe(consoles, bodies) }
+            .stateIn(scope, SharingStarted.Eagerly, emptyMap())
+    }
+}

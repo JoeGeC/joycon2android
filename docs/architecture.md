@@ -201,7 +201,8 @@ The only place abstractions and implementations meet. It:
 - owns the **`SessionCoordinator`**, wiring connection + assignment into the gamepad/DSU outputs,
 - exposes the use cases that `MainActivity` hands to each feature's ViewModel.
 
-A container takes the use cases it needs, never another container.
+It only builds and connects: any rule or per-frame step lives in a class it builds, so it can be
+tested. A container takes the use cases it needs, never another container.
 
 | Wiring, in `app/.../container/` | Holds |
 |---|---|
@@ -211,6 +212,14 @@ A container takes the use cases it needs, never another container.
 | `AlertsContainer` | the low battery and lost connection notifications |
 
 Callers reach their use cases through these (`container.settings.setShowTips`).
+
+| Each frame | Does |
+|---|---|
+| `SessionFrames` (`frames/`) | the coordinator's `onState`: updates `ActivePlayers`, routes device keys, then the pad and DSU |
+| `DeviceKeysRouting` (`androidkeys/`) | Android keys, keyboard keys and the Joy-Con mouse (`MouseRouting`) |
+| `GameFrames` (`frames/`) | what the game's mapping does to each pad and DSU frame, and its rumble |
+
+`AppContainer` keeps the connection, outputs, what's being played, the session and the policies.
 
 It's held by `JoyconApplication`, so connections and servers **outlive any Activity or the
 foreground service**. The `Service` only manages the foreground-notification lifetime (while
@@ -299,7 +308,8 @@ BLE notify ─→ Joycon2Manager (connection/data, ControllerRepository)
                    ▼
             SessionCoordinator (core/session) ── combines connections + assignments
                    │  onState(state)
-                   ├─→ AndroidKeyRouter (withholds Android-key buttons; keys the pad lacks ─→ keyboard, else shell)
+                   ├─→ SessionFrames ─→ DeviceKeysRouting.route:
+                   │   AndroidKeyRouter (withholds Android-key buttons; keys the pad lacks ─→ keyboard, else shell)
                    │      └─→ HeldKeyRouter (keyboard keys; withholds their sources)
                    │             └─→ MouseRouting (app/mouse; sends the frame's report, returns what the mouse left)
                    │                    │   MouseModes + MouseModeToggle (on or off, the combo)
@@ -308,8 +318,8 @@ BLE notify ─→ Joycon2Manager (connection/data, ControllerRepository)
                    │                    │   ─→ MouseComboHoldback ─→ PadRest
                    │                    │   MouseMix ─→ PushMouseFrameUseCase ─→ MouseOutput ─→ UHID relay
                    │                    ├─→ PushKeyboardFrameUseCase ─→ KeyboardOutput ─→ UHID relay
-                   │                    ├─→ PushGamepadStateUseCase  ─→ GamepadOutput  ─→ uinput relay ─→ /dev/uinput
-                   │                    └─→ PushDsuPadDataUseCase    ─→ DsuServer     ─→ UDP :26760 ─→ emulators
+                   │                    ├─→ GameFrames.forGame ─→ PushGamepadStateUseCase ─→ GamepadOutput  ─→ uinput relay ─→ /dev/uinput
+                   │                    └─→ GameFrames.forDsu  ─→ PushDsuPadDataUseCase  ─→ DsuServer     ─→ UDP :26760 ─→ emulators
                    └─→ ObserveSessionUseCase   ─→ Joycon2ViewModel ─→ AppUiState ─→ Compose
 ```
 

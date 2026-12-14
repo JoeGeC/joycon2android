@@ -508,7 +508,7 @@ class MainActivity : ComponentActivity() {
         val dsuStatus by dsuViewModel.status.collectAsState()
         val shizukuAvailable by gamepadViewModel.shizukuAvailable.collectAsState()
         val plannedDevices by container.plannedDevices.collectAsState()
-        val mouseModeStatus by container.mouseModeStatus.collectAsState()
+        val mouseModeStatus by container.deviceKeys.mouseModeStatus.collectAsState()
         val live = buildSet {
             if (gamepadStatus.enabled) add(OutputDevice.PAD)
             if (dsuStatus.enabled) add(OutputDevice.MOTION)
