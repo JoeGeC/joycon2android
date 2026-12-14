@@ -189,8 +189,8 @@ nothing from the pad; in a game the [pad rests](#mouse-on-and-off) anyway.
 - **A click holds it still for 150 ms** from the press of a left, right or middle click, as pressing a
   button turns the controller. The window outlasts a tap's release and restarts on a double-click's
   second press; a click held longer drags.
-- **Signs are unverified on hardware**: if a direction reads backwards, flip it in `MotionPointer`
-  (horizontal) or `PointerMotion` (pitch), and record the device and date here.
+- **Signs confirmed by hand** with Joy-Con 2 on an AYN Thor (2026-12-14). If another controller
+  reads backwards, flip it in `MotionPointer` (horizontal) or `PointerMotion` (pitch), and record it here.
 
 ### Clashes
 
