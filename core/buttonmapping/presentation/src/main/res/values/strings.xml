@@ -54,8 +54,6 @@
     <string name="mouse_clash_pauses">%1$s also pauses the pointer while the mouse is on.</string>
     <string name="mouse_pointer_stick">Pointer stick</string>
     <string name="mouse_pointer_speed">Pointer speed</string>
-    <string name="mouse_pointer_speed_description">How fast the stick moves the pointer, pushed all the way.</string>
-    <string name="mouse_pointer_speed_motion_description">How far the pointer moves as you turn the controller.</string>
     <string name="mouse_mode_target">Toggle on/off</string>
     <string name="mouse_switch_pointer_target">Toggle Stick/Motion</string>
     <string name="mouse_toggle_hold_target">Hold for</string>

@@ -9,11 +9,10 @@ import com.joegec.joycon2android.ui.components.PercentSlider
 import com.joegec.joycon2android.ui.theme.TextTitle
 
 @Composable
-internal fun PointerSpeedSlider(percent: Int, changed: Boolean, description: String, onSetPercent: (Int) -> Unit) {
+internal fun PointerSpeedSlider(percent: Int, changed: Boolean, onSetPercent: (Int) -> Unit) {
     PercentSlider(
         title = stringResource(R.string.mouse_pointer_speed),
         titleColor = changedColor(changed, TextTitle),
-        description = description,
         percent = percent,
         range = POINTER_SPEED_RANGE,
         step = POINTER_SPEED_STEP,

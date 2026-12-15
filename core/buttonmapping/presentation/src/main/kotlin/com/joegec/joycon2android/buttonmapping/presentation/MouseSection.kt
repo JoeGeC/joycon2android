@@ -119,9 +119,7 @@ private fun DeskMouseSwitch(state: PlayerMappingUiState, actions: MappingActions
 
 @Composable
 private fun HeldPointerSettings(held: HeldPointer, state: PlayerMappingUiState, actions: MappingActions) {
-    val description = if (held == HeldPointer.MOTION) R.string.mouse_pointer_speed_motion_description
-        else R.string.mouse_pointer_speed_description
-    PointerSpeedSlider(state.mapping.pointerSpeedPercent, POINTER_SPEED_KEY in state.changes.targets, stringResource(description)) {
+    PointerSpeedSlider(state.mapping.pointerSpeedPercent, POINTER_SPEED_KEY in state.changes.targets) {
         actions.setMapping(state.body, POINTER_SPEED_KEY, pointerSpeedEntry(it))
     }
     if (held == HeldPointer.STICK && !state.body.side.isLone) PointerStickRow(state, actions)

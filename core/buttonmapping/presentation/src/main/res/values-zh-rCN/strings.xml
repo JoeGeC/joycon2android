@@ -54,8 +54,6 @@
     <string name="mouse_clash_pauses">鼠标开启时，%1$s 也会暂停指针。</string>
     <string name="mouse_pointer_stick">指针摇杆</string>
     <string name="mouse_pointer_speed">指针速度</string>
-    <string name="mouse_pointer_speed_description">摇杆推到底时指针移动的速度。</string>
-    <string name="mouse_pointer_speed_motion_description">转动手柄时指针移动的距离。</string>
     <string name="mouse_mode_target">开关切换</string>
     <string name="mouse_switch_pointer_target">切换摇杆/体感</string>
     <string name="mouse_toggle_hold_target">按住时长</string>

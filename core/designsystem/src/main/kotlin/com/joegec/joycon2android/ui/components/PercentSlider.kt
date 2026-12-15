@@ -14,7 +14,6 @@ import kotlin.math.roundToInt
 @Composable
 fun PercentSlider(
     title: String,
-    description: String,
     percent: Int,
     range: IntRange,
     step: Int,
@@ -22,6 +21,7 @@ fun PercentSlider(
     onSetPercent: (Int) -> Unit,
     modifier: Modifier = Modifier,
     titleColor: Color = TextTitle,
+    description: String? = null,
 ) {
     var dragged by remember(percent) { mutableFloatStateOf(percent.toFloat()) }
     SettingSlider(

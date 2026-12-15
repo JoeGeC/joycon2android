@@ -18,7 +18,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 @Composable
 fun SettingSlider(
     title: String,
-    description: String,
     valueLabel: String,
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
@@ -27,11 +26,14 @@ fun SettingSlider(
     onValueChangeFinished: () -> Unit,
     modifier: Modifier = Modifier,
     titleColor: Color = TextTitle,
+    description: String? = null,
 ) {
     Column(modifier.fillMaxWidth()) {
         SliderHeader(title, valueLabel, titleColor)
-        Spacer(Modifier.height(Dimens.featureCardTitleGap))
-        Text(description, color = TextDim, style = MaterialTheme.typography.bodySmall)
+        description?.let {
+            Spacer(Modifier.height(Dimens.featureCardTitleGap))
+            Text(it, color = TextDim, style = MaterialTheme.typography.bodySmall)
+        }
         Slider(
             modifier = Modifier
                 .reportsSliderTouch(LocalSliderTouch.current)
