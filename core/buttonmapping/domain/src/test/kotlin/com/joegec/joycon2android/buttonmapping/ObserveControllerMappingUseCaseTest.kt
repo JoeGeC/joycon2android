@@ -1,6 +1,7 @@
 package com.joegec.joycon2android.buttonmapping
 
 import com.joegec.joycon2android.buttonmapping.preset.MarioKartWheelMapping
+import com.joegec.joycon2android.model.MouseAction
 import com.joegec.joycon2android.model.PlayerNumber
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -26,6 +27,35 @@ class ObserveControllerMappingUseCaseTest {
 
         assertEquals("LEFT_STICK_UP", mapping["MainStick_UP"])
         assertEquals("RIGHT_STICK_RIGHT", mapping["CStick_RIGHT"])
+    }
+
+    @Test
+    fun `unset scroll left and right follow a stored scroll up onto the pointer stick`() {
+        val stored = mapOf(
+            POINTER_CONTROL_KEY to pointerControlEntry(PointerControl.STICK),
+            MouseAction.SCROLL_UP.targetKey to "LEFT_STICK_UP",
+            MouseAction.SCROLL_DOWN.targetKey to "LEFT_STICK_DOWN",
+        )
+
+        val mapping = observe(stored, console = Console.PC)
+
+        assertEquals("LEFT_STICK_LEFT", mapping[MouseAction.SCROLL_LEFT.targetKey])
+        assertEquals("LEFT_STICK_RIGHT", mapping[MouseAction.SCROLL_RIGHT.targetKey])
+    }
+
+    @Test
+    fun `unset scroll left and right stay unbound beside a scroll up on a button`() {
+        val mapping = observe(mapOf(MouseAction.SCROLL_UP.targetKey to "Up"), console = Console.PC)
+
+        assertEquals("", mapping[MouseAction.SCROLL_LEFT.targetKey])
+    }
+
+    @Test
+    fun `a stored scroll left keeps its own source`() {
+        val mapping = observe(mapOf(MouseAction.SCROLL_LEFT.targetKey to "Y"), console = Console.PC)
+
+        assertEquals("Y", mapping[MouseAction.SCROLL_LEFT.targetKey])
+        assertEquals("RIGHT_STICK_RIGHT", mapping[MouseAction.SCROLL_RIGHT.targetKey])
     }
 
     @Test

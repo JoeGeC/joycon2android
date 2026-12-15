@@ -164,6 +164,8 @@
     <string name="mouse_middle_click">中键点击</string>
     <string name="mouse_scroll_up">向上滚动</string>
     <string name="mouse_scroll_down">向下滚动</string>
+    <string name="mouse_scroll_left">向左滚动</string>
+    <string name="mouse_scroll_right">向右滚动</string>
     <string name="mouse_scroll_hold">按住滚动</string>
     <string name="mouse_pause_hold">按住暂停指针</string>
     <string name="keyboard_key_up">上方向键</string>

@@ -164,6 +164,8 @@
     <string name="mouse_middle_click">Middle click</string>
     <string name="mouse_scroll_up">Scroll up</string>
     <string name="mouse_scroll_down">Scroll down</string>
+    <string name="mouse_scroll_left">Scroll left</string>
+    <string name="mouse_scroll_right">Scroll right</string>
     <string name="mouse_scroll_hold">Hold to scroll</string>
     <string name="mouse_pause_hold">Hold to pause pointer</string>
     <string name="keyboard_key_up">Up arrow</string>

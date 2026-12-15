@@ -13,6 +13,7 @@ class PendingMouseFrame {
             dx = pending.dx + frame.dx,
             dy = pending.dy + frame.dy,
             wheel = pending.wheel + frame.wheel,
+            pan = pending.pan + frame.pan,
             buttons = frame.buttons,
         )
         return hasNews()

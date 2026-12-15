@@ -48,7 +48,8 @@ Emulators address it by enumeration rank instead: with P1, P2 and P4, P4 is the 
 
 ## Mouse
 
-`Joy-Con Virtual Mouse` is one UHID device, shared by every player, with three buttons and a wheel.
+`Joy-Con Virtual Mouse` is one UHID device, shared by every player, with three buttons, a wheel and
+a horizontal wheel (AC Pan, which Linux reads as `REL_HWHEEL` and Android as `AXIS_HSCROLL`, + right).
 `PrivilegedDevicePolicy` keeps it up while Shizuku runs and the [output](architecture.md#output)
 plans it: the mapping, for some player, has **Use the mouse** on (`JOYCON_MOUSE_KEY`).
 Unset, it's on for Mouse & keys alone; stored only where it differs, so a body still matches its
@@ -78,7 +79,7 @@ a layout's own mouse bindings win:
 | Left click | L | R |
 | Right click | ZL | ZR |
 | Middle click | LS | RS |
-| Scroll up/down | left stick | right stick; a pair's left on Stick |
+| Scroll up/down/left/right | left stick | right stick; a pair's left on Stick |
 | Hold to scroll | Down | ZL on a pair, Pro or GameCube; X on a right Joy-Con |
 | Hold to pause pointer | Down | ZL on a pair, Pro or GameCube; X on a right Joy-Con |
 | Pointer stick | — | left; a lone right Joy-Con has only its own |
@@ -87,7 +88,13 @@ a layout's own mouse bindings win:
 `mouseDefaults` takes the stored Desk/Stick choice, so on Stick a pair's scroll sits on the stick that
 points. The two holds share a button, as scroll acts only on Stick and pause only on Motion; a lone
 Joy-Con's is the button in A's place when held sideways. WASD + Mouse leaves both unbound, since each of those buttons already presses a key or scrolls there, and points
-with the right stick, as the left walks.
+with the right stick, as the left walks. On a lone Joy-Con it also leaves Scroll left/right unbound,
+as the default scroll stick walks.
+
+Scroll left/right a layout leaves unset follow its resolved Scroll up
+(`withSidewaysScrollBesideVertical`): that stick's left and right, or None beside a button or None.
+A layout saved before they existed, with up/down moved onto the pointer stick, then scrolls
+sideways there too, not on the console default's stick.
 
 A Joy-Con no player holds clicks and scrolls with fixed defaults on the surface (`JoyconMouse`):
 
@@ -96,7 +103,7 @@ A Joy-Con no player holds clicks and scrolls with fixed defaults on the surface 
 | X/Y counters | REL_X / REL_Y, one count a unit | always; the change since the last report, int16-wrapped; +Y is towards the player, down the screen |
 | L, R | primary button | unheld Joy-Con only |
 | ZL, ZR | secondary button | unheld Joy-Con only |
-| Stick Y | wheel | unheld Joy-Con only; rate set by tilt, up to 20 detents/s past a 25% dead zone, timed by the packet clock |
+| Stick Y | wheel | unheld Joy-Con only; rate set by tilt, up to 20 detents/s past a 25% dead zone, timed by the packet clock. No pan: on its rail the stick's X points up and down |
 
 **On a surface** means the distance reading says so ([sensor](protocol.md#mouse-0x100x17)) **and**
 the Joy-Con stands on its rail; lifted, it is a plain controller again.
@@ -118,8 +125,8 @@ the Joy-Con stands on its rail; lifted, it is a plain controller again.
   frame to the surface Joy-Cons', the pointer sticks' and the motion pointers' before pushing.
 - **Movement is summed, never conflated.** A pad report replaces the last; a mouse delta skipped is
   lost, so `PendingMouseFrame` adds deltas up until the relay writes.
-- **A mapped scroll steps once on press, then every 100 ms while held** (`MappedMouse`, by uptime),
-  whatever a stick's tilt.
+- **A mapped scroll steps once on press, then every 100 ms while held** (`RepeatingScroll`, one per
+  axis, by uptime), whatever a stick's tilt.
 - **A click lands where the pointer is.** Games that capture the mouse (most PC games under
   Winlator) read the clicks alone.
 - **A separate device, not a collection on the pad.** Pointer axes on the gamepad's evdev node would
@@ -153,8 +160,10 @@ In Stick mode, while the player's mouse is on, `PointerStickRouter` reads the po
   | the pointer stick | while held, the stick scrolls instead of pointing | the stick never scrolls |
   | anything else | they scroll only while held | they always scroll |
 
-  On the pointer stick the wheel runs at the desk wheel's rate (`StickWheel`: 25% dead zone, up to 20
-  detents/s); elsewhere it steps as a [mapped scroll](#mouse) does. Dropped on the desk, where it means
+  On the pointer stick each axis with a scroll row on it turns its own wheel, Y the wheel and X the
+  pan (`ScrollAxes`), at the desk wheel's rate (`StickWheel`: 25% dead zone per axis, up to 20
+  detents/s); the whole stick stops pointing either way. Elsewhere it steps as a
+  [mapped scroll](#mouse) does. Dropped on the desk, where it means
   nothing.
 - **The pointer stick only points.** Other mouse rows bound to it are dropped (`MouseModes.actingBindings`).
 

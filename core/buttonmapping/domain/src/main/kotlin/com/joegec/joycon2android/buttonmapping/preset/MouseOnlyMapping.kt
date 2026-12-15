@@ -32,5 +32,7 @@ object MouseOnlyMapping : MappingPreset {
     private fun scroll(stick: StickSource) = mapOf(
         MouseAction.SCROLL_UP to MappingSource.Stick(stick, StickDirection.UP),
         MouseAction.SCROLL_DOWN to MappingSource.Stick(stick, StickDirection.DOWN),
+        MouseAction.SCROLL_LEFT to MappingSource.Stick(stick, StickDirection.LEFT),
+        MouseAction.SCROLL_RIGHT to MappingSource.Stick(stick, StickDirection.RIGHT),
     )
 }

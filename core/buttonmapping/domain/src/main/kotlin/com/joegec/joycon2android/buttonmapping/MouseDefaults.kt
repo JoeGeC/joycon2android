@@ -18,6 +18,8 @@ internal fun mouseDefaults(side: JoyconSide, control: PointerControl): Map<Strin
         MouseAction.MIDDLE_CLICK.targetKey to button(JoyconButton.LS, JoyconButton.RS),
         MouseAction.SCROLL_UP.targetKey to MappingSource.Stick(stick, StickDirection.UP).id,
         MouseAction.SCROLL_DOWN.targetKey to MappingSource.Stick(stick, StickDirection.DOWN).id,
+        MouseAction.SCROLL_LEFT.targetKey to MappingSource.Stick(stick, StickDirection.LEFT).id,
+        MouseAction.SCROLL_RIGHT.targetKey to MappingSource.Stick(stick, StickDirection.RIGHT).id,
         MouseAction.SCROLL_HOLD.targetKey to holdButton(side).id,
         MouseAction.PAUSE_HOLD.targetKey to holdButton(side).id,
         MOUSE_MODE_KEY to button(JoyconButton.Capture, JoyconButton.Chat),

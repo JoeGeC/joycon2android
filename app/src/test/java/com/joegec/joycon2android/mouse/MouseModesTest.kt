@@ -7,6 +7,7 @@ import com.joegec.joycon2android.buttonmapping.MappingSource
 import com.joegec.joycon2android.buttonmapping.PointerControl
 import com.joegec.joycon2android.buttonmapping.StickDirection
 import com.joegec.joycon2android.buttonmapping.StickSource
+import com.joegec.joycon2android.gamepad.mouse.ScrollAxes
 import com.joegec.joycon2android.model.ConnectedJoycon
 import com.joegec.joycon2android.model.JoyconButton
 import com.joegec.joycon2android.model.JoyconInput
@@ -135,6 +136,7 @@ class MouseModesTest {
     private val zl = MappingSource.Button(JoyconButton.ZL)
     private val rightUp = MappingSource.Stick(StickSource.RIGHT_STICK, StickDirection.UP)
     private val leftUp = MappingSource.Stick(StickSource.LEFT_STICK, StickDirection.UP)
+    private val leftRight = MappingSource.Stick(StickSource.LEFT_STICK, StickDirection.RIGHT)
 
     private fun pairPointing(vararg pressed: JoyconButton): PlayerState {
         stick()
@@ -152,7 +154,16 @@ class MouseModesTest {
 
         assertFalse(MouseAction.SCROLL_UP in modes.actingBindings(pairPointing(), bindings).sources)
         assertTrue(MouseAction.SCROLL_UP in modes.actingBindings(pairPointing(JoyconButton.ZL), bindings).sources)
-        assertFalse(modes.scrollsWithPointer(pairPointing(JoyconButton.ZL), bindings))
+        assertEquals(ScrollAxes.NONE, modes.scrollAxesWithPointer(pairPointing(JoyconButton.ZL), bindings))
+    }
+
+    @Test
+    fun `scroll left and right on another stick wait for hold to scroll`() {
+        val rightRight = MappingSource.Stick(StickSource.RIGHT_STICK, StickDirection.RIGHT)
+        val bindings = KeyBindings(mapOf(MouseAction.SCROLL_RIGHT to listOf(rightRight), MouseAction.SCROLL_HOLD to listOf(zl)))
+
+        assertFalse(MouseAction.SCROLL_RIGHT in modes.actingBindings(pairPointing(), bindings).sources)
+        assertTrue(MouseAction.SCROLL_RIGHT in modes.actingBindings(pairPointing(JoyconButton.ZL), bindings).sources)
     }
 
     @Test
@@ -166,8 +177,23 @@ class MouseModesTest {
     fun `scroll on the pointer stick turns it into the wheel only while hold to scroll is held`() {
         val bindings = KeyBindings(mapOf(MouseAction.SCROLL_UP to listOf(leftUp), MouseAction.SCROLL_HOLD to listOf(zl)))
 
-        assertFalse(modes.scrollsWithPointer(pairPointing(), bindings))
-        assertTrue(modes.scrollsWithPointer(pairPointing(JoyconButton.ZL), bindings))
+        assertEquals(ScrollAxes.NONE, modes.scrollAxesWithPointer(pairPointing(), bindings))
+        assertEquals(
+            ScrollAxes(vertical = true, horizontal = false),
+            modes.scrollAxesWithPointer(pairPointing(JoyconButton.ZL), bindings),
+        )
+    }
+
+    @Test
+    fun `scroll left or right on the pointer stick scrolls it sideways while hold to scroll is held`() {
+        val bindings = KeyBindings(
+            mapOf(MouseAction.SCROLL_UP to listOf(leftUp), MouseAction.SCROLL_RIGHT to listOf(leftRight), MouseAction.SCROLL_HOLD to listOf(zl)),
+        )
+
+        assertEquals(
+            ScrollAxes(vertical = true, horizontal = true),
+            modes.scrollAxesWithPointer(pairPointing(JoyconButton.ZL), bindings),
+        )
     }
 
     @Test

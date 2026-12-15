@@ -35,8 +35,8 @@ class PointerStickRouter(
         sticks.forEach { (player, stick) ->
             val (x, y) = player.stickAsHeld(stick)
             val speed = modes.setupOf(player)?.speedPercent ?: return@forEach
-            val scrolling = modes.scrollsWithPointer(player, mouseActions.of(player))
-            push(pointers.getOrPut(player.player) { StickPointer(nowMs) }.read(x, y, speed, scrolling))
+            val scroll = modes.scrollAxesWithPointer(player, mouseActions.of(player))
+            push(pointers.getOrPut(player.player) { StickPointer(nowMs) }.read(x, y, speed, scroll))
         }
         val byPlayer = sticks.associate { (player, stick) -> player.player to stick }
         return routed.copy(

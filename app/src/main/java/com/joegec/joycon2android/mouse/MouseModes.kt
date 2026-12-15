@@ -8,6 +8,7 @@ import com.joegec.joycon2android.buttonmapping.PointerControl
 import com.joegec.joycon2android.buttonmapping.StickSource
 import com.joegec.joycon2android.buttonmapping.pointerControls
 import com.joegec.joycon2android.buttonmapping.resolve
+import com.joegec.joycon2android.gamepad.mouse.ScrollAxes
 import com.joegec.joycon2android.gamepad.mouse.pointerStick
 import com.joegec.joycon2android.model.MouseAction
 import com.joegec.joycon2android.model.PlayerNumber
@@ -70,15 +71,17 @@ class MouseModes(
     private fun stickBindings(player: PlayerState, bindings: KeyBindings<MouseAction>): KeyBindings<MouseAction> {
         val stick = pointerStickOf(player) ?: return bindings.without(MouseAction.SCROLL_HOLD)
         val pointing = bindings.withoutStick(stick)
-        return if (scrollHeldBack(player, bindings)) pointing.without(MouseAction.SCROLL_UP).without(MouseAction.SCROLL_DOWN) else pointing
+        return if (scrollHeldBack(player, bindings)) SCROLL_ROWS.fold(pointing) { held, row -> held.without(row) } else pointing
     }
 
-    /** While hold to scroll is held, a scroll row on the pointer stick turns it into the wheel. */
-    fun scrollsWithPointer(player: PlayerState, bindings: KeyBindings<MouseAction>): Boolean {
-        val stick = pointerStickOf(player) ?: return false
-        return holdsScroll(player, bindings) && SCROLL_ROWS.any { row ->
+    /** While hold to scroll is held, scroll rows on the pointer stick turn it into wheels. */
+    fun scrollAxesWithPointer(player: PlayerState, bindings: KeyBindings<MouseAction>): ScrollAxes {
+        val stick = pointerStickOf(player) ?: return ScrollAxes.NONE
+        if (!holdsScroll(player, bindings)) return ScrollAxes.NONE
+        fun onPointer(rows: List<MouseAction>) = rows.any { row ->
             bindings.sources[row].orEmpty().any { it is MappingSource.Stick && it.stick == stick }
         }
+        return ScrollAxes(vertical = onPointer(VERTICAL_ROWS), horizontal = onPointer(HORIZONTAL_ROWS))
     }
 
     fun holdsPause(player: PlayerState, bindings: KeyBindings<MouseAction>): Boolean =
@@ -103,6 +106,8 @@ class MouseModes(
     private fun startsOn(control: PointerControl) = control == PointerControl.DESK || console.value == Console.PC
 
     private companion object {
-        val SCROLL_ROWS = listOf(MouseAction.SCROLL_UP, MouseAction.SCROLL_DOWN)
+        val VERTICAL_ROWS = listOf(MouseAction.SCROLL_UP, MouseAction.SCROLL_DOWN)
+        val HORIZONTAL_ROWS = listOf(MouseAction.SCROLL_LEFT, MouseAction.SCROLL_RIGHT)
+        val SCROLL_ROWS = VERTICAL_ROWS + HORIZONTAL_ROWS
     }
 }

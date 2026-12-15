@@ -9,17 +9,22 @@ class StickPointer(private val nowMs: () -> Long) {
     private var restX = 0f
     private var restY = 0f
     private val wheel = StickWheel()
+    private val pan = StickWheel()
 
-    /** [stickX] and [stickY] as the player holds the controller; [scrolling] turns the wheel instead. */
-    fun read(stickX: Int, stickY: Int, speedPercent: Int, scrolling: Boolean): MouseFrame {
+    /** [stickX] and [stickY] as the player holds the controller; any [scroll] axis turns the whole stick into wheels. */
+    fun read(stickX: Int, stickY: Int, speedPercent: Int, scroll: ScrollAxes): MouseFrame {
         val elapsedMs = elapsedMs()
         val x = stickTilt(stickX)
         val y = stickTilt(stickY)
-        if (scrolling) {
+        if (scroll.any) {
             forgetRest()
-            return MouseFrame(wheel = wheel.read(y, elapsedMs))
+            return MouseFrame(
+                wheel = if (scroll.vertical) wheel.read(y, elapsedMs) else 0,
+                pan = if (scroll.horizontal) pan.read(x, elapsedMs) else 0,
+            )
         }
         wheel.reset()
+        pan.reset()
         val lean = hypot(x, y)
         if (lean < DEAD_ZONE) {
             forgetRest()

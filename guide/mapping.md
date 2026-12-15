@@ -64,8 +64,9 @@ These never reach the game, and need Shizuku running.
     buttons only leave the game while the Joy-Con stands on the desk.
   - **Stick**: **Pointer stick** (left by default; a lone Joy-Con uses its own) moves the pointer, as
     fast as **Pointer speed** says. Hold **Hold to scroll** (ZL on a pair, the button in A's place
-    on a sideways Joy-Con) and push the stick up or down to scroll. If **Scroll up/down** sit on
-    another stick, that stick scrolls only while Hold to scroll is held, or always if it's None.
+    on a sideways Joy-Con) and push the stick any way to scroll, sideways too. If the **Scroll**
+    rows sit on another stick, that stick scrolls only while Hold to scroll is held, or always if
+    it's None.
   - **Motion**: point the controller (a pair's right Joy-Con) to move the pointer, flat or upright.
     **Pointer speed** sets how far it goes for a turn. Hold **Hold to pause pointer** (ZL on a pair,
     the button in A's place on a lone Joy-Con) to stop it while you re-aim. A click holds the

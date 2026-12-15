@@ -236,6 +236,8 @@ internal fun MouseAction.label(): String = when (this) {
     MouseAction.MIDDLE_CLICK -> stringResource(R.string.mouse_middle_click)
     MouseAction.SCROLL_UP -> stringResource(R.string.mouse_scroll_up)
     MouseAction.SCROLL_DOWN -> stringResource(R.string.mouse_scroll_down)
+    MouseAction.SCROLL_LEFT -> stringResource(R.string.mouse_scroll_left)
+    MouseAction.SCROLL_RIGHT -> stringResource(R.string.mouse_scroll_right)
     MouseAction.SCROLL_HOLD -> stringResource(R.string.mouse_scroll_hold)
     MouseAction.PAUSE_HOLD -> stringResource(R.string.mouse_pause_hold)
 }

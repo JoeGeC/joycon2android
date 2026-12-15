@@ -17,11 +17,12 @@ object WasdMouseMapping : MappingPreset {
     override val id = "WASD_MOUSE"
     override val console = Console.PC
 
-    // Every default hold button already presses a key or scrolls here; the left stick walks.
+    // Every default hold button already presses a key or scrolls here; the left stick walks. A lone
+    // Joy-Con walks with its scroll stick, so only a pair scrolls sideways.
     override fun entries(side: JoyconSide): Map<String, String> =
-        (keys(side).mapKeys { it.key.targetKey } + mouse(side).mapKeys { it.key.targetKey })
-            .mapValues { (_, source) -> source.id } +
-            (MouseAction.SCROLL_HOLD.targetKey to "") + (MouseAction.PAUSE_HOLD.targetKey to "") +
+        unbound(side).associate { it.targetKey to "" } +
+            (keys(side).mapKeys { it.key.targetKey } + mouse(side).mapKeys { it.key.targetKey })
+                .mapValues { (_, source) -> source.id } +
             (if (side.isLone) emptyMap() else mapOf(POINTER_STICK_KEY to pointerStickEntry(StickSource.RIGHT_STICK)))
 
     private fun keys(side: JoyconSide): Map<KeyboardKey, MappingSource> = when (side) {
@@ -61,6 +62,8 @@ object WasdMouseMapping : MappingPreset {
             MouseAction.RIGHT_CLICK to button(JoyconButton.ZR),
             MouseAction.SCROLL_UP to MappingSource.Stick(StickSource.RIGHT_STICK, StickDirection.UP),
             MouseAction.SCROLL_DOWN to MappingSource.Stick(StickSource.RIGHT_STICK, StickDirection.DOWN),
+            MouseAction.SCROLL_LEFT to MappingSource.Stick(StickSource.RIGHT_STICK, StickDirection.LEFT),
+            MouseAction.SCROLL_RIGHT to MappingSource.Stick(StickSource.RIGHT_STICK, StickDirection.RIGHT),
         )
         JoyconSide.LEFT -> mapOf(
             MouseAction.LEFT_CLICK to button(JoyconButton.L),
@@ -75,6 +78,10 @@ object WasdMouseMapping : MappingPreset {
             MouseAction.SCROLL_DOWN to button(JoyconButton.B),
         )
     }
+
+    private fun unbound(side: JoyconSide): List<MouseAction> =
+        listOf(MouseAction.SCROLL_HOLD, MouseAction.PAUSE_HOLD) +
+            if (side.isLone) listOf(MouseAction.SCROLL_LEFT, MouseAction.SCROLL_RIGHT) else emptyList()
 
     private fun walk(stick: StickSource): Map<KeyboardKey, MappingSource> = mapOf(
         KeyboardKey.W to MappingSource.Stick(stick, StickDirection.UP),

@@ -8,7 +8,8 @@ import kotlinx.coroutines.flow.map
 class ObserveControllerMappingUseCase(private val repository: ControllerMappingRepository) {
     operator fun invoke(console: Console, body: PlayerBody): Flow<Map<String, String>> =
         repository.observe(console, body).map { stored ->
-            mouseDefaults(body.side, stored.pointerControl) + MappingPresets.default(console).entries(body.side) +
-                stored.withLegacyButtonNamesRenamed().withLegacyStickRoutesExpanded()
+            val own = stored.withLegacyButtonNamesRenamed().withLegacyStickRoutesExpanded()
+            (mouseDefaults(body.side, stored.pointerControl) + MappingPresets.default(console).entries(body.side) + own)
+                .withSidewaysScrollBesideVertical(own)
         }
 }
