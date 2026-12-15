@@ -35,6 +35,7 @@ internal class AppLogReader(
             "EmulatorLauncher",
             "EdenDeviceMotionBlocker",
             "ShellAndroidKeyPresser",
+            "ShellOutput",
         )
 
         // Other tags in the process, AndroidRuntime's crash included, from warnings up.

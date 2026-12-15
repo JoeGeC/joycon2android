@@ -8,7 +8,6 @@ import com.joegec.joycon2android.buttonmapping.Console
 import com.joegec.joycon2android.buttonmapping.PointerOptions
 import com.joegec.joycon2android.buttonmapping.RUMBLE_PERCENT_KEY
 import com.joegec.joycon2android.core.buttonmapping.presentation.R
-import com.joegec.joycon2android.ui.components.SettingWarning
 import com.joegec.joycon2android.ui.theme.Dimens
 
 @Composable
@@ -43,6 +42,8 @@ private fun Sections(
                 targets.isEmpty() -> Unit
                 section == MappingSection.MOUSE ->
                     MouseSection(console, targets, state, controller, actions, sectionWarnings(section, warnings), pointerOptions)
+                section == MappingSection.ANDROID ->
+                    AndroidSection(targets, state, controller, actions, sectionWarnings(section, warnings), voiceTypingWarnings(warnings))
                 section == MappingSection.KEYBOARD ->
                     KeyboardBindingSection(targets, state, controller, actions, warnings.keyboardAndMouseNeedShizuku)
                 else -> BindingSection(section, targets, state, controller, actions, sectionWarnings(section, warnings))
@@ -58,10 +59,10 @@ private fun BindingSection(
     state: PlayerMappingUiState,
     controller: LiveController,
     actions: MappingActions,
-    warnings: List<String>,
+    warnings: List<SectionWarning>,
 ) {
     MappingSectionBox(section, changed = state.anyChanged(targets), clashing = state.anyClashing(targets)) {
-        warnings.forEach { SettingWarning(it) }
+        SectionWarnings(warnings)
         val sources = MappingOptions.sources(state.body.side, section)
         targets.forEach { (key, label) -> BindingRow(label, key, sources, state, controller, actions) }
     }
@@ -71,10 +72,10 @@ private fun BindingSection(
 private fun sectionWarnings(
     section: MappingSection,
     warnings: DeviceKeyWarnings,
-): List<String> = buildList {
+): List<SectionWarning> = buildList {
     when (section) {
-        MappingSection.ANDROID -> if (warnings.androidNeedsShizuku) add(stringResource(R.string.android_keys_need_shizuku))
-        MappingSection.MOUSE -> if (warnings.keyboardAndMouseNeedShizuku) add(stringResource(R.string.mouse_needs_shizuku))
+        MappingSection.ANDROID -> if (warnings.androidNeedsShizuku) add(SectionWarning(stringResource(R.string.android_keys_need_shizuku)))
+        MappingSection.MOUSE -> if (warnings.keyboardAndMouseNeedShizuku) add(SectionWarning(stringResource(R.string.mouse_needs_shizuku)))
         else -> Unit
     }
 }

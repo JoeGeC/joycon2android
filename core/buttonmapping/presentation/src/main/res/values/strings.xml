@@ -156,6 +156,11 @@
     <string name="android_key_back">Back</string>
     <string name="android_key_screenshot">Screenshot</string>
     <string name="android_keys_need_shizuku">Over DSU, these need Shizuku running.</string>
+    <string name="voice_typing">Voice typing</string>
+    <string name="voice_typing_description">Hold to dictate into a text box. Keep holding until the text shows.</string>
+    <string name="voice_typing_needs_shizuku">Voice typing needs Shizuku running.</string>
+    <string name="voice_typing_missing">Voice typing needs Speech Services by Google.</string>
+    <string name="voice_typing_get">Get it</string>
     <string name="section_keyboard">Keyboard</string>
     <string name="keyboard_add_key">Add a key</string>
     <string name="keyboard_keys_need_shizuku">Keyboard keys need Shizuku running.</string>

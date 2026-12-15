@@ -16,11 +16,15 @@ const val MOUSE_MODE_KEY = "MOUSE_MODE"
 val DEVICE_KEY_TARGETS: Set<String> =
     (AndroidKey.entries.map { it.targetKey } + KeyboardKey.entries.map { it.targetKey } + MouseAction.entries.map { it.targetKey })
         .toSet() + MOUSE_MODE_KEY + MOUSE_TOGGLE_HOLD_KEY + JOYCON_MOUSE_KEY + HELD_POINTER_KEY +
-        DESK_MOUSE_KEY + POINTER_SWITCH_KEY + POINTER_SPEED_KEY + POINTER_STICK_KEY
+        DESK_MOUSE_KEY + POINTER_SWITCH_KEY + POINTER_SPEED_KEY + POINTER_STICK_KEY + VOICE_TYPING_KEY
 
 /** Only buttons press an Android key; a stick direction in the entry is ignored. */
 fun Map<String, String>.androidKeyBindings(): KeyBindings<AndroidKey> =
     keyBindings(AndroidKey.entries, { it.targetKey }) { it as? MappingSource.Button }
+
+/** Keyed by [VOICE_TYPING_KEY] itself; buttons only, like Android keys. */
+fun Map<String, String>.voiceTypingBindings(): KeyBindings<String> =
+    keyBindings(listOf(VOICE_TYPING_KEY), { it }) { it as? MappingSource.Button }
 
 /** [sidewaysRemote] says which way the mapping's stick directions face: docs/dsu-motion.md#playing-as-a-sideways-wii-remote */
 fun Map<String, String>.keyboardKeyBindings(side: JoyconSide, sidewaysRemote: Boolean): KeyBindings<KeyboardKey> =

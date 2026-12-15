@@ -36,6 +36,7 @@
         <package android:name="dev.eden.eden_emulator" />
         <package android:name="dev.eden.eden_emulator.nightly" />
         <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="com.google.android.tts" />
     </queries>
 
     <application

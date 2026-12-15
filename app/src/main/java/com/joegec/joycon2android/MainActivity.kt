@@ -169,6 +169,7 @@ class MainActivity : ComponentActivity() {
         viewModel.recheckPermissions()
         viewModel.recheckBatteryOptimization()
         viewModel.recheckNotifications()
+        (application as JoyconApplication).container.voiceTypingAvailability.recheck()
     }
 
     override fun onStop() {
@@ -180,6 +181,7 @@ class MainActivity : ComponentActivity() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         viewModel.recheckNotifications()
+        (application as JoyconApplication).container.voiceTypingAvailability.recheck()
         val askedForTheLastTime = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
         if (!granted && askedForTheLastTime) startActivity(viewModel.notificationPermission.buildSettingsIntent())
@@ -319,6 +321,7 @@ class MainActivity : ComponentActivity() {
         val bodies = players.mapNotNull { it.body() }
         val state by controllerMappingViewModel.uiState.collectAsState()
         val shizukuAvailable by gamepadViewModel.shizukuAvailable.collectAsState()
+        val voiceTypingInstalled by (application as JoyconApplication).container.voiceTypingAvailability.installed.collectAsState()
         val selection by outputViewModel.selection.collectAsState()
         var showDsuHelp by rememberSaveable { mutableStateOf(false) }
         val warnUnsavedMapping by settingsViewModel.warnUnsavedMapping.collectAsState()
@@ -336,6 +339,8 @@ class MainActivity : ComponentActivity() {
                 deviceKeyWarnings = DeviceKeyWarnings(
                     androidNeedsShizuku = !shizukuAvailable,
                     keyboardAndMouseNeedShizuku = !shizukuAvailable,
+                    voiceTypingNeedsShizuku = !shizukuAvailable,
+                    voiceTypingMissing = !voiceTypingInstalled,
                     pointerOptions = players.mapNotNull { player -> player.body()?.let { it to player.pointerOptions } }.toMap(),
                 ),
                 motion = selection.motion.takeIf { selection.playing.motionOptional && selection.playing.console == console },

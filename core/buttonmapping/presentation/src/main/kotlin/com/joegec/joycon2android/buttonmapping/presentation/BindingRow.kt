@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -63,6 +64,7 @@ internal fun BindingRow(
     state: PlayerMappingUiState,
     controller: LiveController,
     actions: MappingActions,
+    description: String? = null,
 ) {
     val selectedIds = sourceIdsOf(state.mapping[targetKey].orEmpty())
     var listening by remember { mutableStateOf(false) }
@@ -72,7 +74,10 @@ internal fun BindingRow(
         horizontalArrangement = Arrangement.spacedBy(Dimens.elementSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RowLabel(label, state.clashes[targetKey], changedColor(targetKey in state.changes.targets, TextDim), Modifier.weight(1f))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.featureCardTitleGap)) {
+            RowLabel(label, state.clashes[targetKey], changedColor(targetKey in state.changes.targets, TextDim))
+            description?.let { Text(it, color = TextDim, style = MaterialTheme.typography.bodySmall) }
+        }
         MultiSelectDropdown(
             options = sources,
             selectedIds = selectedIds,

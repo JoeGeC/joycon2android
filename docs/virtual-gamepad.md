@@ -445,6 +445,27 @@ The shell's `input keyevent`, once per press, stands in for the keyboard only if
 - **Android handles `HOME` itself** and never passes it to the app in front, so a bound Home always
   leaves the game.
 
+## Voice typing
+
+Held, `VOICE_TYPING` swaps the device's keyboard for Google's voice typing IME, which starts
+listening on its own; released, it puts the keyboard back. The app records nothing: mic, headset
+routing and recognition are the IME's.
+
+| Step | Shell (Shizuku) |
+|---|---|
+| Press | `settings get secure default_input_method` (kept), `ime enable` and `ime set` the voice IME |
+| Release | `ime set` the kept keyboard, unless it was the voice IME |
+
+- **The voice IME** is `com.google.android.tts/…voiceime.VoiceInputMethodService`, in Speech
+  Services by Google. No keycode or public intent opens a keyboard's own mic button.
+- **Swapping in starts dictation.** Pixel 9, Android 17, 2026-12-15: `ime set` took 229 ms and the
+  IME listened without a tap, then said "Didn't catch that" after silence.
+- **Not on every device.** AYN Thor, 2026-12-15: no Speech Services and no recognition service, so
+  the Voice typing row warns while bound, and its **Get it** opens its Play Store page
+  (the web page without a store app).
+- **Press and release are queued**, so a quick release can't overtake its press.
+- **Buttons only**, like Android keys, and withheld from the game the same way.
+
 ## Buttons Dolphin leaves
 
 Dolphin takes a pad key only if a binding read that input in the last second

@@ -1,14 +1,17 @@
 package com.joegec.joycon2android.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Icon
@@ -20,9 +23,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import com.joegec.joycon2android.core.designsystem.R
 import com.joegec.joycon2android.ui.theme.Accent
 import com.joegec.joycon2android.ui.theme.Dimens
@@ -74,9 +83,16 @@ fun SettingSwitch(
     }
 }
 
+/** With an [action], the whole warning is one full-width focusable button, its label styled as a link at the end. */
 @Composable
-fun SettingWarning(text: String) {
+fun SettingWarning(text: String, action: WarningAction? = null) {
     Row(
+        modifier = if (action == null) Modifier else Modifier
+            .fillMaxWidth()
+            .highlightOutset(Dimens.highlightPadding, Dimens.highlightPadding)
+            .clip(RoundedCornerShape(Dimens.buttonCorner))
+            .clickable(role = Role.Button, onClickLabel = action.label, onClick = action.onClick)
+            .padding(Dimens.highlightPadding),
         horizontalArrangement = Arrangement.spacedBy(Dimens.statusDotGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -86,6 +102,13 @@ fun SettingWarning(text: String) {
             tint = WarningText,
             modifier = Modifier.size(Dimens.iconSizeTiny),
         )
-        Text(text, color = WarningText, style = MaterialTheme.typography.bodySmall)
+        Text(warningText(text, action), color = WarningText, style = MaterialTheme.typography.bodySmall)
     }
+}
+
+private fun warningText(text: String, action: WarningAction?): AnnotatedString = buildAnnotatedString {
+    append(text)
+    action ?: return@buildAnnotatedString
+    append(" ")
+    withStyle(SpanStyle(color = Accent, fontWeight = FontWeight.Bold)) { append(action.label) }
 }

@@ -7,6 +7,8 @@ import com.joegec.joycon2android.buttonmapping.PointerOptions
 data class DeviceKeyWarnings(
     val androidNeedsShizuku: Boolean = false,
     val keyboardAndMouseNeedShizuku: Boolean = false,
+    val voiceTypingNeedsShizuku: Boolean = false,
+    val voiceTypingMissing: Boolean = false,
     /** What each held body's controllers can point with; a body no one holds offers everything. */
     val pointerOptions: Map<PlayerBody, PointerOptions> = emptyMap(),
 ) {

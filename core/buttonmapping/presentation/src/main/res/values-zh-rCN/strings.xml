@@ -156,6 +156,11 @@
     <string name="android_key_back">返回</string>
     <string name="android_key_screenshot">截图</string>
     <string name="android_keys_need_shizuku">走 DSU 时，这些需要 Shizuku 正在运行。</string>
+    <string name="voice_typing">语音输入</string>
+    <string name="voice_typing_description">按住即可在文本框中语音输入。请一直按住，直到文字出现。</string>
+    <string name="voice_typing_needs_shizuku">语音输入需要 Shizuku 正在运行。</string>
+    <string name="voice_typing_missing">语音输入需要 Google 语音服务（Speech Services by Google）。</string>
+    <string name="voice_typing_get">获取</string>
     <string name="section_keyboard">键盘</string>
     <string name="keyboard_add_key">添加按键</string>
     <string name="keyboard_keys_need_shizuku">键盘按键需要 Shizuku 正在运行。</string>

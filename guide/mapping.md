@@ -56,6 +56,9 @@ Saved layouts remember all of these.
 These never reach the game, and need Shizuku running.
 
 - **Android**: bind **Home**, **Back** or **Screenshot** to a button. Home always leaves the game.
+- **Voice typing** (in Android): hold its button to dictate into the text box you're typing in, and keep
+  holding until the text shows; let go to get your keyboard back. It listens through whichever mic Google voice typing normally uses.
+  Needs **Speech Services by Google**: if it's missing, tap **Get it** under the row.
 - **Keyboard**: **Add a key** binds a button or stick direction to a key (arrows, Enter, Esc, Space,
   letters, digits, F1–F12, Shift, Ctrl, Alt). A stick presses at half tilt. While a letter is bound,
   Android hides the on-screen keyboard: tap **Other** on the letter to bring it back.

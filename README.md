@@ -22,8 +22,8 @@ Joycon2Android connects to them itself and gives each player an ordinary gamepad
 - **A gamepad per player** that every app sees, so multiplayer just works, with HD rumble.
 - **Motion for emulators** over DSU (cemuhook) for players 1–4.
 - **One-tap setup** for Eden and Dolphin.
-- **Custom mapping** per player and console, including keyboard keys, mouse clicks and Android's Home,
-  Back and Screenshot.
+- **Custom mapping** per player and console, including keyboard keys, mouse clicks, Android's Home,
+  Back and Screenshot, and hold-to-talk voice typing.
 - **Joy-Con mouse**: stand a Joy-Con 2 on its rail, push any controller's stick, or point it, to move Android's pointer.
 - **Home-screen widget** to reconnect without opening the app.
 - **Third-party clones** that use the console protocol, tested with the NYXI Hyperion 3. These have

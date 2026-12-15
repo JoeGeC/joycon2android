@@ -17,6 +17,7 @@ import com.joegec.joycon2android.buttonmapping.androidKeyBindings
 import com.joegec.joycon2android.buttonmapping.keyboardKeyBindings
 import com.joegec.joycon2android.buttonmapping.mouseActionBindings
 import com.joegec.joycon2android.buttonmapping.mouseCombos
+import com.joegec.joycon2android.buttonmapping.voiceTypingBindings
 import com.joegec.joycon2android.gamepad.keyboard.DeclareKeyboardKeysUseCase
 import com.joegec.joycon2android.gamepad.keyboard.KeyboardRepository
 import com.joegec.joycon2android.gamepad.keyboard.PushKeyboardFrameUseCase
@@ -38,7 +39,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-/** Android keys, keyboard keys and the Joy-Con mouse, from every running tab's mapping, in each frame. */
+/** Android keys, voice typing, keyboard keys and the Joy-Con mouse, from every running tab's mapping, in each frame. */
 class DeviceKeysRouting(
     private val scope: CoroutineScope,
     private val observeControllerMapping: ObserveControllerMappingUseCase,
@@ -86,6 +87,11 @@ class DeviceKeysRouting(
     private val keyboardKeyRouter = HeldKeyRouter(OutputBindings(acting, keyboardBindings)) { held ->
         copy(keyboard = keyboard.copy(keys = held))
     }
+    private val voiceTyping = VoiceTypingSwitch(scope, ShellOutput(readyShell)::invoke)
+    private val voiceTypingRouter = HeldKeyRouter(OutputBindings(acting, bindingsFor { entries, _, _ -> entries.voiceTypingBindings() })) { held ->
+        voiceTyping.hold(held.isNotEmpty())
+        this
+    }
     private val pushKeyboardFrame = PushKeyboardFrameUseCase(keyboardRepository)
     private val mouseRouting = MouseRouting(
         setups = mouseSetups,
@@ -114,6 +120,7 @@ class DeviceKeysRouting(
         pause.onFrame(state.activePlayers)
         val routed = androidKeyRouter.route(state)
             .let { keyboardKeyRouter.route(state, it) }
+            .let { voiceTypingRouter.route(state, it) }
             .let { mouseRouting.route(state, it) }
         pushKeyboardFrame(routed.keyboard)
         return routed

@@ -8,6 +8,7 @@ import com.joegec.joycon2android.assignment.ComboAssignmentDetector
 import com.joegec.joycon2android.assignment.PlayerAssignmentManager
 import com.joegec.joycon2android.assignment.PlayerStateResolver
 import com.joegec.joycon2android.androidkeys.DeviceKeysRouting
+import com.joegec.joycon2android.androidkeys.VoiceTypingAvailability
 import com.joegec.joycon2android.ble.ScanReadiness
 import com.joegec.joycon2android.buttonmapping.ConfirmPressUseCase
 import com.joegec.joycon2android.buttonmapping.Console
@@ -155,6 +156,7 @@ class AppContainer(context: Context) {
     )
     val emulatorLauncher = EmulatorLauncher(appContext)
     val deviceScreens = DeviceScreens(appContext)
+    val voiceTypingAvailability = VoiceTypingAvailability(appContext.packageManager)
 
     // --- Output: what's being played picks the devices and the console mapped: docs/architecture.md#output ---
     private val playingRepository: PlayingRepository = PlayingDataStore(appContext, emulatorSetup::tabTarget)

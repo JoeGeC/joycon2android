@@ -47,7 +47,7 @@ internal fun MouseSection(
     state: PlayerMappingUiState,
     controller: LiveController,
     actions: MappingActions,
-    warnings: List<String>,
+    warnings: List<SectionWarning>,
     pointerOptions: PointerOptions,
 ) {
     val on = state.mapping.joyconMouse(console)
@@ -78,7 +78,7 @@ private fun MouseSettings(
     state: PlayerMappingUiState,
     controller: LiveController,
     actions: MappingActions,
-    warnings: List<String>,
+    warnings: List<SectionWarning>,
     pointerOptions: PointerOptions,
 ) {
     val held = pointerOptions.resolve(state.mapping.heldPointer)
@@ -87,7 +87,7 @@ private fun MouseSettings(
         Modifier.padding(top = Dimens.mappingSwitchBottomPadding),
         verticalArrangement = Arrangement.spacedBy(Dimens.elementSpacing),
     ) {
-        warnings.forEach { SettingWarning(it) }
+        SectionWarnings(warnings)
         if (pointerOptions.desk) DeskMouseSwitch(state, actions)
         HeldPointerChoice(
             options = HeldPointer.entries.filter { it in pointerOptions.held },
