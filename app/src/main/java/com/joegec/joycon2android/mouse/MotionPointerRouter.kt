@@ -11,7 +11,8 @@ import com.joegec.joycon2android.model.PlayerNumber
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Points with the gyro of each player in Motion mode with their mouse on. [mouseActions] are the
+ * Points with the gyro of each player whose held pointer is motion, switched on, while neither Joy-Con
+ * is on the desk. [mouseActions] are the
  * mapping's, before [MouseModes.actingBindings]: docs/virtual-gamepad.md#motion-pointer
  */
 class MotionPointerRouter(
@@ -28,7 +29,7 @@ class MotionPointerRouter(
     private val lastPackets = mutableMapOf<PlayerNumber, Int>()
 
     fun route(state: AppUiState) {
-        val pointing = if (enabled.value) state.players.filter(modes::pointsWithMotion) else emptyList()
+        val pointing = if (enabled.value) state.players.filter { modes.pointsWithMotion(it) && !modes.deskHasPointer(it) } else emptyList()
         val players = pointing.mapTo(mutableSetOf()) { it.player }
         pointers.keys.retainAll(players)
         lastPackets.keys.retainAll(players)

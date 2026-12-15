@@ -3,10 +3,10 @@ package com.joegec.joycon2android.androidkeys
 import com.joegec.joycon2android.KeyboardDeclarationPolicy
 import com.joegec.joycon2android.buttonmapping.ConfirmPressUseCase
 import com.joegec.joycon2android.buttonmapping.Console
-import com.joegec.joycon2android.buttonmapping.HoldCombo
 import com.joegec.joycon2android.buttonmapping.JoyconMouseSetup
 import com.joegec.joycon2android.buttonmapping.JoyconSide
 import com.joegec.joycon2android.buttonmapping.KeyBindings
+import com.joegec.joycon2android.buttonmapping.MouseCombo
 import com.joegec.joycon2android.buttonmapping.ObserveJoyconMouseSetupsUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveControllerMappingUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveKeyBindingsUseCase
@@ -16,7 +16,7 @@ import com.joegec.joycon2android.buttonmapping.SetDeviceKeysPausedUseCase
 import com.joegec.joycon2android.buttonmapping.androidKeyBindings
 import com.joegec.joycon2android.buttonmapping.keyboardKeyBindings
 import com.joegec.joycon2android.buttonmapping.mouseActionBindings
-import com.joegec.joycon2android.buttonmapping.mouseModeCombos
+import com.joegec.joycon2android.buttonmapping.mouseCombos
 import com.joegec.joycon2android.gamepad.keyboard.DeclareKeyboardKeysUseCase
 import com.joegec.joycon2android.gamepad.keyboard.KeyboardRepository
 import com.joegec.joycon2android.gamepad.keyboard.PushKeyboardFrameUseCase
@@ -71,9 +71,9 @@ class DeviceKeysRouting(
     private val mouseUsers: StateFlow<Set<PlayerNumber>> = mouseSetups.map { it.keys }
         .stateIn(scope, SharingStarted.Eagerly, emptySet())
 
-    // Every layout binds a combo, so only a player using the mouse can toggle it.
-    private val mouseModeCombos: StateFlow<Map<PlayerNumber, KeyBindings<HoldCombo>>> =
-        combine(bindingsFor { entries, side, sideways -> entries.mouseModeCombos(side, sideways) }, mouseUsers) { combos, users ->
+    // Every layout binds a combo, so only a player using the mouse can hold one.
+    private val mouseCombos: StateFlow<Map<PlayerNumber, KeyBindings<MouseCombo>>> =
+        combine(bindingsFor { entries, side, sideways -> entries.mouseCombos(side, sideways) }, mouseUsers) { combos, users ->
             combos.filterKeys { it in users }
         }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
@@ -92,7 +92,7 @@ class DeviceKeysRouting(
         console = console,
         acting = acting,
         actionBindings = mouseBindings,
-        comboBindings = mouseModeCombos,
+        comboBindings = mouseCombos,
         enabled = mouseRepository.enabled,
         nowMs = nowMs,
         confirmPress = { confirmPress(it) },

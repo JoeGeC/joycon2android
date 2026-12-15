@@ -4,6 +4,8 @@
     <string name="output_status_on_for">已开启：%1$s</string>
     <string name="output_status_mouse_on">%1$s · %2$s 的鼠标已开启</string>
     <string name="output_status_mouse_off">%1$s · %2$s 的鼠标已关闭</string>
+    <string name="output_status_mouse_stick">%1$s · %2$s 使用摇杆指针</string>
+    <string name="output_status_mouse_motion">%1$s · %2$s 使用体感指针</string>
     <string name="player_label">P%1$d</string>
     <string name="output_playing">正在玩：</string>
     <string name="playing_picker_title">正在玩</string>

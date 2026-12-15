@@ -71,7 +71,7 @@ class MouseDefaultsTest {
 
     @Test
     fun `on Stick a pair scrolls with the left stick, which also points`() {
-        val entries = mouseDefaults(JoyconSide.DUAL, PointerControl.STICK)
+        val entries = mouseDefaults(JoyconSide.DUAL, HeldPointer.STICK)
 
         assertEquals("LEFT_STICK_UP", entries[MouseAction.SCROLL_UP.targetKey])
         assertEquals("LEFT_STICK_LEFT", entries[MouseAction.SCROLL_LEFT.targetKey])

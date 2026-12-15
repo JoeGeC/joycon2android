@@ -19,7 +19,7 @@ import com.joegec.joycon2android.ui.components.InlineSlider
 import com.joegec.joycon2android.ui.theme.Dimens
 import com.joegec.joycon2android.ui.theme.TextDim
 
-/** Hangs under the toggle combo's row, as its hold time. */
+/** Hangs under the combo rows, as the hold time of both. */
 @Composable
 internal fun MouseToggleHoldSlider(millis: Int, changed: Boolean, onSetMillis: (Int) -> Unit) {
     Row(

@@ -22,9 +22,12 @@ data class OutputCardState(
     /** Where an emulator set up by hand finds DSU. */
     val dsuAddress: String = "",
     val shizukuAvailable: Boolean = true,
-    /** Players whose combo switched their Joy-Con mouse from where it starts. */
+    /** Players whose combo switched their held pointer on or off from where it starts. */
     val mouseOnPlayers: Set<PlayerNumber> = emptySet(),
     val mouseOffPlayers: Set<PlayerNumber> = emptySet(),
+    /** Players whose Toggle Stick/Motion combo moved them off their layout's held pointer. */
+    val mouseStickPlayers: Set<PlayerNumber> = emptySet(),
+    val mouseMotionPlayers: Set<PlayerNumber> = emptySet(),
 ) {
     val playing: Playing get() = selection.playing
 

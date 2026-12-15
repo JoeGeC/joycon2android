@@ -9,7 +9,7 @@ class ObserveControllerMappingUseCase(private val repository: ControllerMappingR
     operator fun invoke(console: Console, body: PlayerBody): Flow<Map<String, String>> =
         repository.observe(console, body).map { stored ->
             val own = stored.withLegacyButtonNamesRenamed().withLegacyStickRoutesExpanded()
-            (mouseDefaults(body.side, stored.pointerControl) + MappingPresets.default(console).entries(body.side) + own)
+            (mouseDefaults(body.side, stored.heldPointer) + MappingPresets.default(console).entries(body.side) + own)
                 .withSidewaysScrollBesideVertical(own)
         }
 }

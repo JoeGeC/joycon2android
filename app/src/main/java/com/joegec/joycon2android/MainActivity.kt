@@ -62,7 +62,8 @@ import com.joegec.joycon2android.ui.components.ProvideTips
 import com.joegec.joycon2android.model.PlayerState
 import com.joegec.joycon2android.dsu.presentation.DsuSlotLimitWarning
 import com.joegec.joycon2android.buttonmapping.Console
-import com.joegec.joycon2android.buttonmapping.pointerControls
+import com.joegec.joycon2android.buttonmapping.HeldPointer
+import com.joegec.joycon2android.buttonmapping.pointerOptions
 import com.joegec.joycon2android.dsu.DsuConfig
 import com.joegec.joycon2android.output.OutputDevice
 import com.joegec.joycon2android.output.Playing
@@ -335,7 +336,7 @@ class MainActivity : ComponentActivity() {
                 deviceKeyWarnings = DeviceKeyWarnings(
                     androidNeedsShizuku = !shizukuAvailable,
                     keyboardAndMouseNeedShizuku = !shizukuAvailable,
-                    pointerControls = players.mapNotNull { player -> player.body()?.let { it to player.pointerControls } }.toMap(),
+                    pointerOptions = players.mapNotNull { player -> player.body()?.let { it to player.pointerOptions } }.toMap(),
                 ),
                 motion = selection.motion.takeIf { selection.playing.motionOptional && selection.playing.console == console },
                 onSetMotion = outputViewModel::setMotion,
@@ -533,6 +534,8 @@ class MainActivity : ComponentActivity() {
                 shizukuAvailable = shizukuAvailable,
                 mouseOnPlayers = mouseModeStatus.on,
                 mouseOffPlayers = mouseModeStatus.off,
+                mouseStickPlayers = mouseModeStatus.pointers.filterValues { it == HeldPointer.STICK }.keys,
+                mouseMotionPlayers = mouseModeStatus.pointers.filterValues { it == HeldPointer.MOTION }.keys,
             ),
             actions = OutputCardActions(
                 select = outputViewModel::select,

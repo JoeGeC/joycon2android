@@ -32,7 +32,7 @@ class ObserveControllerMappingUseCaseTest {
     @Test
     fun `unset scroll left and right follow a stored scroll up onto the pointer stick`() {
         val stored = mapOf(
-            POINTER_CONTROL_KEY to pointerControlEntry(PointerControl.STICK),
+            HELD_POINTER_KEY to HeldPointer.STICK.name,
             MouseAction.SCROLL_UP.targetKey to "LEFT_STICK_UP",
             MouseAction.SCROLL_DOWN.targetKey to "LEFT_STICK_DOWN",
         )

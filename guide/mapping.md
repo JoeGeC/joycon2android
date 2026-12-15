@@ -59,32 +59,41 @@ These never reach the game, and need Shizuku running.
 - **Keyboard**: **Add a key** binds a button or stick direction to a key (arrows, Enter, Esc, Space,
   letters, digits, F1–F12, Shift, Ctrl, Alt). A stick presses at half tilt. While a letter is bound,
   Android hides the on-screen keyboard: tap **Other** on the letter to bring it back.
-- **Mouse**: **Use the mouse** (on for Mouse & keys, off elsewhere), then pick what moves the pointer:
-  - **Desk**: stand a Joy-Con 2 on its rail and slide it like a mouse, even in an emulator. The
-    buttons only leave the game while the Joy-Con stands on the desk.
-  - **Stick**: **Pointer stick** (left by default; a lone Joy-Con uses its own) moves the pointer, as
-    fast as **Pointer speed** says. Hold **Hold to scroll** (ZL on a pair, the button in A's place
-    on a sideways Joy-Con) and push the stick any way to scroll, sideways too. If the **Scroll**
-    rows sit on another stick, that stick scrolls only while Hold to scroll is held, or always if
-    it's None.
-  - **Motion**: point the controller (a pair's right Joy-Con) to move the pointer, flat or upright.
-    **Pointer speed** sets how far it goes for a turn. Hold **Hold to pause pointer** (ZL on a pair,
-    the button in A's place on a lone Joy-Con) to stop it while you re-aim. A click holds the
-    pointer still for a moment so it lands where you aimed; keep holding to drag. Hold still for a
-    couple of seconds after connecting so it stops drifting.
+- **Mouse**: **Use the mouse** (on for Mouse & keys, off elsewhere), then what moves the pointer.
+  Both can be on:
+  - **Desk mouse** (Joy-Con 2 only, on by default): stand a Joy-Con 2 on its rail and slide it like a
+    mouse, even in an emulator. The buttons only leave the game while the Joy-Con stands on the desk.
+  - **In your hands**: what points while you hold the controller.
+    - **Off**: nothing. Where the desk can't point (a Pro, GameCube or third-party Joy-Con), Stick is
+      the default instead.
+    - **Stick**: **Pointer stick** (left by default; a lone Joy-Con uses its own) moves the pointer,
+      as fast as **Pointer speed** says. Hold **Hold to scroll** (ZL on a pair, the button in A's
+      place on a sideways Joy-Con) and push the stick any way to scroll, sideways too. If the
+      **Scroll** rows sit on another stick, that stick scrolls only while Hold to scroll is held, or
+      always if it's None.
+    - **Motion**: point the controller (a pair's right Joy-Con) to move the pointer, flat or upright.
+      **Pointer speed** sets how far it goes for a turn. Hold **Hold to pause pointer** (ZL on a
+      pair, the button in A's place on a lone Joy-Con) to stop it while you re-aim. A click holds the
+      pointer still for a moment so it lands where you aimed; keep holding to drag. Hold still for a
+      couple of seconds after connecting so it stops drifting.
 
-  Desk needs a Joy-Con 2 and Motion a controller with a gyroscope; any controller can use Stick, and
-  the screen only offers what the held controller has.
+  Put a Joy-Con down on the desk and it takes over the pointer; pick it up and your hands point
+  again. Motion needs a controller with a gyroscope, and the screen only offers what the held
+  controller has.
 
-  Clicks default to R, ZR and RS (L, ZL and LS on a left Joy-Con). On Desk the right stick scrolls
-  (the left on a left Joy-Con).
-- **Toggle combo**: hold it while playing to switch that player's mouse on or off. **Hold for**,
-  under it, sets how long: from Tap up to 1 second (the default), in tenths of a second.
-  Desk starts on. Stick and Motion start on in Mouse & keys and off in a game: hold the combo to hand the
-  whole controller to Android, so the game sees nothing until you hold it again. Starts as **C**
-  (**Capture** on a left Joy-Con); tap it and hold new buttons to change it. The game never sees the
-  combo held, only a quick tap when you let go early, so pick buttons it rarely uses. On Tap the game
-  never sees it at all. Restarting the
-  app puts every mouse back where it starts.
+  Clicks default to R, ZR and RS (L, ZL and LS on a left Joy-Con). With your hands Off the right
+  stick scrolls (the left on a left Joy-Con).
+- **Toggle on/off**: hold it while playing to switch that player's mouse on or off: the desk and the
+  pointer in your hands together, so it's also the quick way to stop a desk Joy-Con that wakes by
+  mistake. With your hands Off it starts on. With Stick or Motion it starts on in Mouse & keys and
+  off in a game: hold the combo to hand the whole controller to Android, so the game sees nothing
+  until you hold it again. Want the desk in a game while the game keeps the controller? Set your
+  hands to Off. Starts as **C** (**Capture** on a left Joy-Con); tap it and hold new buttons to change it.
+- **Toggle Stick/Motion** (on a controller that can do both): hold it to flip between Stick and Motion,
+  which also switches the pointer on. Unbound to start. The Output card says when you've switched.
+- **Hold for**, under the combos, sets how long both are held: from Tap up to 1 second (the
+  default), in tenths of a second. The game never sees a combo held, only a quick tap when you let go
+  early, so pick buttons it rarely uses. On Tap the game never sees it at all. Restarting the app
+  puts every pointer back where its layout starts.
 
 The keyboard and mouse turn on by themselves once a mapping uses them.

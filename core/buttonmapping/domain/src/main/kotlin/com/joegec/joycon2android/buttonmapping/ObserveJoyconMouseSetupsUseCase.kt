@@ -14,9 +14,16 @@ class ObserveJoyconMouseSetupsUseCase(private val observeControllerMapping: Obse
         return combine(
             mappings.map { (console, body) ->
                 observeControllerMapping(console, body).map { entries ->
-                    if (entries.joyconMouse(console)) body.player to JoyconMouseSetup(entries.pointerControl, entries.pointerSpeedPercent, entries.pointerStickChoice) else null
+                    if (entries.joyconMouse(console)) body.player to entries.mouseSetup() else null
                 }
             },
         ) { setups -> setups.filterNotNull().toMap() }
     }
 }
+
+private fun Map<String, String>.mouseSetup() = JoyconMouseSetup(
+    held = heldPointer,
+    desk = deskMouse,
+    speedPercent = pointerSpeedPercent,
+    stick = pointerStickChoice,
+)

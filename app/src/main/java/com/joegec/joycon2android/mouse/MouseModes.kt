@@ -1,62 +1,90 @@
 package com.joegec.joycon2android.mouse
 
 import com.joegec.joycon2android.buttonmapping.Console
+import com.joegec.joycon2android.buttonmapping.HeldPointer
 import com.joegec.joycon2android.buttonmapping.JoyconMouseSetup
 import com.joegec.joycon2android.buttonmapping.KeyBindings
 import com.joegec.joycon2android.buttonmapping.MappingSource
-import com.joegec.joycon2android.buttonmapping.PointerControl
+import com.joegec.joycon2android.buttonmapping.MouseCombo
+import com.joegec.joycon2android.buttonmapping.MouseComboAction
 import com.joegec.joycon2android.buttonmapping.StickSource
-import com.joegec.joycon2android.buttonmapping.pointerControls
-import com.joegec.joycon2android.buttonmapping.resolve
+import com.joegec.joycon2android.buttonmapping.pointerOptions
 import com.joegec.joycon2android.gamepad.mouse.ScrollAxes
 import com.joegec.joycon2android.gamepad.mouse.pointerStick
+import com.joegec.joycon2android.gamepad.mouse.restsOnDesk
 import com.joegec.joycon2android.model.MouseAction
 import com.joegec.joycon2android.model.PlayerNumber
 import com.joegec.joycon2android.model.PlayerState
 import kotlinx.coroutines.flow.StateFlow
 
-/** Whether each player's Joy-Con mouse is on, and what moves its pointer: docs/virtual-gamepad.md#mouse-on-and-off */
+/** Whether each player's mouse is on, and what their hands point with: docs/virtual-gamepad.md#mouse-on-and-off */
 class MouseModes(
     private val setups: StateFlow<Map<PlayerNumber, JoyconMouseSetup>>,
     private val console: StateFlow<Console>,
 ) {
-    // Set by the combo and kept through a change of Desk, Stick or game; unset, a mouse starts where its choice does.
+    // Set by the combos and kept through a change of layout or game; unset, a player's starts as their layout does.
     @Volatile
     private var chosen = emptyMap<PlayerNumber, Boolean>()
 
-    /** Null for a player not using the mouse. A controller that can't point as chosen points with its stick. */
-    fun setupOf(player: PlayerState): JoyconMouseSetup? {
-        val setup = setups.value[player.player] ?: return null
-        return setup.copy(control = player.pointerControls.resolve(setup.control))
+    @Volatile
+    private var switched = emptyMap<PlayerNumber, HeldPointer>()
+
+    fun setupOf(player: PlayerState): JoyconMouseSetup? = setups.value[player.player]
+
+    /** What the hands point with, as the controller allows; [HeldPointer.OFF] for a player not using the mouse. */
+    fun heldPointerOf(player: PlayerState): HeldPointer {
+        val setup = setupOf(player) ?: return HeldPointer.OFF
+        return switched[player.player] ?: player.pointerOptions.resolve(setup.held)
     }
 
-    fun isOn(player: PlayerState): Boolean {
-        val setup = setupOf(player) ?: return false
-        return chosen[player.player] ?: startsOn(setup.control)
-    }
+    fun hasHeldPointer(player: PlayerState): Boolean = heldPointerOf(player) != HeldPointer.OFF
+
+    private fun hasDesk(player: PlayerState): Boolean = setupOf(player)?.desk == true && player.pointerOptions.desk
+
+    /** Something can point, so Toggle on/off has something to switch. */
+    fun canToggle(player: PlayerState): Boolean = hasHeldPointer(player) || hasDesk(player)
+
+    /** The whole mouse, desk and held pointer together. */
+    fun isOn(player: PlayerState): Boolean = canToggle(player) && chosen[player.player] ?: startsOn(player)
 
     fun switch(player: PlayerState) {
-        if (setupOf(player) == null) return
+        if (!canToggle(player)) return
         chosen = chosen + (player.player to !isOn(player))
     }
 
-    /** A player who leaves starts where their choice does when they're back. */
+    /** Flips between the stick and motion, and turns the held pointer on. */
+    fun switchPointer(player: PlayerState) {
+        if (!player.pointerOptions.canSwitch) return
+        val next = when (heldPointerOf(player)) {
+            HeldPointer.STICK -> HeldPointer.MOTION
+            HeldPointer.MOTION -> HeldPointer.STICK
+            HeldPointer.OFF -> return
+        }
+        switched = switched + (player.player to next)
+        chosen = chosen + (player.player to true)
+    }
+
+    /** A player who leaves starts as their layout does when they're back. */
     fun keepOnly(players: List<PlayerState>) {
         val present = players.mapTo(mutableSetOf()) { it.player }
         if (!present.containsAll(chosen.keys)) chosen = chosen.filterKeys { it in present }
+        if (!present.containsAll(switched.keys)) switched = switched.filterKeys { it in present }
     }
 
-    fun pointsWithStick(player: PlayerState): Boolean = isOn(player) && setupOf(player)?.control == PointerControl.STICK
+    fun pointsWithStick(player: PlayerState): Boolean = isOn(player) && heldPointerOf(player) == HeldPointer.STICK
 
-    fun pointsWithMotion(player: PlayerState): Boolean = isOn(player) && setupOf(player)?.control == PointerControl.MOTION
+    fun pointsWithMotion(player: PlayerState): Boolean = isOn(player) && heldPointerOf(player) == HeldPointer.MOTION
 
-    /** A stick or motion pointer spends the controller itself, so its buttons go to the mouse. */
-    fun pointsWithController(player: PlayerState): Boolean = pointsWithStick(player) || pointsWithMotion(player)
+    /** A held pointer spends the controller itself, so its buttons go to the mouse. */
+    fun pointsWithController(player: PlayerState): Boolean = isOn(player) && hasHeldPointer(player)
 
     /** In Mouse & keys the pad, switched on, is the player's to keep. */
     fun takesThePad(player: PlayerState): Boolean = pointsWithController(player) && console.value != Console.PC
 
-    fun movesOnDesk(player: PlayerState): Boolean = isOn(player) && setupOf(player)?.control == PointerControl.DESK
+    fun movesOnDesk(player: PlayerState): Boolean = isOn(player) && hasDesk(player)
+
+    /** A Joy-Con on the desk moves the pointer, so the held pointer waits. */
+    fun deskHasPointer(player: PlayerState): Boolean = movesOnDesk(player) && player.restsOnDesk
 
     /** Null unless the stick points. */
     fun pointerStickOf(player: PlayerState): StickSource? =
@@ -66,6 +94,12 @@ class MouseModes(
     fun actingBindings(player: PlayerState, bindings: KeyBindings<MouseAction>): KeyBindings<MouseAction> {
         val holding = if (pointsWithMotion(player)) bindings else bindings.without(MouseAction.PAUSE_HOLD)
         return stickBindings(player, holding)
+    }
+
+    /** Toggle Stick/Motion acts only for a held pointer, where the controller can point both ways. */
+    fun actingCombos(player: PlayerState, combos: KeyBindings<MouseCombo>): KeyBindings<MouseCombo> {
+        if (hasHeldPointer(player) && player.pointerOptions.canSwitch) return combos
+        return combos.sources.keys.filter { it.action == MouseComboAction.SWITCH_POINTER }.fold(combos) { acting, combo -> acting.without(combo) }
     }
 
     private fun stickBindings(player: PlayerState, bindings: KeyBindings<MouseAction>): KeyBindings<MouseAction> {
@@ -93,17 +127,23 @@ class MouseModes(
     private fun holdsScroll(player: PlayerState, bindings: KeyBindings<MouseAction>) =
         MouseAction.SCROLL_HOLD in bindings.heldKeys(player)
 
-    /** Players whose combo has their mouse away from where it starts. */
+    /** What the combos have changed for each player, against where their layout starts. */
     fun status(players: List<PlayerState>): MouseModeStatus {
-        val moved = players.filter { player ->
-            val setup = setupOf(player)
-            setup != null && chosen[player.player]?.let { it != startsOn(setup.control) } == true
-        }
+        val moved = players.filter { player -> canToggle(player) && chosen[player.player]?.let { it != startsOn(player) } == true }
         val (on, off) = moved.partition(::isOn)
-        return MouseModeStatus(on = on.mapTo(mutableSetOf()) { it.player }, off = off.mapTo(mutableSetOf()) { it.player })
+        val repointed = players.filter(::hasHeldPointer).filter { player ->
+            val setup = setupOf(player) ?: return@filter false
+            switched[player.player]?.let { it != player.pointerOptions.resolve(setup.held) } == true
+        }
+        return MouseModeStatus(
+            on = on.mapTo(mutableSetOf()) { it.player },
+            off = off.mapTo(mutableSetOf()) { it.player },
+            pointers = repointed.associate { it.player to heldPointerOf(it) },
+        )
     }
 
-    private fun startsOn(control: PointerControl) = control == PointerControl.DESK || console.value == Console.PC
+    // A held pointer takes the pad, so in a game it waits for the combo; the desk alone takes nothing.
+    private fun startsOn(player: PlayerState) = console.value == Console.PC || !hasHeldPointer(player)
 
     private companion object {
         val VERTICAL_ROWS = listOf(MouseAction.SCROLL_UP, MouseAction.SCROLL_DOWN)

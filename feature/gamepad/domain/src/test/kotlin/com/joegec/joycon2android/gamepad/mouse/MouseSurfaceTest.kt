@@ -20,26 +20,26 @@ class MouseSurfaceTest {
     private fun left(input: JoyconInput) = ConnectedJoycon("left", Side.LEFT, "L", input = input)
 
     @Test
-    fun `a Joy-Con in the hands leaves its buttons to the game`() {
-        assertFalse(PlayerState(PlayerNumber.P1, right = right(held)).spendsButtonsOnMouse)
+    fun `a Joy-Con in the hands isn't on the desk`() {
+        assertFalse(PlayerState(PlayerNumber.P1, right = right(held)).restsOnDesk)
     }
 
     @Test
-    fun `a Joy-Con on a surface spends its buttons on the mouse`() {
-        assertTrue(PlayerState(PlayerNumber.P1, right = right(onDesk)).spendsButtonsOnMouse)
+    fun `a Joy-Con standing on a surface is on the desk`() {
+        assertTrue(PlayerState(PlayerNumber.P1, right = right(onDesk)).restsOnDesk)
     }
 
     @Test
-    fun `one of a pair on a surface spends both hands' buttons`() {
+    fun `one of a pair on a surface puts the pair on the desk`() {
         val pair = PlayerState(PlayerNumber.P1, left = left(held), right = right(onDesk))
 
-        assertTrue(pair.spendsButtonsOnMouse)
+        assertTrue(pair.restsOnDesk)
     }
 
     @Test
-    fun `a controller with no sensor always spends them, as it can never stand on one`() {
+    fun `a controller with no sensor is never on the desk`() {
         val pro = ConnectedJoycon("pro", Side.PRO, "Pro", input = JoyconInput())
 
-        assertTrue(PlayerState(PlayerNumber.P1, left = pro).spendsButtonsOnMouse)
+        assertFalse(PlayerState(PlayerNumber.P1, left = pro).restsOnDesk)
     }
 }

@@ -231,18 +231,22 @@ In `JoyconScreen.kt`:
   matter. A bound letter adds a `SettingWarning` that the on-screen keyboard hides.
 - **Mouse opens on a Use the mouse switch**, the rest expanding beneath it only while it's on, as an
   Output card's setup does: rows for a mouse that isn't up would read as broken.
-- **Desk or Stick is an untitled `SegmentedChoice`** under the switch, as the Wii controller is, its
-  description cross-fading beneath. A controller without the desk sensor gets the Stick description
-  alone: offering Desk would offer a pointer that can't move. Stick adds **Pointer speed** beneath,
-  and on a two-stick controller a **Pointer stick** row (`OptionDropdown`, Left or Right only): a
-  single choice of two sticks, not a list of sources.
+- **Desk mouse is a `SettingSwitch`, and the hands a titled `SegmentedChoice`.** The desk works by
+  itself once a Joy-Con is put down, so it's a switch beside, not a choice against, Stick and Motion;
+  a combo cycling into Desk would land on a pointer the hands can't use. The switch shows only for a
+  controller with the desk sensor. **In your hands** (Off, Stick, Motion) has its description
+  cross-fading beneath; a controller without a gyroscope loses Motion. With both off, a
+  `SettingWarning` says nothing moves the pointer rather than blocking the choice. Stick or Motion
+  adds **Pointer speed** beneath, and Stick on a two-stick controller a **Pointer stick** row
+  (`OptionDropdown`, Left or Right only): a single choice of two sticks, not a list of sources.
 - **A mouse clash is a `WarningTip` beside each row's label**, on both sides (Hold to scroll and
   Tab), and a warning icon by the section's title, so a collapsed one shows it. The icon alone: the
   label keeps its colour, so the teal of a change still reads. Tapping the icon floats the clash in
   an amber tip bubble under it; a tap anywhere closes it. A sentence doesn't need a sheet, and unlike
   a tip it ignores **Show tips**: it's a warning ([rule](virtual-gamepad.md#clashes)).
 - **Mouse is plain rows**, like Android: few enough to show whole, **Hold to scroll** only on Stick,
-  then **Toggle combo**.
+  then, while anything points, **Toggle on/off**, then **Toggle Stick/Motion** (with a held pointer, only where Stick and Motion can
+  both point) and their shared **Hold for**.
   Tapping it opens `PressComboDialog`, which collects everything held until the controller lets go
   and binds it as one combo; **Clear** unbinds it. It has no list: a dropdown would tick sources that
   fire alone, which a combo doesn't. Its trigger reads "C + RS", "Hold for 1 second" beneath.
@@ -275,7 +279,8 @@ An odd trailing item takes a half cell, a weighted `Spacer` filling the other ha
 Shared in `core/designsystem/.../ui/components/`:
 - `StatusLine` — a status that cross-fades as it changes, lit in the accent (the Output card)
 - `SegmentedChoice` — one of a few options, all in view, any of them lit in the accent (the Wii
-  controller choice)
+  controller choice, the mouse's In your hands). Drawn 40 dp tall, slimmer than a button, as it
+  sits among a section's rows; each segment still takes a 48 dp tap
 - `OptionDropdown` / `DropdownOption` / `PanelDropdownMenu` — the app's picker: an accented current
   value over a panel of alternatives, each row optionally sub-labelled, dimmed or deletable
 - `EmulatorOption` / `EmulatorAutoSetup` — one-tap setup and the mapping button
@@ -285,7 +290,7 @@ Shared in `core/designsystem/.../ui/components/`:
   right change it; up and down move focus on (`passesVerticalFocus`), as a Material slider takes
   every arrow and a d-pad could never leave it
 - `InlineSlider` — an untitled slider with its value beside it, for a row's input column. A setting
-  that belongs to the row above (the toggle combo's hold time) hangs under it with a ↳ icon
+  that belongs to the rows above (the mouse combos' hold time) hangs under them with a ↳ icon
 - `EndDrawer` — a modal drawer from the end edge (the settings panel)
 - `ConfirmDialog` · `TextInputDialog` — ask before a change lands, or ask it for a name
 - `OptionListDialog` — `DropdownOption`s as a radio list in a dialog, for picking with no screen

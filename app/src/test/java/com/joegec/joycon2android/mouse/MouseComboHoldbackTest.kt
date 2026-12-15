@@ -3,11 +3,13 @@ package com.joegec.joycon2android.mouse
 import com.joegec.joycon2android.androidkeys.OutputBindings
 import com.joegec.joycon2android.androidkeys.RoutedOutputs
 import com.joegec.joycon2android.buttonmapping.Console
+import com.joegec.joycon2android.buttonmapping.HeldPointer
 import com.joegec.joycon2android.buttonmapping.HoldCombo
 import com.joegec.joycon2android.buttonmapping.JoyconMouseSetup
 import com.joegec.joycon2android.buttonmapping.KeyBindings
 import com.joegec.joycon2android.buttonmapping.MappingSource
-import com.joegec.joycon2android.buttonmapping.PointerControl
+import com.joegec.joycon2android.buttonmapping.MouseCombo
+import com.joegec.joycon2android.buttonmapping.MouseComboAction
 import com.joegec.joycon2android.gamepad.GamepadFrame
 import com.joegec.joycon2android.model.AppUiState
 import com.joegec.joycon2android.model.ConnectedJoycon
@@ -24,13 +26,13 @@ class MouseComboHoldbackTest {
 
     private val combo = HoldCombo(listOf(MappingSource.Button(JoyconButton.Chat)))
     private val modes = MouseModes(
-        MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.STICK))),
+        MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup(HeldPointer.STICK))),
         MutableStateFlow(Console.SWITCH_PRO),
     )
     private val holdback = MouseComboHoldback(
         OutputBindings(
             MutableStateFlow(true),
-            MutableStateFlow(mapOf(PlayerNumber.P1 to KeyBindings(mapOf(combo to combo.sources)))),
+            MutableStateFlow(mapOf(PlayerNumber.P1 to KeyBindings(mapOf(MouseCombo(MouseComboAction.TOGGLE, combo) to combo.sources)))),
         ),
         modes,
     )

@@ -1,23 +1,26 @@
 package com.joegec.joycon2android.mouse
 
 import com.joegec.joycon2android.buttonmapping.Console
+import com.joegec.joycon2android.buttonmapping.HeldPointer
+import com.joegec.joycon2android.buttonmapping.HoldCombo
 import com.joegec.joycon2android.buttonmapping.JoyconMouseSetup
 import com.joegec.joycon2android.buttonmapping.KeyBindings
 import com.joegec.joycon2android.buttonmapping.MappingSource
-import com.joegec.joycon2android.buttonmapping.PointerControl
+import com.joegec.joycon2android.buttonmapping.MouseCombo
+import com.joegec.joycon2android.buttonmapping.MouseComboAction
 import com.joegec.joycon2android.buttonmapping.StickDirection
 import com.joegec.joycon2android.buttonmapping.StickSource
 import com.joegec.joycon2android.gamepad.mouse.ScrollAxes
 import com.joegec.joycon2android.model.ConnectedJoycon
 import com.joegec.joycon2android.model.JoyconButton
 import com.joegec.joycon2android.model.JoyconInput
+import com.joegec.joycon2android.model.MotionSupport
 import com.joegec.joycon2android.model.MouseAction
 import com.joegec.joycon2android.model.MouseSensor
 import com.joegec.joycon2android.model.PlayerNumber
 import com.joegec.joycon2android.model.PlayerState
 import com.joegec.joycon2android.model.Side
 import kotlinx.coroutines.flow.MutableStateFlow
-import com.joegec.joycon2android.model.MotionSupport
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -36,13 +39,52 @@ class MouseModesTest {
     private val pro = PlayerState(PlayerNumber.P1, left = ConnectedJoycon("pro", Side.PRO, "Pro"))
 
     private fun stick() {
-        setups.value = mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.STICK))
+        setups.value = mapOf(PlayerNumber.P1 to JoyconMouseSetup(HeldPointer.STICK))
+    }
+
+    private fun held(pointer: HeldPointer) {
+        setups.value = mapOf(PlayerNumber.P1 to JoyconMouseSetup(pointer))
+    }
+
+    private val joycon2OnDesk = PlayerState(
+        PlayerNumber.P1,
+        right = ConnectedJoycon("r", Side.RIGHT, "R", input = JoyconInput(accelX = 4096, mouse = MouseSensor(0, 0, 150))),
+    )
+
+    @Test
+    fun `unset, a Joy-Con 2 points on the desk, on from the start, and holds no pointer`() {
+        assertTrue(modes.movesOnDesk(joycon2))
+        assertEquals(HeldPointer.OFF, modes.heldPointerOf(joycon2))
+        assertFalse(modes.pointsWithController(joycon2))
     }
 
     @Test
-    fun `the desk starts on`() {
+    fun `with a held pointer in a game the desk starts off with it, and the toggle turns both on`() {
+        stick()
+        assertFalse(modes.movesOnDesk(joycon2))
+
+        modes.switch(joycon2)
+
         assertTrue(modes.movesOnDesk(joycon2))
-        assertFalse(modes.pointsWithStick(joycon2))
+        assertTrue(modes.pointsWithStick(joycon2))
+    }
+
+    @Test
+    fun `the desk mouse switched off moves nothing`() {
+        setups.value = mapOf(PlayerNumber.P1 to JoyconMouseSetup(desk = false))
+
+        assertFalse(modes.movesOnDesk(joycon2))
+    }
+
+    @Test
+    fun `the desk and a held pointer both stay on, and the held one waits while a Joy-Con is on the desk`() {
+        held(HeldPointer.STICK)
+        modes.switch(joycon2)
+
+        assertTrue(modes.movesOnDesk(joycon2))
+        assertTrue(modes.pointsWithStick(joycon2))
+        assertFalse(modes.deskHasPointer(joycon2))
+        assertTrue(modes.deskHasPointer(joycon2OnDesk))
     }
 
     @Test
@@ -70,24 +112,72 @@ class MouseModesTest {
     }
 
     @Test
-    fun `a mouse switched on stays on when Stick changes to Desk`() {
+    fun `a held pointer switched on stays on when the layout changes Stick to Motion`() {
         stick()
         modes.switch(joycon2)
 
-        setups.value = mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.DESK))
+        held(HeldPointer.MOTION)
 
-        assertTrue(modes.movesOnDesk(joycon2))
-        assertEquals(MouseModeStatus(), modes.status(listOf(joycon2)))
+        assertTrue(modes.pointsWithMotion(joycon2))
     }
 
     @Test
-    fun `a mouse switched off stays off when Desk changes to Stick in Mouse & keys`() {
+    fun `a held pointer switched off stays off when Motion changes to Stick in Mouse & keys`() {
         console.value = Console.PC
+        held(HeldPointer.MOTION)
         modes.switch(joycon2)
 
         stick()
 
         assertFalse(modes.isOn(joycon2))
+    }
+
+    @Test
+    fun `Toggle Stick-Motion flips stick to motion, turns it on, and shows it`() {
+        stick()
+
+        modes.switchPointer(joycon2)
+
+        assertTrue(modes.pointsWithMotion(joycon2))
+        assertEquals(
+            MouseModeStatus(on = setOf(PlayerNumber.P1), pointers = mapOf(PlayerNumber.P1 to HeldPointer.MOTION)),
+            modes.status(listOf(joycon2)),
+        )
+    }
+
+    @Test
+    fun `switching back to the layout's pointer no longer shows as switched`() {
+        stick()
+        modes.switchPointer(joycon2)
+
+        modes.switchPointer(joycon2)
+
+        assertTrue(modes.pointsWithStick(joycon2))
+        assertEquals(MouseModeStatus(on = setOf(PlayerNumber.P1)), modes.status(listOf(joycon2)))
+    }
+
+    @Test
+    fun `Toggle Stick-Motion does nothing without motion, nor with hands off`() {
+        val noGyro = PlayerState(PlayerNumber.P1, left = ConnectedJoycon("pro", Side.PRO, "Pro", input = JoyconInput(motionSupport = MotionSupport.None)))
+        stick()
+        modes.switchPointer(noGyro)
+        assertFalse(modes.isOn(noGyro))
+
+        held(HeldPointer.OFF)
+        modes.switchPointer(joycon2)
+        assertEquals(HeldPointer.OFF, modes.heldPointerOf(joycon2))
+    }
+
+    @Test
+    fun `without motion, Toggle Stick-Motion drops out and Toggle on-off stays`() {
+        val noGyro = PlayerState(PlayerNumber.P1, left = ConnectedJoycon("pro", Side.PRO, "Pro", input = JoyconInput(motionSupport = MotionSupport.None)))
+        val toggle = MouseCombo(MouseComboAction.TOGGLE, HoldCombo(listOf(zl)))
+        val switching = MouseCombo(MouseComboAction.SWITCH_POINTER, HoldCombo(listOf(rightUp)))
+        val combos = KeyBindings(mapOf(toggle to toggle.hold.sources, switching to switching.hold.sources))
+        stick()
+
+        assertEquals(setOf(toggle), modes.actingCombos(noGyro, combos).sources.keys)
+        assertEquals(setOf(toggle, switching), modes.actingCombos(joycon2, combos).sources.keys)
     }
 
     @Test
@@ -101,8 +191,8 @@ class MouseModesTest {
     }
 
     @Test
-    fun `a controller without the desk sensor points with its stick`() {
-        assertEquals(PointerControl.STICK, modes.setupOf(pro)?.control)
+    fun `unset, a controller without the desk sensor holds the stick`() {
+        assertEquals(HeldPointer.STICK, modes.heldPointerOf(pro))
         assertFalse(modes.isOn(pro))
     }
 
@@ -115,14 +205,25 @@ class MouseModesTest {
     }
 
     @Test
-    fun `a desk mouse switched off shows as off`() {
+    fun `with hands off the toggle switches the desk`() {
         modes.switch(joycon2)
 
+        assertFalse(modes.movesOnDesk(joycon2))
         assertEquals(MouseModeStatus(off = setOf(PlayerNumber.P1)), modes.status(listOf(joycon2)))
     }
 
     @Test
-    fun `in Stick mode the pointer stick's bindings drop out, and on the desk hold to scroll does`() {
+    fun `with nothing that points the toggle has nothing to switch`() {
+        setups.value = mapOf(PlayerNumber.P1 to JoyconMouseSetup(desk = false))
+
+        modes.switch(joycon2)
+
+        assertFalse(modes.canToggle(joycon2))
+        assertEquals(MouseModeStatus(), modes.status(listOf(joycon2)))
+    }
+
+    @Test
+    fun `holding the stick, the pointer stick's bindings drop out, and with no held pointer hold to scroll does`() {
         val scrollUp = MappingSource.Stick(StickSource.RIGHT_STICK, StickDirection.UP)
         val zl = MappingSource.Button(JoyconButton.ZL)
         val bindings = KeyBindings(mapOf(MouseAction.SCROLL_UP to listOf(scrollUp), MouseAction.SCROLL_HOLD to listOf(zl)))
@@ -198,7 +299,7 @@ class MouseModesTest {
 
     @Test
     fun `the right stick points when chosen`() {
-        setups.value = mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.STICK, stick = StickSource.RIGHT_STICK))
+        setups.value = mapOf(PlayerNumber.P1 to JoyconMouseSetup(HeldPointer.STICK, stick = StickSource.RIGHT_STICK))
         console.value = Console.PC
         val pair = PlayerState(PlayerNumber.P1, left = ConnectedJoycon("l", Side.LEFT, "L"), right = ConnectedJoycon("r", Side.RIGHT, "R"))
 
@@ -206,7 +307,7 @@ class MouseModesTest {
     }
 
     private fun motion() {
-        setups.value = mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.MOTION))
+        setups.value = mapOf(PlayerNumber.P1 to JoyconMouseSetup(HeldPointer.MOTION))
     }
 
     @Test

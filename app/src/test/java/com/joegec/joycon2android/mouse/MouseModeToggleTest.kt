@@ -4,6 +4,8 @@ import com.joegec.joycon2android.androidkeys.OutputBindings
 import com.joegec.joycon2android.buttonmapping.HoldCombo
 import com.joegec.joycon2android.buttonmapping.KeyBindings
 import com.joegec.joycon2android.buttonmapping.MappingSource
+import com.joegec.joycon2android.buttonmapping.MouseCombo
+import com.joegec.joycon2android.buttonmapping.MouseComboAction
 import com.joegec.joycon2android.model.ConnectedJoycon
 import com.joegec.joycon2android.model.JoyconButton
 import com.joegec.joycon2android.model.JoyconInput
@@ -18,10 +20,10 @@ class MouseModeToggleTest {
 
     private val combo = HoldCombo(listOf(MappingSource.Button(JoyconButton.Chat), MappingSource.Button(JoyconButton.RS)), HOLD_MILLIS)
     private val acting = MutableStateFlow(true)
-    private val bindings = MutableStateFlow(mapOf(PlayerNumber.P1 to KeyBindings(mapOf(combo to combo.sources))))
+    private val bindings = MutableStateFlow(mapOf(PlayerNumber.P1 to KeyBindings(mapOf(MouseCombo(MouseComboAction.TOGGLE, combo) to combo.sources))))
     private var now = 0L
     private val toggled = mutableListOf<PlayerNumber>()
-    private val toggle = MouseModeToggle(OutputBindings(acting, bindings), { now }) { toggled += it.player }
+    private val toggle = MouseModeToggle(OutputBindings(acting, bindings), { now }) { player, _ -> toggled += player.player }
 
     private fun player(vararg pressed: JoyconButton) = PlayerState(
         PlayerNumber.P1,
@@ -78,7 +80,7 @@ class MouseModeToggleTest {
 
     @Test
     fun `a tap combo toggles as soon as it's all down`() {
-        bindings.value = mapOf(PlayerNumber.P1 to KeyBindings(mapOf(combo.copy(holdMillis = 0) to combo.sources)))
+        bindings.value = mapOf(PlayerNumber.P1 to KeyBindings(mapOf(MouseCombo(MouseComboAction.TOGGLE, combo.copy(holdMillis = 0)) to combo.sources)))
 
         toggle.onFrame(listOf(player(JoyconButton.Chat, JoyconButton.RS)))
 

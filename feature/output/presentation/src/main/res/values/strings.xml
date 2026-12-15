@@ -4,6 +4,8 @@
     <string name="output_status_on_for">On: %1$s</string>
     <string name="output_status_mouse_on">%1$s · mouse on for %2$s</string>
     <string name="output_status_mouse_off">%1$s · mouse off for %2$s</string>
+    <string name="output_status_mouse_stick">%1$s · stick pointer for %2$s</string>
+    <string name="output_status_mouse_motion">%1$s · motion pointer for %2$s</string>
     <string name="player_label">P%1$d</string>
     <string name="output_playing">Playing:</string>
     <string name="playing_picker_title">Playing</string>

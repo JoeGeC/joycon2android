@@ -12,7 +12,8 @@ import com.joegec.joycon2android.model.PlayerNumber
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Points with the stick of each player in Stick mode with their mouse on, and takes it from the game.
+ * Points with the stick of each player whose held pointer is the stick, switched on, and takes it from
+ * the game; it waits while a Joy-Con is on the desk.
  * [mouseActions] are the mapping's, before [MouseModes.actingBindings]: docs/virtual-gamepad.md#stick-pointer
  */
 class PointerStickRouter(
@@ -33,6 +34,10 @@ class PointerStickRouter(
         pointers.keys.retainAll(sticks.map { it.first.player }.toSet())
         if (sticks.isEmpty()) return routed
         sticks.forEach { (player, stick) ->
+            if (modes.deskHasPointer(player)) {
+                pointers -= player.player
+                return@forEach
+            }
             val (x, y) = player.stickAsHeld(stick)
             val speed = modes.setupOf(player)?.speedPercent ?: return@forEach
             val scroll = modes.scrollAxesWithPointer(player, mouseActions.of(player))

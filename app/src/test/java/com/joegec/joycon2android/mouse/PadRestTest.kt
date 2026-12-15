@@ -2,8 +2,8 @@ package com.joegec.joycon2android.mouse
 
 import com.joegec.joycon2android.androidkeys.RoutedOutputs
 import com.joegec.joycon2android.buttonmapping.Console
+import com.joegec.joycon2android.buttonmapping.HeldPointer
 import com.joegec.joycon2android.buttonmapping.JoyconMouseSetup
-import com.joegec.joycon2android.buttonmapping.PointerControl
 import com.joegec.joycon2android.gamepad.GamepadFrame
 import com.joegec.joycon2android.model.AppUiState
 import com.joegec.joycon2android.model.ConnectedJoycon
@@ -19,7 +19,7 @@ import org.junit.Test
 class PadRestTest {
 
     private val console = MutableStateFlow(Console.SWITCH_PRO)
-    private val modes = MouseModes(MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.STICK))), console)
+    private val modes = MouseModes(MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup(HeldPointer.STICK))), console)
     private val rest = PadRest(modes)
 
     private val player = PlayerState(

@@ -5,21 +5,18 @@ import androidx.compose.ui.res.stringResource
 import com.joegec.joycon2android.buttonmapping.Console
 import com.joegec.joycon2android.buttonmapping.MouseClash
 import com.joegec.joycon2android.buttonmapping.POINTER_STICK_KEY
-import com.joegec.joycon2android.buttonmapping.PointerControl
+import com.joegec.joycon2android.buttonmapping.PointerOptions
 import com.joegec.joycon2android.buttonmapping.joyconMouse
 import com.joegec.joycon2android.buttonmapping.mouseClashes
-import com.joegec.joycon2android.buttonmapping.pointerControl
-import com.joegec.joycon2android.buttonmapping.resolve
 import com.joegec.joycon2android.buttonmapping.targetKey
 import com.joegec.joycon2android.core.buttonmapping.presentation.R
 import com.joegec.joycon2android.model.MouseAction
 
 /** Each clashing row's target key, with what it clashes with: docs/virtual-gamepad.md#clashes */
 @Composable
-internal fun mouseClashMessages(console: Console, state: PlayerMappingUiState, pointerControls: Set<PointerControl>): Map<String, String> {
+internal fun mouseClashMessages(console: Console, state: PlayerMappingUiState, pointerOptions: PointerOptions): Map<String, String> {
     if (!state.mapping.joyconMouse(console)) return emptyMap()
-    val control = pointerControls.resolve(state.mapping.pointerControl)
-    val clashes = state.mapping.mouseClashes(state.body.side, control)
+    val clashes = state.mapping.mouseClashes(state.body.side, pointerOptions.reachable(state.mapping))
     if (clashes.isEmpty()) return emptyMap()
     val targets = CLASH_SECTIONS.flatMap { section ->
         MappingOptions.targets(console, section, state.body.side, state.singleJoycon, state.classicController)

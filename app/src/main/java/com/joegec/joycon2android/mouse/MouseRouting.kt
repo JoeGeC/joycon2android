@@ -4,12 +4,13 @@ import com.joegec.joycon2android.androidkeys.HeldKeyRouter
 import com.joegec.joycon2android.androidkeys.OutputBindings
 import com.joegec.joycon2android.androidkeys.RoutedOutputs
 import com.joegec.joycon2android.buttonmapping.Console
-import com.joegec.joycon2android.buttonmapping.HoldCombo
 import com.joegec.joycon2android.buttonmapping.JoyconMouseSetup
 import com.joegec.joycon2android.buttonmapping.KeyBindings
+import com.joegec.joycon2android.buttonmapping.MouseCombo
+import com.joegec.joycon2android.buttonmapping.MouseComboAction
 import com.joegec.joycon2android.gamepad.mouse.MappedMouse
 import com.joegec.joycon2android.gamepad.mouse.MouseFrame
-import com.joegec.joycon2android.gamepad.mouse.spendsButtonsOnMouse
+import com.joegec.joycon2android.gamepad.mouse.restsOnDesk
 import com.joegec.joycon2android.model.AppUiState
 import com.joegec.joycon2android.model.MouseAction
 import com.joegec.joycon2android.model.PlayerNumber
@@ -24,7 +25,7 @@ class MouseRouting(
     private val console: StateFlow<Console>,
     acting: StateFlow<Boolean>,
     actionBindings: StateFlow<Map<PlayerNumber, KeyBindings<MouseAction>>>,
-    comboBindings: StateFlow<Map<PlayerNumber, KeyBindings<HoldCombo>>>,
+    comboBindings: StateFlow<Map<PlayerNumber, KeyBindings<MouseCombo>>>,
     enabled: StateFlow<Boolean>,
     nowMs: () -> Long,
     confirmPress: (PlayerState) -> Unit,
@@ -32,15 +33,18 @@ class MouseRouting(
 ) {
     private val modes = MouseModes(setups, console)
     private val mix = MouseMix(MappedMouse(nowMs), push)
-    private val combos = OutputBindings(acting, comboBindings)
-    private val toggle = MouseModeToggle(combos, nowMs) { player ->
-        modes.switch(player)
+    // With nothing that points, the game keeps the combos.
+    private val combos = OutputBindings(acting, comboBindings, actsFor = modes::canToggle, adjust = modes::actingCombos)
+    private val toggle = MouseModeToggle(combos, nowMs) { player, action ->
+        when (action) {
+            MouseComboAction.TOGGLE -> modes.switch(player)
+            MouseComboAction.SWITCH_POINTER -> modes.switchPointer(player)
+        }
         confirmPress(player)
     }
     private val deskRouter = MouseRouter(enabled, modes::movesOnDesk, mix::add)
 
-    // A player with their mouse off clicks nothing, so the game gets those buttons back. Mouse & keys
-    // has no game to hand them to.
+    // In a game, clicks act only while the controller is the mouse: held and on, or on the desk.
     private val actionRouter = HeldKeyRouter(
         OutputBindings(acting, actionBindings, actsFor = ::clicks, adjust = modes::actingBindings),
     ) { held -> copy(mouseActions = held) }
@@ -66,6 +70,6 @@ class MouseRouting(
             .also { mix.send(it.mouseActions) }
     }
 
-    private fun clicks(player: PlayerState) =
-        modes.isOn(player) && (console.value == Console.PC || modes.pointsWithController(player) || player.spendsButtonsOnMouse)
+    private fun clicks(player: PlayerState): Boolean = modes.isOn(player) &&
+        (console.value == Console.PC || modes.pointsWithController(player) || (modes.movesOnDesk(player) && player.restsOnDesk))
 }

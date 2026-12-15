@@ -27,8 +27,8 @@ Not listed? Settings → **Problem report** → **Logs**, then **GitHub**, and a
 | No rumble on Wii or Switch | Check the player's **Rumble** isn't Off and Shizuku is running, then run **Auto set up** again |
 | No rumble in Eden, or the phone vibrates | Run **Auto set up** again, or turn off **Use system vibrator** in Eden |
 | No rumble on an AYN Thor or Odin | Switch the Output card off and on |
-| Joy-Con mouse doesn't move | The Output card must list "mouse", and the player's toggle combo mustn't have it off. Stand the Joy-Con on its rail on a flat, matte surface |
-| Mouse pointer won't move with a Pro, GameCube or third-party Joy-Con | Only a Joy-Con 2 has the desk sensor. Under Mapping → Mouse these controllers move the pointer with a stick, or with Motion if they have a gyroscope: in a game, hold the toggle combo to switch the mouse on |
+| Joy-Con mouse doesn't move | The Output card must list "mouse". On the desk, **Desk mouse** must be on: stand the Joy-Con on its rail on a flat, matte surface. In the hands, pick Stick or Motion under **In your hands**. Either way, **Toggle on/off** mustn't have the mouse off |
+| Mouse pointer won't move with a Pro, GameCube or third-party Joy-Con | Only a Joy-Con 2 has the desk sensor. Under Mapping → Mouse these controllers move the pointer with a stick, or with Motion if they have a gyroscope: in a game, hold **Toggle on/off** to switch the mouse on |
 | Pointer drifts or starts off-screen | Rest the controller for 2 s, then press Recenter |
 | Motion pointer creeps on its own | Hold the controller still for 2 s; the app then learns its gyro's offset |
 | Battery reads high after a short charge | It settles; it's accurate after a full charge |

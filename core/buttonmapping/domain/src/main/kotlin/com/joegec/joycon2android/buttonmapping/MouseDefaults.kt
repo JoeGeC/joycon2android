@@ -4,13 +4,13 @@ import com.joegec.joycon2android.model.JoyconButton
 import com.joegec.joycon2android.model.MouseAction
 
 /**
- * Under every layout, so the Mouse rows and Toggle combo start bound. [control] moves a pair's scroll
- * onto its pointer stick: docs/virtual-gamepad.md#mouse
+ * Under every layout, so the Mouse rows and Toggle on/off start bound. [held] on the stick moves a pair's
+ * scroll onto its pointer stick: docs/virtual-gamepad.md#mouse
  */
-internal fun mouseDefaults(side: JoyconSide, control: PointerControl): Map<String, String> {
+internal fun mouseDefaults(side: JoyconSide, held: HeldPointer?): Map<String, String> {
     val left = side == JoyconSide.LEFT
     fun button(leftButton: JoyconButton, rightButton: JoyconButton) = MappingSource.Button(if (left) leftButton else rightButton).id
-    val stick = if (left || (control == PointerControl.STICK && !side.isLone)) StickSource.LEFT_STICK else StickSource.RIGHT_STICK
+    val stick = if (left || (held == HeldPointer.STICK && !side.isLone)) StickSource.LEFT_STICK else StickSource.RIGHT_STICK
     val pointerStick = if (side.isLone) emptyMap() else mapOf(POINTER_STICK_KEY to pointerStickEntry(StickSource.LEFT_STICK))
     return pointerStick + mapOf(
         MouseAction.LEFT_CLICK.targetKey to button(JoyconButton.L, JoyconButton.R),

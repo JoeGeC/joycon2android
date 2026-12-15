@@ -2,19 +2,21 @@ package com.joegec.joycon2android.mouse
 
 import com.joegec.joycon2android.androidkeys.OutputBindings
 import com.joegec.joycon2android.androidkeys.RoutedOutputs
+import com.joegec.joycon2android.buttonmapping.HeldPointer
 import com.joegec.joycon2android.buttonmapping.HoldCombo
 import com.joegec.joycon2android.buttonmapping.MappingSource
+import com.joegec.joycon2android.buttonmapping.MouseCombo
 import com.joegec.joycon2android.model.AppUiState
 import com.joegec.joycon2android.model.PlayerNumber
 import com.joegec.joycon2android.model.PlayerState
 
 /**
- * Keeps a player's mouse combo from the game while it's held, then plays it as a tap if it didn't
- * toggle: docs/virtual-gamepad.md#mouse-on-and-off
+ * Keeps a player's mouse combos from the game while one is held, then plays it as a tap if it
+ * changed nothing: docs/virtual-gamepad.md#mouse-on-and-off
  */
-class MouseComboHoldback(private val combos: OutputBindings<HoldCombo>, private val modes: MouseModes) {
+class MouseComboHoldback(private val combos: OutputBindings<MouseCombo>, private val modes: MouseModes) {
 
-    private class Hold(val mouseWasOn: Boolean, val buttonIds: Set<String>)
+    private class Hold(val modeBefore: Pair<Boolean, HeldPointer>, val buttonIds: Set<String>)
 
     private val holds = mutableMapOf<PlayerNumber, Hold>()
     private val taps = mutableMapOf<PlayerNumber, Set<String>>()
@@ -36,11 +38,11 @@ class MouseComboHoldback(private val combos: OutputBindings<HoldCombo>, private 
         val id = player.player
         val hold = holds[id]
         when {
-            hold == null && combo.any { it.heldBy(player) } ->
-                holds[id] = Hold(modes.isOn(player), combo.flatMap { it.buttonIds() }.toSet())
-            hold != null && combo.none { c -> c.sources.any { it.pressedOn(player) } } -> {
+            hold == null && combo.any { it.hold.heldBy(player) } ->
+                holds[id] = Hold(modeOf(player), combo.flatMap { it.hold.buttonIds() }.toSet())
+            hold != null && combo.none { c -> c.hold.sources.any { it.pressedOn(player) } } -> {
                 holds -= id
-                if (modes.isOn(player) == hold.mouseWasOn) taps[id] = hold.buttonIds
+                if (modeOf(player) == hold.modeBefore) taps[id] = hold.buttonIds
             }
         }
     }
@@ -49,6 +51,8 @@ class MouseComboHoldback(private val combos: OutputBindings<HoldCombo>, private 
         val withheld = if (state.player in holds) combos.of(state).withheldFrom(state) else state
         return tapping[state.player]?.let(withheld::withPressed) ?: withheld
     }
+
+    private fun modeOf(player: PlayerState) = modes.isOn(player) to modes.heldPointerOf(player)
 
     private fun HoldCombo.buttonIds() = sources.filterIsInstance<MappingSource.Button>().map { it.button.id }
 

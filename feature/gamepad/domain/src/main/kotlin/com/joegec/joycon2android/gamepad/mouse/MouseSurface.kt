@@ -18,6 +18,6 @@ fun JoyconInput.restsOnSurface(side: Side): Boolean {
     return awayFromRail >= RAIL_DOWN_ACCEL
 }
 
-/** docs/virtual-gamepad.md#mouse */
-val PlayerState.spendsButtonsOnMouse: Boolean
-    get() = !canMovePointer || listOfNotNull(left, right).any { it.input.restsOnSurface(it.side) }
+/** Either Joy-Con of a pair counts, so the held hand can click for the one on the desk: docs/virtual-gamepad.md#mouse */
+val PlayerState.restsOnDesk: Boolean
+    get() = listOfNotNull(left, right).any { it.input.restsOnSurface(it.side) }

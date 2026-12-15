@@ -56,20 +56,25 @@ Unset, it's on for Mouse & keys alone; stored only where it differs, so a body s
 layout. Off, that player's Joy-Cons move no pointer and their mapped clicks are dropped
 (`ObserveJoyconMouseSetupsUseCase`); the editor hides the section's rows.
 
-**One mouse, three inputs to it.** Clicks and scroll come from each player's **Mouse** mapping. The
-pointer moves by the player's Desk, Stick or Motion choice under the switch (`PointerControl`, stored
-as `MOUSE_POINTER`, unset = Desk):
+**One mouse, three inputs to it.** Clicks and scroll come from each player's **Mouse** mapping. Two
+settings under the switch move the pointer, and both can be on:
 
-| Choice | Moves the pointer | Offered |
-|---|---|---|
-| Desk | a Joy-Con 2 standing on a surface | a controller with the [sensor](protocol.md#mouse-0x100x17) (`canMovePointer`) |
-| Stick | the [pointer stick](#stick-pointer) | always |
-| Motion | the [motion source's gyroscope](#motion-pointer) | a controller whose motion source measures rotation (`canPointWithMotion`): any but a console-protocol one |
+| Setting | Stored | Moves the pointer | Offered |
+|---|---|---|---|
+| **Desk mouse** | `MOUSE_DESK`, unset = on | a Joy-Con 2 standing on a surface; lifting it stops it | a controller with the [sensor](protocol.md#mouse-0x100x17) (`canMovePointer`) |
+| **In your hands**: Off | `MOUSE_POINTER` (`HeldPointer`) | nothing | always |
+| Stick | | the [pointer stick](#stick-pointer) | always |
+| Motion | | the [motion source's gyroscope](#motion-pointer) | a controller whose motion source measures rotation (`canPointWithMotion`): any but a console-protocol one |
 
-A controller that can't point as stored points with its stick (`pointerControls.resolve`, in
-`MouseModes.setupOf`), as a body is a shape: a genuine pair and a Mobapad M12 S pair share one
-mapping. The editor offers only the choices the held controller has, and every choice for a body no
-one holds.
+`PointerOptions` holds what a controller offers. Unset, the held pointer is Off where the desk can
+point and Stick where it can't (`PointerOptions.resolve`), as a body is a shape: a genuine pair and a
+Mobapad M12 S pair share one mapping. A stored choice the controller can't make falls back to the
+stick. `entryFor` stores whatever unset reads as empty, so a body keeps matching its layout. The
+editor offers only what the held controller has, and everything for a body no one holds.
+
+**The desk wins while a Joy-Con is on it** (`MouseModes.deskHasPointer`): the held pointer waits, as
+sliding a Joy-Con turns its gyro and the motion pointer would fight the sensor. The stick stays
+withheld from the game meanwhile.
 
 `mouseDefaults` sits under every layout, as the console default does, so every body starts bound and
 a layout's own mouse bindings win:
@@ -83,9 +88,9 @@ a layout's own mouse bindings win:
 | Hold to scroll | Down | ZL on a pair, Pro or GameCube; X on a right Joy-Con |
 | Hold to pause pointer | Down | ZL on a pair, Pro or GameCube; X on a right Joy-Con |
 | Pointer stick | — | left; a lone right Joy-Con has only its own |
-| Toggle combo | Capture | C |
+| Toggle on/off | Capture | C |
 
-`mouseDefaults` takes the stored Desk/Stick choice, so on Stick a pair's scroll sits on the stick that
+`mouseDefaults` takes the stored held pointer, so on Stick a pair's scroll sits on the stick that
 points. The two holds share a button, as scroll acts only on Stick and pause only on Motion; a lone
 Joy-Con's is the button in A's place when held sideways. WASD + Mouse leaves both unbound, since each of those buttons already presses a key or scrolls there, and points
 with the right stick, as the left walks. On a lone Joy-Con it also leaves Scroll left/right unbound,
@@ -117,10 +122,11 @@ the Joy-Con stands on its rail; lifted, it is a plain controller again.
   An unheld one reaches no game, so its defaults need no withholding.
 - **What the mouse spends, the game never sees.** Mapped actions are withheld by their
   `HeldKeyRouter`, like [keyboard keys](#keyboard).
-- **On Desk, in the hands, the buttons go back to the game** (`spendsButtonsOnMouse`): a player's
-  mapped actions act only while one of their Joy-Cons is on a surface, and both hands of a pair count,
-  so the held hand can click for the one on the desk. On Mouse & keys, which has no game to hand them
-  to, they always act; on Stick or Motion, whenever the mouse is [on](#mouse-on-and-off).
+- **Mapped actions act while the controller is the mouse** (`MouseRouting.clicks`): with the mouse
+  [on](#mouse-on-and-off), whenever a held pointer points, and while one of the player's Joy-Cons is on
+  a surface (`restsOnDesk`; both hands of a pair count, so the held hand can click for the one on the
+  desk). Otherwise the buttons go back to the game. Mouse & keys, which has no game to hand them to,
+  acts whenever the mouse is on.
 - **One report a packet.** A report's buttons replace the last's, so `MouseMix` adds the mapped
   frame to the surface Joy-Cons', the pointer sticks' and the motion pointers' before pushing.
 - **Movement is summed, never conflated.** A pad report replaces the last; a mouse delta skipped is
@@ -138,7 +144,7 @@ the Joy-Con stands on its rail; lifted, it is a plain controller again.
 
 ### Stick pointer
 
-In Stick mode, while the player's mouse is on, `PointerStickRouter` reads the pointer stick into
+While the player's held pointer is Stick and on, `PointerStickRouter` reads the pointer stick into
 `StickPointer` and takes the whole stick from the pad and DSU.
 
 | Body | Pointer stick |
@@ -163,13 +169,13 @@ In Stick mode, while the player's mouse is on, `PointerStickRouter` reads the po
   On the pointer stick each axis with a scroll row on it turns its own wheel, Y the wheel and X the
   pan (`ScrollAxes`), at the desk wheel's rate (`StickWheel`: 25% dead zone per axis, up to 20
   detents/s); the whole stick stops pointing either way. Elsewhere it steps as a
-  [mapped scroll](#mouse) does. Dropped on the desk, where it means
-  nothing.
+  [mapped scroll](#mouse) does. Dropped with no held stick, where it means nothing.
 - **The pointer stick only points.** Other mouse rows bound to it are dropped (`MouseModes.actingBindings`).
 
 ### Motion pointer
 
-In Motion mode, while the player's mouse is on, `MotionPointerRouter` feeds each new report from the
+While the player's held pointer is Motion and on, and no Joy-Con of theirs is on the desk,
+`MotionPointerRouter` feeds each new report from the
 player's motion source (a pair's right Joy-Con, else whichever it has) into `MotionPointer`. It takes
 nothing from the pad; in a game the [pad rests](#mouse-on-and-off) anyway.
 
@@ -204,7 +210,8 @@ nothing from the pad; in a game the [pad rests](#mouse-on-and-off) anyway.
 ### Clashes
 
 One source may fire several device keys on purpose ([Home and Enter](#keyboard)), so overlaps are
-marked, never held back. `mouseClashes` reports only those that hurt while the stick or motion points:
+marked, never held back. `mouseClashes` reports only those that hurt while a held pointer the layout
+can reach points (`PointerOptions.reachable`: its own, and the other with Toggle Stick/Motion bound):
 
 | Clash | Effect |
 |---|---|
@@ -213,47 +220,62 @@ marked, never held back. `mouseClashes` reports only those that hurt while the s
 | Hold to pause pointer, on Motion, the same | pausing presses it |
 
 The game's own bindings on the same stick or button don't count: mouse mode takes those from the game
-on purpose. Nothing clashes on Desk, where none of them acts. The editor puts a warning icon on every row
+on purpose. Nothing clashes with the held pointer Off, where none of them acts. The editor puts a warning icon on every row
 involved (`mouseClashMessages`).
 
 ### Mouse on and off
 
-Each player can switch their own Joy-Con mouse while playing: holding their **Toggle combo**
-(`MOUSE_MODE_KEY`, a [device key](#android-keys) target, so a grip switch and layouts keep it) for
-its **Hold for** time switches it on or off, with the same buzz as a mapped press. The
-time (`MOUSE_MODE_HOLD`, in ms, 0–1000 in steps of 100, unset = 1000) rides on the `HoldCombo`
-(`holdMillis`); 0 is Tap, toggling on the first frame the combo is whole.
+Each player switches their own mouse while playing with two combos, both
+[device key](#android-keys) targets so a grip switch and layouts keep them, and both held for **Hold for** (`MOUSE_MODE_HOLD`, in ms, 0–1000
+in steps of 100, unset = 1000; 0 is Tap, acting on the first frame the combo is whole). Each buzzes
+as a mapped press does.
 
-| Choice | Starts | On means |
+| Combo | Key | Default | Does |
+|---|---|---|---|
+| **Toggle on/off** | `MOUSE_MODE` | C (Capture on a left Joy-Con) | switches the whole mouse, desk and held pointer together, on or off |
+| **Toggle Stick/Motion** | `MOUSE_POINTER_SWITCH` | none | flips it between Stick and Motion, and switches it on |
+
+| In your hands | Starts | On means |
 |---|---|---|
-| Desk | on | a Joy-Con on a surface points; mapped actions act only while one is there |
-| Stick, Mouse & keys | on | the pointer stick points and mapped actions act, always |
-| Stick, any other game | off | the same, and the game loses the whole pad until flipped back |
+| Off | on | the desk points, if Desk mouse is on; mapped actions act only while a Joy-Con is there |
+| Stick, Mouse & keys | on | the pointer stick and the desk point, and mapped actions act, always |
+| Stick, any other game | off | the same, and the game loses the whole pad until switched back |
 | Motion | as Stick | the gyroscope points instead of the stick |
 
-`MouseModes` holds the rule. The Output card's status names players the combo has away from where
-they start: "· mouse on for P1", "· mouse off for P2".
+One switch covers both, so a false desk reading has a quick way off. A held pointer starts off in a
+game, as it takes the pad; the desk alone takes nothing, so it starts on, as Desk always did. The
+cost: in a game with Stick or Motion, the desk can't be on while the game keeps the pad; set the
+hands to Off for that.
 
-- **The combo sets on or off, not a flip.** Switched on, a mouse stays on through a change of Desk or
-  Stick or Motion, or of game, even where the new choice starts off.
+`MouseModes` holds the rule, and `MouseCombo` pairs each combo with its `MouseComboAction`. The
+Output card's status names players the combos have away from where they start: "· mouse on for P1",
+"· mouse off for P2", "· motion pointer for P1".
 
-- **Only while Use the mouse is on.** Every layout binds a combo (`mouseDefaults`), so elsewhere a
-  held C would buzz and toggle nothing.
-- **Off**, `MouseRouter`, `PointerStickRouter` and `MotionPointerRouter` skip them, so no pointer, and their mapped mouse actions are dropped, so those buttons and the stick reach the game again. Other players' mice carry on.
+- **The toggle sets on or off, not a flip.** Switched on, a mouse stays on through a change of
+  layout or game, even where the new one starts off.
+- **Toggle Stick/Motion offers only for a held pointer where both can point** (`PointerOptions.canSwitch`);
+  elsewhere the editor hides it and `MouseModes.actingCombos` drops it. A flip back to the layout's own pointer
+  leaves the status.
+- **A combo inside a longer one holds too**, so when both hold the longer acts.
+- **Only while Use the mouse is on and something can point** (`MouseModes.canToggle`). Every layout
+  binds a toggle (`mouseDefaults`), so elsewhere a held C would buzz and change nothing; there the
+  game keeps it.
+- **Off**, `MouseRouter`, `PointerStickRouter` and `MotionPointerRouter` skip the player, so no
+  pointer, and their mapped mouse actions are dropped, so those buttons and the stick reach the game
+  again. Other players' mice carry on.
 - **A combo acts only held whole** (`HoldCombo`): every source down at once. Its value joins source
   ids like any target's, but they're ANDed, not ORed; each running console's combo is kept whole.
-- **On, a Stick or Motion mouse in a game takes the whole pad** (`PadRest`): every button, stick and trigger
-  rests on the pad and DSU. The player is driving Android, and a pad button nothing reads
-  [falls back](#buttons-and-keycodes) to Home, Back or select; on Android's own screens nothing reads
-  them. Mouse & keys keeps the pad, as it's the player's on purpose. Desk keeps it, as it's on from the
-  start.
-- **The combo never reaches the game while held** (`MouseComboHoldback`), so C can't select on the way
-  into mouse mode. Let go before it toggles, it reaches the game as a one-packet tap: a combo bound to
-  a game button loses its hold and arrives late. The default, C, has no game use. On Tap the combo
-  always toggles, so it never reaches the game.
-- **Toggles once a hold.** Latched until a source lifts, so holding on doesn't flip it back.
-- **Not saved.** A player who leaves, or a relaunch, starts where their choice starts.
-- Like other device keys it waits while the mapping editor listens for a press.
+- **On, a held pointer in a game takes the whole pad** (`PadRest`): every button, stick and trigger
+  rests on the pad and DSU, even while the desk has the pointer. The player is driving Android, and a
+  pad button nothing reads [falls back](#buttons-and-keycodes) to Home, Back or select; on Android's
+  own screens nothing reads them. Mouse & keys keeps the pad, as it's the player's on purpose.
+- **A combo never reaches the game while held** (`MouseComboHoldback`), so C can't select on the way
+  into mouse mode. Let go before it changes anything, it reaches the game as a one-packet tap: a combo
+  bound to a game button loses its hold and arrives late. The default, C, has no game use. On Tap a
+  combo always acts, so it never reaches the game.
+- **Acts once a hold.** Latched until a source lifts, so holding on doesn't act again.
+- **Not saved.** A player who leaves, or a relaunch, starts as their layout does.
+- Like other device keys they wait while the mapping editor listens for a press.
 
 ## Keyboard
 

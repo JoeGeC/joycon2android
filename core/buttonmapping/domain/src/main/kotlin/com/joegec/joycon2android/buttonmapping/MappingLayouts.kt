@@ -16,7 +16,7 @@ object MappingLayouts {
     /** Clears every target first, as the console default fills any the stored mapping omits. */
     fun entriesOf(console: Console, side: JoyconSide, layout: MappingLayout): Map<String, String> =
         layout.entries(side).let { entries ->
-            (MappingPresets.default(console).entries(side).mapValues { "" } + mouseDefaults(side, entries.pointerControl) + entries)
+            (MappingPresets.default(console).entries(side).mapValues { "" } + mouseDefaults(side, entries.heldPointer) + entries)
                 .withSidewaysScrollBesideVertical(entries)
         }
 

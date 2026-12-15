@@ -2,10 +2,10 @@ package com.joegec.joycon2android.mouse
 
 import com.joegec.joycon2android.androidkeys.OutputBindings
 import com.joegec.joycon2android.buttonmapping.Console
+import com.joegec.joycon2android.buttonmapping.HeldPointer
 import com.joegec.joycon2android.buttonmapping.JoyconMouseSetup
 import com.joegec.joycon2android.buttonmapping.KeyBindings
 import com.joegec.joycon2android.buttonmapping.MappingSource
-import com.joegec.joycon2android.buttonmapping.PointerControl
 import com.joegec.joycon2android.gamepad.mouse.MouseFrame
 import com.joegec.joycon2android.model.AppUiState
 import com.joegec.joycon2android.model.ConnectedJoycon
@@ -23,7 +23,7 @@ import org.junit.Test
 class MotionPointerRouterTest {
 
     private val console = MutableStateFlow(Console.PC)
-    private val modes = MouseModes(MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup(PointerControl.MOTION))), console)
+    private val modes = MouseModes(MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup(HeldPointer.MOTION))), console)
     private val pushed = mutableListOf<MouseFrame>()
     private var now = 0L
     private val router = MotionPointerRouter(

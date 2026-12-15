@@ -26,6 +26,7 @@ object Dimens {
     val buttonHorizontalPadding = 8.dp
     val buttonHeightLarge = 52.dp
     val minTouchTarget = 48.dp // floor for a comfortable tap area, independent of the drawn size
+    val segmentedChoiceHeight = 40.dp // drawn; each segment still takes a minTouchTarget tap
     val shoulderButtonHeight = 30.dp
     val railButtonHeight = 26.dp
     val smallButtonHeight = 30.dp

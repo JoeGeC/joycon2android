@@ -15,7 +15,8 @@ const val MOUSE_MODE_KEY = "MOUSE_MODE"
 /** Targets the app presses itself rather than an emulator, so a grip switch keeps them. */
 val DEVICE_KEY_TARGETS: Set<String> =
     (AndroidKey.entries.map { it.targetKey } + KeyboardKey.entries.map { it.targetKey } + MouseAction.entries.map { it.targetKey })
-        .toSet() + MOUSE_MODE_KEY + MOUSE_TOGGLE_HOLD_KEY + JOYCON_MOUSE_KEY + POINTER_CONTROL_KEY + POINTER_SPEED_KEY + POINTER_STICK_KEY
+        .toSet() + MOUSE_MODE_KEY + MOUSE_TOGGLE_HOLD_KEY + JOYCON_MOUSE_KEY + HELD_POINTER_KEY +
+        DESK_MOUSE_KEY + POINTER_SWITCH_KEY + POINTER_SPEED_KEY + POINTER_STICK_KEY
 
 /** Only buttons press an Android key; a stick direction in the entry is ignored. */
 fun Map<String, String>.androidKeyBindings(): KeyBindings<AndroidKey> =
@@ -28,10 +29,13 @@ fun Map<String, String>.keyboardKeyBindings(side: JoyconSide, sidewaysRemote: Bo
 fun Map<String, String>.mouseActionBindings(side: JoyconSide, sidewaysRemote: Boolean): KeyBindings<MouseAction> =
     keyBindings(MouseAction.entries, { it.targetKey }) { it.inHardwareAxes(side, sidewaysRemote) }
 
-/** Keyed by the combo itself, so merging consoles' bindings keeps each combo whole. */
-fun Map<String, String>.mouseModeCombos(side: JoyconSide, sidewaysRemote: Boolean): KeyBindings<HoldCombo> {
-    val sources = this[MOUSE_MODE_KEY].orEmpty().toMappingSources().map { it.inHardwareAxes(side, sidewaysRemote) }
-    return if (sources.isEmpty()) KeyBindings() else HoldCombo(sources, mouseToggleHoldMillis.toLong()).let { KeyBindings(mapOf(it to it.sources)) }
+/** Keyed by the combo itself, so merging consoles' bindings keeps each combo whole. Both hold as long as [mouseToggleHoldMillis]. */
+fun Map<String, String>.mouseCombos(side: JoyconSide, sidewaysRemote: Boolean): KeyBindings<MouseCombo> {
+    val combos = MouseComboAction.entries.mapNotNull { action ->
+        val sources = this[action.targetKey].orEmpty().toMappingSources().map { it.inHardwareAxes(side, sidewaysRemote) }
+        if (sources.isEmpty()) null else MouseCombo(action, HoldCombo(sources, mouseToggleHoldMillis.toLong()))
+    }
+    return KeyBindings(combos.associateWith { it.hold.sources })
 }
 
 private fun MappingSource.inHardwareAxes(side: JoyconSide, sidewaysRemote: Boolean): MappingSource = when (this) {

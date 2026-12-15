@@ -17,6 +17,8 @@ internal fun outputStatus(state: OutputCardState): String {
     return status
         .withMouse(R.string.output_status_mouse_on, state.mouseOnPlayers)
         .withMouse(R.string.output_status_mouse_off, state.mouseOffPlayers)
+        .withMouse(R.string.output_status_mouse_stick, state.mouseStickPlayers)
+        .withMouse(R.string.output_status_mouse_motion, state.mouseMotionPlayers)
 }
 
 @Composable
