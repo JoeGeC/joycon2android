@@ -311,6 +311,9 @@ Minimal and functional: the scroll-away app bar, a fade-through between detailed
 on error boxes and feature-card content. Ease-out curves, no bounce or elastic, and always honour the
 system's reduced-motion setting.
 
+- **An `ExpandableInfoSection` opens at full height, fading in, and shrinks to close.** Grown open, a
+  D-pad press during the animation focuses a row the page can't yet scroll to, and Compose drops the
+  scroll, leaving focus off-screen.
 - **`Motion.easeOut()`** is the one spec for new transitions: 220 ms, decelerating. Compose scales it
   by the system's animation setting, so turning animations off makes it instant.
 - **Every state change on the Output card moves.** The setup expands in as it's switched on and

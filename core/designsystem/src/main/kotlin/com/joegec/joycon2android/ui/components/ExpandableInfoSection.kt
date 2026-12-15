@@ -1,7 +1,6 @@
 package com.joegec.joycon2android.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
@@ -100,7 +99,8 @@ fun ExpandableInfoSection(
         }
         AnimatedVisibility(
             visible = expanded,
-            enter = fadeIn() + expandVertically(),
+            // docs/DESIGN.md#motion: grown open, a D-pad press can leave focus off-screen.
+            enter = fadeIn(),
             exit = fadeOut() + shrinkVertically(),
         ) {
             Column(Modifier.padding(start = insidePadding, end = insidePadding, bottom = insidePadding), content = content)
