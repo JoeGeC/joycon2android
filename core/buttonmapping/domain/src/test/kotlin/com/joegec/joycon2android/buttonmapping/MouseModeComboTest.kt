@@ -61,6 +61,12 @@ class MouseModeComboTest {
     }
 
     @Test
+    fun `the hold reaches two seconds, and a longer stored one clamps to it`() {
+        assertEquals(2_000, mapOf(MOUSE_TOGGLE_HOLD_KEY to "2000").mouseToggleHoldMillis)
+        assertEquals(2_000, mapOf(MOUSE_TOGGLE_HOLD_KEY to "5000").mouseToggleHoldMillis)
+    }
+
+    @Test
     fun `an unbound mouse mode has no combo`() {
         assertTrue(emptyMap<String, String>().mouseCombos(JoyconSide.RIGHT, sidewaysRemote = false).sources.isEmpty())
     }

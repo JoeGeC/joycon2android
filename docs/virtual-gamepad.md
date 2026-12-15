@@ -226,7 +226,7 @@ involved (`mouseClashMessages`).
 ### Mouse on and off
 
 Each player switches their own mouse while playing with two combos, both
-[device key](#android-keys) targets so a grip switch and layouts keep them, and both held for **Hold for** (`MOUSE_MODE_HOLD`, in ms, 0–1000
+[device key](#android-keys) targets so a grip switch and layouts keep them, and both held for **Hold for** (`MOUSE_MODE_HOLD`, in ms, 0–2000
 in steps of 100, unset = 1000; 0 is Tap, acting on the first frame the combo is whole). Each buzzes
 as a mapped press does.
 

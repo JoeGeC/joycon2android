@@ -91,7 +91,7 @@ These never reach the game, and need Shizuku running.
   hands to Off. Starts as **C** (**Capture** on a left Joy-Con); tap it and hold new buttons to change it.
 - **Toggle Stick/Motion** (on a controller that can do both): hold it to flip between Stick and Motion,
   which also switches the pointer on. Unbound to start. The Output card says when you've switched.
-- **Hold for**, under the combos, sets how long both are held: from Tap up to 1 second (the
+- **Hold for**, under the combos, sets how long both are held: from Tap up to 2 seconds (1 second is the
   default), in tenths of a second. The game never sees a combo held, only a quick tap when you let go
   early, so pick buttons it rarely uses. On Tap the game never sees it at all. Restarting the app
   puts every pointer back where its layout starts.

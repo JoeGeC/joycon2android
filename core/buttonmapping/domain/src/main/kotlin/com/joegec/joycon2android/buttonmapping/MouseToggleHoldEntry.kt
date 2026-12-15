@@ -4,7 +4,7 @@ package com.joegec.joycon2android.buttonmapping
 const val MOUSE_TOGGLE_HOLD_KEY = "MOUSE_MODE_HOLD"
 
 const val DEFAULT_TOGGLE_HOLD_MILLIS = 1_000
-val TOGGLE_HOLD_RANGE_MILLIS = 0..1_000
+val TOGGLE_HOLD_RANGE_MILLIS = 0..2_000
 const val TOGGLE_HOLD_STEP_MILLIS = 100
 
 val Map<String, String>.mouseToggleHoldMillis: Int
