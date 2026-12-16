@@ -1,6 +1,6 @@
 # FAQ and troubleshooting
 
-[← README](README.md) · [Emulator setup](guide/emulator-setup.md) · [Mapping](guide/mapping.md) · [Settings](guide/settings.md)
+[← README](README.md) · [Controllers](guide/controllers.md) · [Emulator setup](guide/emulator-setup.md) · [Mapping](guide/mapping.md) · [Settings](guide/settings.md)
 
 Not listed? Settings → **Problem report** → **Logs**, then **GitHub**, and attach the file.
 

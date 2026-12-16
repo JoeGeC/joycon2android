@@ -12,7 +12,7 @@ Android: as gamepads in any app, and with motion in emulators.
 Android can't pair these from its Bluetooth settings, since they speak their own BLE protocol.
 Joycon2Android connects to them itself and gives each player an ordinary gamepad.
 
-**[Setup](#setup)** · **[Emulator setup](guide/emulator-setup.md)** · **[Mapping](guide/mapping.md)** ·
+**[Setup](#setup)** · **[Controllers](guide/controllers.md)** · **[Emulator setup](guide/emulator-setup.md)** · **[Mapping](guide/mapping.md)** ·
 **[Settings](guide/settings.md)** · **[FAQ](FAQ.md)** · **[Credits](CREDITS.md)**
 
 ## Features
@@ -26,8 +26,8 @@ Joycon2Android connects to them itself and gives each player an ordinary gamepad
   Back and Screenshot, and hold-to-talk voice typing.
 - **Joy-Con mouse**: stand a Joy-Con 2 on its rail, push any controller's stick, or point it, to move Android's pointer.
 - **Home-screen widget** to reconnect without opening the app.
-- **Third-party clones** that use the console protocol, tested with the NYXI Hyperion 3. These have
-  no gyro, and need Android 10+ to stay connected.
+- **Third-party Joy-Cons** that copy the Switch 2 protocol, such as the NYXI Hyperion 3 and Mobapad
+  M12 S. See [supported controllers](guide/controllers.md) for what each one can do.
 
 ## Setup
 
