@@ -68,8 +68,7 @@ class BleScanner(context: Context) {
                 val name = result.device.name
                     ?: result.scanRecord?.deviceName
                     ?: "Joy-Con 2"
-                val model = modelFromName(name)
-                    ?: JoyconAdvertisement.model(manufacturerData)
+                val model = JoyconAdvertisement.model(manufacturerData, name)
                     ?: ControllerModel.UNKNOWN
                 onDeviceFound?.invoke(result, model, name)
             }
@@ -106,11 +105,4 @@ class BleScanner(context: Context) {
     private fun lowLatencySettings() = ScanSettings.Builder()
         .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
         .build()
-
-    private fun modelFromName(name: String): ControllerModel? = when {
-        name.contains("(L)") || name.contains("Left") -> ControllerModel.JOYCON_LEFT
-        name.contains("(R)") || name.contains("Right") -> ControllerModel.JOYCON_RIGHT
-        name.contains("Pro") -> ControllerModel.PRO_CONTROLLER
-        else -> null
-    }
 }
