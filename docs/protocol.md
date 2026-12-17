@@ -24,13 +24,16 @@ enables a subscription that never delivers data.
 Manufacturer data for ID `0x0553` carries:
 
 - **Bytes `[5..6]`** — little-endian product ID: `0x2067` left Joy-Con 2, `0x2066` right Joy-Con 2,
-  `0x2069` Switch 2 Pro Controller, `0x2073` NSO GameCube controller. The advertisement has no local
-  name, so this is the only type signal before input starts. Left, right and GameCube are confirmed
-  on hardware; the Pro value is community reverse-engineering. `JoyconAdvertisement.model` maps it to
-  a `ControllerModel`; the GameCube controller is held and decoded as a Pro Controller.
+  `0x2069` Switch 2 Pro Controller, `0x2073` NSO GameCube controller. Left, right and GameCube are
+  confirmed on hardware. The Pro value comes from community reverse-engineering. The GameCube
+  controller is held and decoded as a Pro Controller.
 - **Bytes `[10..15]`** — the bonded host's MAC. Holding SYNC zeroes it; a button press on a synced
   controller wakes it into a short reconnect advertisement carrying the address. The scanner only
   accepts a zeroed field, so stray presses on nearby synced Joy-Cons don't flash into the list.
+
+`JoyconAdvertisement.model` uses the Bluetooth name only if the product ID is missing or unknown.
+The two halves of the Mobapad M12 Pro advertise `0x2067` and `0x2066` as `Mobapad-M12-Pro-L` and
+`Mobapad-M12-Pro-R` (2026-12-17). The IDs let both halves share a player even with `Pro` in each name.
 
 ```
 pairing:  01 00 03 7E 05 66 20 00 01 00 [00 00 00 00 00 00] 0F ...
