@@ -38,6 +38,10 @@ internal object MappingOptions {
         else -> WiiController.entries - WiiController.SIDEWAYS_REMOTE
     }
 
+    // On the Wii the Wii controller says it.
+    fun offersGrip(console: Console, side: JoyconSide) =
+        side.isLone && console != Console.WIIMOTE_NUNCHUK
+
     fun offersProController(console: Console, side: JoyconSide) =
         console == Console.SWITCH_PRO && side.isLone
 

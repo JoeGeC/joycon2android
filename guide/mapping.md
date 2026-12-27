@@ -42,6 +42,7 @@ Layouts on the Wii console:
 
 | Option | Where | What it does |
 |---|---|---|
+| **Sideways / Upright** | Lone Joy-Con, all but Wii | Whichever way you hold it. Turns the pointer (stick or motion), keyboard keys and scrolling to match, and in Android the menus too. Upright, buttons act as printed. Eden and Dolphin games keep their own grip |
 | **Pro Controller** | Eden, lone Joy-Con | Off: Eden sees a real Joy-Con, which some games need (Super Mario Party Jamboree). On: a sideways Pro Controller, for games that reject the Joy-Con or read it upright (Moving Out). **Pro Controller (ZL/ZR)** layouts put SL/SR on ZL/ZR. Resets that player's buttons; run **Auto set up** again and restart Eden |
 | **Wii controller** | Wii | **Wiimote**, **Sideways** (lone Joy-Con, for tilt-steering games) or **Classic**, which still points for menus. The layout sets it; you can override it |
 | **Thrusts** | Wii, Motion | On for games that measure a push (Wii Play Billiards). Off for swings, or Wii Sports Golf putts too hard. Not with Classic |
@@ -56,6 +57,7 @@ Saved layouts remember all of these.
 These never reach the game, and need Shizuku running.
 
 - **Android**: bind **Home**, **Back** or **Screenshot** to a button. Home always leaves the game.
+  An upright left Joy-Con has no B, so bind Back to get around menus.
 - **Voice typing** (in Android): hold its button to dictate into the text box you're typing in, and keep
   holding until the text shows; let go to get your keyboard back. It listens through whichever mic Google voice typing normally uses.
   Needs **Speech Services by Google**: if it's missing, tap **Get it** under the row.
@@ -69,12 +71,13 @@ These never reach the game, and need Shizuku running.
   - **In your hands**: what points while you hold the controller.
     - **Off**: nothing. Where the desk can't point (a Pro, GameCube or third-party Joy-Con), Stick is
       the default instead.
-    - **Stick**: **Pointer stick** (left by default; a lone Joy-Con uses its own) moves the pointer,
+    - **Stick**: **Pointer stick** (left by default; a lone Joy-Con uses its own, turned to match how you hold it) moves the pointer,
       as fast as **Pointer speed** says. Hold **Hold to scroll** (ZL on a pair, the button in A's
       place on a sideways Joy-Con) and push the stick any way to scroll, sideways too. If the
       **Scroll** rows sit on another stick, that stick scrolls only while Hold to scroll is held, or
       always if it's None.
-    - **Motion**: point the controller (a pair's right Joy-Con) to move the pointer, flat or upright.
+    - **Motion**: point the controller (a pair's right Joy-Con) to move the pointer, flat or
+      raised. Set a lone Joy-Con to **Upright** to point it like a remote.
       **Pointer speed** sets how far it goes for a turn. Hold **Hold to pause pointer** (ZL on a
       pair, the button in A's place on a lone Joy-Con) to stop it while you re-aim. A click holds the
       pointer still for a moment so it lands where you aimed; keep holding to drag. Hold still for a

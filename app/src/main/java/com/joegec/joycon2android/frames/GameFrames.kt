@@ -2,6 +2,7 @@ package com.joegec.joycon2android.frames
 
 import com.joegec.joycon2android.buttonmapping.Console
 import com.joegec.joycon2android.buttonmapping.ObserveControllerMappingUseCase
+import com.joegec.joycon2android.buttonmapping.ObserveHeldSidewaysUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveRumbleStrengthsUseCase
 import com.joegec.joycon2android.buttonmapping.PlayerBody
 import com.joegec.joycon2android.emulator.EdenSingleJoycons
@@ -26,22 +27,27 @@ class GameFrames(
     private val scope: CoroutineScope,
     observeControllerMapping: ObserveControllerMappingUseCase,
     observeRumbleStrengths: ObserveRumbleStrengthsUseCase,
+    observeHeldSideways: ObserveHeldSidewaysUseCase,
     private val edenSingleJoycons: EdenSingleJoycons,
+    private val uprightJoycons: UprightJoycons,
     private val console: StateFlow<Console>,
     private val activeBodies: StateFlow<List<PlayerBody>>,
 ) {
     private val unreadHome: StateFlow<UnreadHome> =
         perBody(UnreadHome.NONE, ObserveUnreadHomeUseCase(observeControllerMapping)::invoke)
     private val androidPadLayouts: StateFlow<Map<PlayerNumber, AndroidPadLayout>> =
-        perBody(emptyMap(), ObserveAndroidPadLayoutsUseCase(observeControllerMapping)::invoke)
+        perBody(emptyMap(), ObserveAndroidPadLayoutsUseCase(observeControllerMapping, observeHeldSideways)::invoke)
     val rumbleStrengths: StateFlow<Map<PlayerNumber, Int>> = perBody(emptyMap(), observeRumbleStrengths::invoke)
 
     fun forGame(frame: GamepadFrame): GamepadFrame {
-        val marked = edenSingleJoycons.markedFor(console.value, frame.state)
+        val marked = asHeldInGame(frame.state)
         return unreadHome.value.withheldFrom(frame.copy(state = marked, remapped = androidPadLayouts.value[marked.player]?.padFor(marked)))
     }
 
-    fun forDsu(state: PlayerState): PlayerState = edenSingleJoycons.markedFor(console.value, state)
+    fun forDsu(state: PlayerState): PlayerState = asHeldInGame(state)
+
+    private fun asHeldInGame(state: PlayerState): PlayerState =
+        edenSingleJoycons.markedFor(console.value, uprightJoycons.forGame(state))
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun <T> perBody(initial: T, observe: (Console, List<PlayerBody>) -> Flow<T>): StateFlow<T> =

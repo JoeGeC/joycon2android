@@ -3,12 +3,17 @@ package com.joegec.joycon2android.androidkeys
 import com.joegec.joycon2android.buttonmapping.ConfirmPressUseCase
 import com.joegec.joycon2android.buttonmapping.Console
 import com.joegec.joycon2android.buttonmapping.ControllerMappingRepository
+import com.joegec.joycon2android.buttonmapping.Grip
+import com.joegec.joycon2android.buttonmapping.GRIP_KEY
 import com.joegec.joycon2android.buttonmapping.JoyconSide
 import com.joegec.joycon2android.buttonmapping.MappingSource
 import com.joegec.joycon2android.buttonmapping.ObserveControllerMappingUseCase
+import com.joegec.joycon2android.buttonmapping.ObserveHeldSidewaysUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveWiiControllerUseCase
 import com.joegec.joycon2android.buttonmapping.PlayerBody
 import com.joegec.joycon2android.buttonmapping.PressFeedbackRepository
+import com.joegec.joycon2android.buttonmapping.StickDirection
+import com.joegec.joycon2android.buttonmapping.StickSource
 import com.joegec.joycon2android.buttonmapping.WiiController
 import com.joegec.joycon2android.buttonmapping.WiiControllerRepository
 import com.joegec.joycon2android.buttonmapping.targetKey
@@ -72,10 +77,14 @@ class DeviceKeysRoutingTest {
     private val scope = CoroutineScope(Dispatchers.Unconfined)
     private val outputOn = MutableStateFlow(true)
     private val observeMapping = ObserveControllerMappingUseCase(mappings)
+    private val observeHeldSideways = ObserveHeldSidewaysUseCase(
+        observeMapping,
+        ObserveWiiControllerUseCase(wiiControllers),
+    )
     private val routing = DeviceKeysRouting(
         scope = scope,
         observeControllerMapping = observeMapping,
-        observeWiiController = ObserveWiiControllerUseCase(wiiControllers),
+        observeHeldSideways = observeHeldSideways,
         console = MutableStateFlow(Console.SWITCH_PRO),
         runningConsoles = MutableStateFlow(setOf(Console.SWITCH_PRO)),
         outputOn = outputOn,
@@ -105,6 +114,19 @@ class DeviceKeysRoutingTest {
         assertEquals(setOf(KeyboardKey.ENTER), keyboard.frames.single().keys)
         assertEquals(emptySet<String>(), routed.gamepad.single().state.pressed)
         assertEquals(emptySet<String>(), routed.dsu.single().pressed)
+    }
+
+    @Test
+    fun `a stick bound to a key follows the grip`() {
+        stored.value = mapOf(KeyboardKey.W.targetKey to MappingSource.Stick(StickSource.RIGHT_STICK, StickDirection.UP).id)
+        // A right Joy-Con's rail is on the hardware's left.
+        fun leaned(x: Int, y: Int) = pressingA.copy(right = pressingA.right!!.copy(input = JoyconInput(stickX = x, stickY = y)))
+
+        route(leaned(x = 0, y = 2048))
+        stored.value += GRIP_KEY to Grip.UPRIGHT.name
+        route(leaned(x = 2048, y = 4095))
+
+        assertEquals(listOf(setOf(KeyboardKey.W), setOf(KeyboardKey.W)), keyboard.frames.map { it.keys })
     }
 
     @Test

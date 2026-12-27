@@ -4,7 +4,7 @@ import com.joegec.joycon2android.model.JoyconInput
 
 /**
  * One gyro sample in pointing axes, turn rates in °/s: x across the controller, y out of its button face,
- * z out of its top. [up] is the accelerometer's reading, which points away from the ground at rest.
+ * z out of its tail. [up] is the accelerometer's reading, which points away from the ground at rest.
  * Raw axes: docs/dsu-motion.md#motion-frame
  */
 data class PointerMotion(

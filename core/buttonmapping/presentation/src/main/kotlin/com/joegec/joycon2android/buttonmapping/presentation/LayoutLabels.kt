@@ -14,6 +14,8 @@ import com.joegec.joycon2android.buttonmapping.MappingLayout
 import com.joegec.joycon2android.buttonmapping.SavedLayout
 import com.joegec.joycon2android.buttonmapping.preset.ClassicControllerMapping
 import com.joegec.joycon2android.buttonmapping.preset.AndroidMapping
+import com.joegec.joycon2android.buttonmapping.preset.AndroidUprightMapping
+import com.joegec.joycon2android.buttonmapping.preset.AndroidUprightXboxMapping
 import com.joegec.joycon2android.buttonmapping.preset.AndroidXboxMapping
 import com.joegec.joycon2android.buttonmapping.preset.OtherEmulatorMapping
 import com.joegec.joycon2android.buttonmapping.preset.GameCubeMapping
@@ -71,6 +73,8 @@ private fun nameOf(preset: MappingPreset): Int = when (preset) {
     GameCubeMapping, SwitchProMapping, OtherEmulatorMapping -> R.string.layout_standard
     AndroidMapping -> R.string.layout_as_labelled
     AndroidXboxMapping -> R.string.layout_xbox
+    AndroidUprightMapping -> R.string.layout_upright
+    AndroidUprightXboxMapping -> R.string.layout_upright_xbox
     WasdMouseMapping -> R.string.layout_wasd_mouse
     MouseOnlyMapping -> R.string.layout_mouse_only
     WiiMapping -> R.string.layout_wii
@@ -87,6 +91,8 @@ private fun descriptionOf(preset: MappingPreset): Int? = when (preset) {
     GameCubeMapping, SwitchProMapping, OtherEmulatorMapping -> null
     AndroidMapping -> R.string.layout_as_labelled_description
     AndroidXboxMapping -> R.string.layout_xbox_description
+    AndroidUprightMapping -> R.string.layout_upright_description
+    AndroidUprightXboxMapping -> R.string.layout_upright_xbox_description
     WasdMouseMapping -> R.string.layout_wasd_mouse_description
     MouseOnlyMapping -> R.string.layout_mouse_only_description
     WiiMapping -> R.string.layout_wii_description

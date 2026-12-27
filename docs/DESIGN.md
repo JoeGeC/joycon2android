@@ -219,6 +219,9 @@ In `JoyconScreen.kt`:
   Wiimote, Sideways (lone Joy-Con only) and Classic exclude each other, so two switches
   would offer a combination that can't exist. The options name themselves, so it needs no title. The
   chosen one's description cross-fades beneath it, and Thrusts hides on Classic.
+- **Grip is an untitled `SegmentedChoice` above the sections** (Sideways, Upright), for a lone Joy-Con on
+  every console but Wii, whose own choice covers it. On Eden and GameCube its description says only
+  the pointer and keys turn.
 - **Rows start `elementSpacing` below a section's heading**, and a switch or `SegmentedChoice` leads
   the next row by `mappingSwitchBottomPadding`; a choice's description sits `choiceDescriptionGap`
   under it.

@@ -11,12 +11,12 @@ class MouseOnlyMappingTest {
 
     private fun applied(side: JoyconSide) = MappingLayouts.entriesOf(Console.PC, side, MouseOnlyMapping)
 
-    private fun mouse(side: JoyconSide) = applied(side).mouseActionBindings(side, sidewaysRemote = false).sources
+    private fun mouse(side: JoyconSide) = applied(side).mouseActionBindings(side, heldSideways = false).sources
 
     @Test
     fun `clears the keys WASD + mouse binds`() {
         JoyconSide.entries.forEach { side ->
-            assertTrue(applied(side).keyboardKeyBindings(side, sidewaysRemote = false).sources.isEmpty())
+            assertTrue(applied(side).keyboardKeyBindings(side, heldSideways = false).sources.isEmpty())
         }
     }
 

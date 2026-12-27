@@ -5,6 +5,7 @@ import com.joegec.joycon2android.buttonmapping.KeyBindings
 import com.joegec.joycon2android.buttonmapping.MappingSource
 import com.joegec.joycon2android.buttonmapping.StickDirection
 import com.joegec.joycon2android.buttonmapping.StickSource
+import com.joegec.joycon2android.buttonmapping.inHardwareAxes
 import com.joegec.joycon2android.buttonmapping.target.PadButton
 import com.joegec.joycon2android.buttonmapping.target.PadStick
 import com.joegec.joycon2android.buttonmapping.toSourceMap
@@ -19,6 +20,7 @@ class AndroidPadLayout(
     private val side: JoyconSide,
     private val buttons: KeyBindings<PadButton>,
     private val sticks: Map<PadStick, Map<StickDirection, List<MappingSource>>>,
+    private val heldSideways: Boolean,
 ) {
     fun padFor(state: PlayerState): GamepadState {
         val unmapped = state.gamepad
@@ -44,7 +46,7 @@ class AndroidPadLayout(
             StickSource.RIGHT_STICK -> return unmapped.rightStickX to unmapped.rightStickY
             null -> Unit
         }
-        val held = KeyBindings(directions).heldKeys(state)
+        val held = KeyBindings(directions.inHardwareAxes(side, heldSideways)).heldKeys(state)
         return axis(StickDirection.LEFT, StickDirection.RIGHT, held) to axis(StickDirection.DOWN, StickDirection.UP, held)
     }
 
@@ -61,7 +63,15 @@ class AndroidPadLayout(
         private const val STICK_MAX = 4096
         private const val TRIGGER_PULLED = 255
 
-        fun of(entries: Map<String, String>, side: JoyconSide) =
-            AndroidPadLayout(side, KeyBindings(entries.toSourceMap<PadButton>()), entries.toStickDirectionMap<PadStick>())
+        fun of(entries: Map<String, String>, side: JoyconSide, heldSideways: Boolean = true) =
+            AndroidPadLayout(
+                side = side,
+                buttons = KeyBindings(entries.toSourceMap<PadButton>().inHardwareAxes(side, heldSideways)),
+                sticks = entries.toStickDirectionMap<PadStick>(),
+                heldSideways = heldSideways,
+            )
+
+        private fun <K> Map<K, List<MappingSource>>.inHardwareAxes(side: JoyconSide, heldSideways: Boolean) =
+            mapValues { (_, sources) -> sources.map { it.inHardwareAxes(side, heldSideways) } }
     }
 }

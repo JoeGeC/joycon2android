@@ -59,6 +59,11 @@
     <string name="mouse_toggle_hold_target">Hold for</string>
     <string name="mouse_toggle_tap">Tap</string>
     <string name="mouse_toggle_seconds">%1$.1f s</string>
+    <string name="grip_sideways">Sideways</string>
+    <string name="grip_upright">Upright</string>
+    <string name="grip_sideways_description">Rail up. The stick and motion turn to match, and the four buttons act as A, B, X and Y.</string>
+    <string name="grip_upright_description">Rail to the side. The stick and buttons act as printed.</string>
+    <string name="grip_device_keys_description">Turns the pointer, scrolling and keys to match. The game keeps its own grip.</string>
     <string name="controller_mapping_pro_controller">Pro Controller</string>
     <string name="controller_mapping_pro_controller_description">Eden will recognise it as a Pro Controller instead of a single Joy-Con.</string>
     <string name="controller_mapping_thrust">Thrusts</string>
@@ -86,6 +91,10 @@
     <string name="layout_as_labelled_description">Each button sends the button it\'s printed as.</string>
     <string name="layout_xbox">Xbox</string>
     <string name="layout_xbox_description">A/B and X/Y swapped.</string>
+    <string name="layout_upright">Upright</string>
+    <string name="layout_upright_description">As labelled, for a Joy-Con held upright.</string>
+    <string name="layout_upright_xbox">Upright (Xbox)</string>
+    <string name="layout_upright_xbox_description">Held upright, A/B and X/Y swapped.</string>
     <string name="layout_wasd_mouse">WASD + Mouse</string>
     <string name="layout_wasd_mouse_description">WASD on the stick, plus mouse clicks and scroll</string>
     <string name="layout_mouse_only">Mouse only</string>

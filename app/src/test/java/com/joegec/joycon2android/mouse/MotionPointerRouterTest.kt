@@ -83,4 +83,44 @@ class MotionPointerRouterTest {
 
         assertTrue(pushed.isEmpty())
     }
+
+    private fun lone(side: Side, upright: Boolean, input: JoyconInput) = ConnectedJoycon(side.name, side, side.name, input = input).let {
+        if (side == Side.LEFT) PlayerState(PlayerNumber.P1, left = it, upright = upright)
+        else PlayerState(PlayerNumber.P1, right = it, upright = upright)
+    }
+
+    private fun travel(side: Side, upright: Boolean, input: JoyconInput): MouseFrame {
+        pushed.clear()
+        repeat(50) {
+            now += 8
+            router.route(AppUiState(players = listOf(lone(side, upright, input.copy(packetId = it)))))
+        }
+        return pushed.fold(MouseFrame(), MouseFrame::plus)
+    }
+
+    @Test
+    fun `tilting the far edge up moves the pointer up in either grip`() {
+        val flat = JoyconInput(accelZ = 4096)
+        listOf(
+            travel(Side.RIGHT, upright = true, flat.copy(gyroX = 492)),
+            travel(Side.LEFT, upright = true, flat.copy(gyroX = 492)),
+            travel(Side.RIGHT, upright = false, flat.copy(gyroY = 492)),
+            travel(Side.LEFT, upright = false, flat.copy(gyroY = -492)),
+        ).forEach {
+            assertTrue("$it", it.dy < 0)
+            assertEquals(0, it.dx)
+        }
+    }
+
+    @Test
+    fun `held up facing the player, turning right moves the pointer right in either grip`() {
+        listOf(
+            travel(Side.RIGHT, upright = true, JoyconInput(accelY = 4096, gyroY = -492)),
+            travel(Side.RIGHT, upright = false, JoyconInput(accelX = -4096, gyroX = 492)),
+            travel(Side.LEFT, upright = false, JoyconInput(accelX = 4096, gyroX = -492)),
+        ).forEach {
+            assertTrue("$it", it.dx > 0)
+            assertEquals(0, it.dy)
+        }
+    }
 }

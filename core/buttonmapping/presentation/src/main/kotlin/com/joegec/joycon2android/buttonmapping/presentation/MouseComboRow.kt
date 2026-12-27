@@ -39,7 +39,7 @@ internal fun MouseComboRow(
             targetLabel = label,
             controller = controller,
             side = state.body.side,
-            heldSideways = state.wiiController.heldSideways,
+            heldSideways = state.heldSideways(targetKey),
             offeredIds = sources.mapTo(mutableSetOf()) { it.first } - MappingOptions.NONE_ID,
             pauseDeviceKeys = actions.setDeviceKeysPaused,
             onCombo = { ids ->

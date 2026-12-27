@@ -14,6 +14,7 @@ import com.joegec.joycon2android.buttonmapping.GlobalLayoutDataStore
 import com.joegec.joycon2android.buttonmapping.GlobalLayoutRepository
 import com.joegec.joycon2android.buttonmapping.ObserveControllerMappingUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveGlobalMappingUseCase
+import com.joegec.joycon2android.buttonmapping.ObserveHeldSidewaysUseCase
 import com.joegec.joycon2android.buttonmapping.ObservePlayerMappingUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveRemoteMotionUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveRumbleStrengthsUseCase
@@ -29,6 +30,7 @@ import com.joegec.joycon2android.buttonmapping.SavedLayoutRepository
 import com.joegec.joycon2android.buttonmapping.SensitivityDataStore
 import com.joegec.joycon2android.buttonmapping.SensitivityRepository
 import com.joegec.joycon2android.buttonmapping.SetControllerMappingUseCase
+import com.joegec.joycon2android.buttonmapping.SetGripUseCase
 import com.joegec.joycon2android.buttonmapping.SetProControllerUseCase
 import com.joegec.joycon2android.buttonmapping.SetRumbleStrengthUseCase
 import com.joegec.joycon2android.buttonmapping.SetSensitivityUseCase
@@ -55,7 +57,8 @@ class MappingContainer(appContext: Context, scope: CoroutineScope) {
 
     val observeControllerMapping = ObserveControllerMappingUseCase(controllerMappingRepository)
     val observeRumbleStrengths = ObserveRumbleStrengthsUseCase(observeControllerMapping)
-    val observeWiiController = ObserveWiiControllerUseCase(wiiControllerRepository)
+    private val observeWiiController = ObserveWiiControllerUseCase(wiiControllerRepository)
+    val observeHeldSideways = ObserveHeldSidewaysUseCase(observeControllerMapping, observeWiiController)
     private val observeRemoteMotion = ObserveRemoteMotionUseCase(
         observeWiiController,
         ObserveThrustUseCase(thrustRepository),
@@ -70,6 +73,7 @@ class MappingContainer(appContext: Context, scope: CoroutineScope) {
     val observeSavedLayouts = ObserveSavedLayoutsUseCase(savedLayoutRepository)
     val setControllerMapping = SetControllerMappingUseCase(controllerMappingRepository)
     val setWiiController = SetWiiControllerUseCase(wiiControllerRepository, observeControllerMapping, controllerMappingRepository)
+    val setGrip = SetGripUseCase(observeControllerMapping, controllerMappingRepository)
     val setThrust = SetThrustUseCase(thrustRepository)
     val setSensitivity = SetSensitivityUseCase(sensitivityRepository)
     val setRumbleStrength = SetRumbleStrengthUseCase(controllerMappingRepository)

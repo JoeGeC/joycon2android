@@ -10,6 +10,7 @@ fun AppContainer.controllerMappingViewModel() = ControllerMappingViewModel(
     mapping.applyGlobalLayout,
     mapping.setControllerMapping,
     mapping.setWiiController,
+    mapping.setGrip,
     mapping.setThrust,
     mapping.setSensitivity,
     mapping.setRumbleStrength,

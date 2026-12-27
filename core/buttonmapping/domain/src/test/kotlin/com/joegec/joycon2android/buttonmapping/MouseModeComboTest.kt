@@ -37,7 +37,7 @@ class MouseModeComboTest {
 
         assertEquals(
             setOf(MouseCombo(MouseComboAction.TOGGLE, combo.copy(holdMillis = 1_000))),
-            entries.mouseCombos(JoyconSide.RIGHT, sidewaysRemote = false).sources.keys,
+            entries.mouseCombos(JoyconSide.RIGHT, heldSideways = false).sources.keys,
         )
     }
 
@@ -45,7 +45,7 @@ class MouseModeComboTest {
     fun `switch pointer reads as its own combo, held as long as the toggle`() {
         val entries = mapOf(MOUSE_MODE_KEY to "Chat|RS", POINTER_SWITCH_KEY to "Chat|ZR", MOUSE_TOGGLE_HOLD_KEY to mouseToggleHoldEntry(300))
 
-        val switching = entries.mouseCombos(JoyconSide.RIGHT, sidewaysRemote = false).sources.keys.single { it.action == MouseComboAction.SWITCH_POINTER }
+        val switching = entries.mouseCombos(JoyconSide.RIGHT, heldSideways = false).sources.keys.single { it.action == MouseComboAction.SWITCH_POINTER }
 
         assertEquals(listOf(MappingSource.Button(JoyconButton.Chat), MappingSource.Button(JoyconButton.ZR)), switching.hold.sources)
         assertEquals(300L, switching.hold.holdMillis)
@@ -55,7 +55,7 @@ class MouseModeComboTest {
     fun `the combo holds for the chosen time, and the default is stored as nothing`() {
         val entries = mapOf(MOUSE_MODE_KEY to "Chat|RS", MOUSE_TOGGLE_HOLD_KEY to mouseToggleHoldEntry(300))
 
-        assertEquals(300L, entries.mouseCombos(JoyconSide.RIGHT, sidewaysRemote = false).sources.keys.single().hold.holdMillis)
+        assertEquals(300L, entries.mouseCombos(JoyconSide.RIGHT, heldSideways = false).sources.keys.single().hold.holdMillis)
         assertEquals("", mouseToggleHoldEntry(DEFAULT_TOGGLE_HOLD_MILLIS))
         assertTrue(MOUSE_TOGGLE_HOLD_KEY in DEVICE_KEY_TARGETS)
     }
@@ -68,13 +68,13 @@ class MouseModeComboTest {
 
     @Test
     fun `an unbound mouse mode has no combo`() {
-        assertTrue(emptyMap<String, String>().mouseCombos(JoyconSide.RIGHT, sidewaysRemote = false).sources.isEmpty())
+        assertTrue(emptyMap<String, String>().mouseCombos(JoyconSide.RIGHT, heldSideways = false).sources.isEmpty())
     }
 
     @Test
     fun `two consoles' different combos both stay whole`() {
-        val other = mapOf(MOUSE_MODE_KEY to "Plus|R").mouseCombos(JoyconSide.RIGHT, sidewaysRemote = false)
-        val merged = mapOf(MOUSE_MODE_KEY to "Chat|RS").mouseCombos(JoyconSide.RIGHT, sidewaysRemote = false) + other
+        val other = mapOf(MOUSE_MODE_KEY to "Plus|R").mouseCombos(JoyconSide.RIGHT, heldSideways = false)
+        val merged = mapOf(MOUSE_MODE_KEY to "Chat|RS").mouseCombos(JoyconSide.RIGHT, heldSideways = false) + other
 
         assertEquals(2, merged.sources.size)
     }

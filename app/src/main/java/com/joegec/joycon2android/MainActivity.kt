@@ -369,6 +369,7 @@ class MainActivity : ComponentActivity() {
             controllerMappingViewModel.setMapping(body, targetKey, sourceId)
         },
         setWiiController = { body, controller -> controllerMappingViewModel.selectWiiController(body, controller) },
+        setGrip = { body, grip -> controllerMappingViewModel.selectGrip(body, grip) },
         setThrust = { body, enabled -> controllerMappingViewModel.setThrustEnabled(body, enabled) },
         setSensitivity = { body, percent -> controllerMappingViewModel.setSensitivityPercent(body, percent) },
         setRumble = { body, percent -> controllerMappingViewModel.setRumblePercent(body, percent) },

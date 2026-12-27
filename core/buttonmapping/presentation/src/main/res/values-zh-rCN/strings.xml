@@ -59,6 +59,11 @@
     <string name="mouse_toggle_hold_target">按住时长</string>
     <string name="mouse_toggle_tap">轻按</string>
     <string name="mouse_toggle_seconds">%1$.1f 秒</string>
+    <string name="grip_sideways">横握</string>
+    <string name="grip_upright">竖握</string>
+    <string name="grip_sideways_description">滑轨朝上。摇杆和体感方向随之旋转，四个按键作为 A、B、X、Y。</string>
+    <string name="grip_upright_description">滑轨朝侧面。摇杆和按键按印字工作。</string>
+    <string name="grip_device_keys_description">指针、滚动和按键的方向随之调整。游戏保持自己的握持方式。</string>
     <string name="controller_mapping_pro_controller">Pro 手柄</string>
     <string name="controller_mapping_pro_controller_description">Eden 会把它识别为 Pro 手柄，而不是单只 Joy-Con。</string>
     <string name="controller_mapping_thrust">推击</string>
@@ -86,6 +91,10 @@
     <string name="layout_as_labelled_description">每个按键发送它上面印的按键。</string>
     <string name="layout_xbox">Xbox</string>
     <string name="layout_xbox_description">A/B 与 X/Y 互换。</string>
+    <string name="layout_upright">竖握</string>
+    <string name="layout_upright_description">按印字，适合竖握的 Joy-Con。</string>
+    <string name="layout_upright_xbox">竖握（Xbox）</string>
+    <string name="layout_upright_xbox_description">竖握，A/B 与 X/Y 互换。</string>
     <string name="layout_wasd_mouse">WASD + 鼠标</string>
     <string name="layout_wasd_mouse_description">摇杆控制 WASD，并带鼠标点击与滚轮</string>
     <string name="layout_mouse_only">仅鼠标</string>

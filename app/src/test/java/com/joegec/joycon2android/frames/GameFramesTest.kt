@@ -2,13 +2,20 @@ package com.joegec.joycon2android.frames
 
 import com.joegec.joycon2android.buttonmapping.Console
 import com.joegec.joycon2android.buttonmapping.ControllerMappingRepository
+import com.joegec.joycon2android.buttonmapping.Grip
+import com.joegec.joycon2android.buttonmapping.GRIP_KEY
 import com.joegec.joycon2android.buttonmapping.JoyconSide
 import com.joegec.joycon2android.buttonmapping.ObserveControllerMappingUseCase
+import com.joegec.joycon2android.buttonmapping.ObserveHeldSidewaysUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveRumbleStrengthsUseCase
+import com.joegec.joycon2android.buttonmapping.ObserveWiiControllerUseCase
 import com.joegec.joycon2android.buttonmapping.PlayerBody
 import com.joegec.joycon2android.buttonmapping.RUMBLE_PERCENT_KEY
+import com.joegec.joycon2android.buttonmapping.WiiController
+import com.joegec.joycon2android.buttonmapping.WiiControllerRepository
 import com.joegec.joycon2android.emulator.EdenSingleJoycons
 import com.joegec.joycon2android.gamepad.GamepadFrame
+import com.joegec.joycon2android.model.AppUiState
 import com.joegec.joycon2android.model.ConnectedJoycon
 import com.joegec.joycon2android.model.JoyconButton
 import com.joegec.joycon2android.model.JoyconInput
@@ -20,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -40,11 +48,21 @@ class GameFramesTest {
     private val console = MutableStateFlow(Console.SWITCH_PRO)
     private val activeBodies = MutableStateFlow(listOf(body))
     private val scope = CoroutineScope(Dispatchers.Unconfined)
+    private val observeHeldSideways = ObserveHeldSidewaysUseCase(
+        observeMapping,
+        ObserveWiiControllerUseCase(object : WiiControllerRepository {
+            override fun observe(console: Console, body: PlayerBody): Flow<WiiController?> = flowOf(null)
+            override suspend fun set(console: Console, body: PlayerBody, controller: WiiController) = Unit
+        }),
+    )
+    private val uprightJoycons = UprightJoycons(scope, observeHeldSideways, console, activeBodies)
     private val frames = GameFrames(
         scope = scope,
         observeControllerMapping = observeMapping,
         observeRumbleStrengths = ObserveRumbleStrengthsUseCase(observeMapping),
+        observeHeldSideways = observeHeldSideways,
         edenSingleJoycons = EdenSingleJoycons(singleJoycons),
+        uprightJoycons = uprightJoycons,
         console = console,
         activeBodies = activeBodies,
     )
@@ -89,6 +107,21 @@ class GameFramesTest {
         console.value = Console.GAMECUBE
 
         assertEquals(emptySet<String>(), frames.forGame(GamepadFrame(pair)).gamepad.pressed)
+    }
+
+    @Test
+    fun `an upright grip reaches the pad and motion only where the app doesn't set up the emulator`() {
+        stored.value += GRIP_KEY to Grip.UPRIGHT.name
+
+        val followsGrip = Console.entries.filter {
+            console.value = it
+            val marked = uprightJoycons.marked(AppUiState(players = listOf(player))).players.single()
+            val pad = frames.forGame(GamepadFrame(marked)).state.isUpright
+            assertEquals("$it", pad, frames.forDsu(marked).isUpright)
+            pad
+        }
+
+        assertEquals(listOf(Console.ANDROID, Console.EMULATOR, Console.PC), followsGrip)
     }
 
     @Test

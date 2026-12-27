@@ -1,7 +1,9 @@
 package com.joegec.joycon2android.buttonmapping.presentation
 
 import com.joegec.joycon2android.buttonmapping.Console
+import com.joegec.joycon2android.buttonmapping.DEVICE_KEY_TARGETS
 import com.joegec.joycon2android.buttonmapping.GlobalMapping
+import com.joegec.joycon2android.buttonmapping.Grip
 import com.joegec.joycon2android.buttonmapping.MappingChanges
 import com.joegec.joycon2android.buttonmapping.MappingLayout
 import com.joegec.joycon2android.buttonmapping.MappingLayouts
@@ -9,6 +11,10 @@ import com.joegec.joycon2android.buttonmapping.PlayerBody
 import com.joegec.joycon2android.buttonmapping.PlayerMapping
 import com.joegec.joycon2android.buttonmapping.SavedLayout
 import com.joegec.joycon2android.buttonmapping.WiiController
+import com.joegec.joycon2android.buttonmapping.deviceKeysHeldSideways
+import com.joegec.joycon2android.buttonmapping.gameHeldSideways
+import com.joegec.joycon2android.buttonmapping.grip
+import com.joegec.joycon2android.buttonmapping.isSingleJoycon
 import com.joegec.joycon2android.buttonmapping.proController
 import com.joegec.joycon2android.buttonmapping.rumblePercent
 
@@ -26,6 +32,11 @@ data class PlayerMappingUiState(
     val wiiController: WiiController,
     /** Empty off the Wii. */
     val wiiControllers: List<WiiController>,
+    val grip: Grip,
+    val offersGrip: Boolean,
+    /** docs/virtual-gamepad.md#grip */
+    val deviceKeysSideways: Boolean,
+    val gameSideways: Boolean,
     val thrust: Boolean,
     val offersThrust: Boolean,
     val sensitivityPercent: Int,
@@ -40,6 +51,9 @@ data class PlayerMappingUiState(
     val clashes: Map<String, String> = emptyMap(),
 ) {
     val singleJoycon: Boolean get() = offersProController && !proController
+
+    fun heldSideways(targetKey: String): Boolean = if (targetKey in DEVICE_KEY_TARGETS) deviceKeysSideways else gameSideways
+
     val classicController: Boolean get() = wiiController == WiiController.CLASSIC
 }
 
@@ -65,6 +79,10 @@ private fun PlayerMapping.uiState(
     layout = layout,
     wiiController = motion.controller,
     wiiControllers = MappingOptions.wiiControllers(console, body.side),
+    grip = entries.grip,
+    offersGrip = MappingOptions.offersGrip(console, body.side),
+    deviceKeysSideways = deviceKeysHeldSideways(console, entries.grip, motion.controller),
+    gameSideways = gameHeldSideways(console, entries.grip, motion.controller, entries.isSingleJoycon(console, body.side)),
     thrust = motion.thrust,
     offersThrust = MappingOptions.offersThrust(console, motion.controller),
     sensitivityPercent = motion.sensitivityPercent,

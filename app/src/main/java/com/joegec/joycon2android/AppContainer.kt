@@ -34,6 +34,7 @@ import com.joegec.joycon2android.emulator.DeviceScreens
 import com.joegec.joycon2android.frames.ActivePlayers
 import com.joegec.joycon2android.frames.GameFrames
 import com.joegec.joycon2android.frames.SessionFrames
+import com.joegec.joycon2android.frames.UprightJoycons
 import com.joegec.joycon2android.emulator.EdenDeviceMotionBlocker
 import com.joegec.joycon2android.emulator.EmulatorLauncher
 import com.joegec.joycon2android.emulator.EmulatorSetup
@@ -191,7 +192,7 @@ class AppContainer(context: Context) {
     val deviceKeys = DeviceKeysRouting(
         scope = scope,
         observeControllerMapping = mapping.observeControllerMapping,
-        observeWiiController = mapping.observeWiiController,
+        observeHeldSideways = mapping.observeHeldSideways,
         console = console,
         runningConsoles = runningConsoles,
         outputOn = outputOn,
@@ -203,16 +204,25 @@ class AppContainer(context: Context) {
         readyShell = privilegedAccess::readyShell,
         nowMs = SystemClock::uptimeMillis,
     )
+    private val uprightJoycons = UprightJoycons(
+        scope = scope,
+        observeHeldSideways = mapping.observeHeldSideways,
+        console = console,
+        activeBodies = activePlayers.bodies,
+    )
     private val gameFrames = GameFrames(
         scope = scope,
         console = console,
         activeBodies = activePlayers.bodies,
         observeControllerMapping = mapping.observeControllerMapping,
         observeRumbleStrengths = mapping.observeRumbleStrengths,
+        observeHeldSideways = mapping.observeHeldSideways,
         edenSingleJoycons = mapping.edenSingleJoycons,
+        uprightJoycons = uprightJoycons,
     )
     private val sessionFrames = SessionFrames(
         activePlayers = activePlayers,
+        markUpright = uprightJoycons::marked,
         routeDeviceKeys = deviceKeys::route,
         forGame = gameFrames::forGame,
         forDsu = gameFrames::forDsu,

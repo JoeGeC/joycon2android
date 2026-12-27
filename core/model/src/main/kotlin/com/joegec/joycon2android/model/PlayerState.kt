@@ -6,13 +6,16 @@ data class PlayerState(
     val right: ConnectedJoycon? = null,
     /** docs/virtual-gamepad.md#single-joy-con */
     val asSingleJoycon: Boolean = false,
+    /** docs/virtual-gamepad.md#grip */
+    val upright: Boolean = false,
 ) {
     val hasPro: Boolean get() = left != null && left.side == Side.PRO
     val hasController: Boolean get() = left != null || right != null
     val hasFullController: Boolean get() = left != null && right != null
     val isLone: Boolean get() = hasController && !hasFullController && !hasPro
-    val isSideways: Boolean get() = isLone && !asSingleJoycon
+    val isSideways: Boolean get() = isLone && !asSingleJoycon && !upright
     val isSingleJoycon: Boolean get() = isLone && asSingleJoycon
+    val isUpright: Boolean get() = isLone && upright && !asSingleJoycon
     val hasAnalogTriggers: Boolean get() = hasPro && left!!.model.hasAnalogTriggers
     val hasGameCube: Boolean get() = hasPro && left!!.model == ControllerModel.GAMECUBE
     val canMovePointer: Boolean get() = listOfNotNull(left, right).any { it.input.hasMouseSensor }

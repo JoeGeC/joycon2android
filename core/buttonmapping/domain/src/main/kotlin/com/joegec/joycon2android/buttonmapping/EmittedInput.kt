@@ -24,20 +24,25 @@ private fun JoyconButton.emittedId(side: JoyconSide): String? = when (side) {
 fun MappingSource.Stick.emittedStick(side: JoyconSide, singleJoycon: Boolean = false): StickSource =
     if (side.isLone && !singleJoycon) StickSource.LEFT_STICK else stick
 
-/** The relay reports a lone Joy-Con's up as its rail; off a sideways remote, up is its L/R edge. */
-fun MappingSource.Stick.emittedDirection(side: JoyconSide, sidewaysRemote: Boolean): StickDirection = when {
-    sidewaysRemote -> direction
+/** The relay reports a lone Joy-Con's up as its rail; held upright, up is its L/R edge. */
+fun MappingSource.Stick.emittedDirection(side: JoyconSide, heldSideways: Boolean): StickDirection = when {
+    heldSideways -> direction
     side == JoyconSide.LEFT -> UPRIGHT_LEFT.getValue(direction)
     side == JoyconSide.RIGHT -> UPRIGHT_RIGHT.getValue(direction)
     else -> direction
 }
 
-/** Back from the sideways remote's frame to the hardware's, where a lone Joy-Con's up is its L/R edge. */
-fun MappingSource.Stick.hardwareDirection(side: JoyconSide, sidewaysRemote: Boolean): StickDirection = when {
-    !sidewaysRemote -> direction
+/** Back from the sideways grip's frame to the hardware's, where a lone Joy-Con's up is its L/R edge. */
+fun MappingSource.Stick.hardwareDirection(side: JoyconSide, heldSideways: Boolean): StickDirection = when {
+    !heldSideways -> direction
     side == JoyconSide.LEFT -> UPRIGHT_LEFT.entries.first { it.value == direction }.key
     side == JoyconSide.RIGHT -> UPRIGHT_RIGHT.entries.first { it.value == direction }.key
     else -> direction
+}
+
+fun MappingSource.inHardwareAxes(side: JoyconSide, heldSideways: Boolean): MappingSource = when (this) {
+    is MappingSource.Button -> this
+    is MappingSource.Stick -> copy(direction = hardwareDirection(side, heldSideways))
 }
 
 private val UPRIGHT_LEFT = mapOf(

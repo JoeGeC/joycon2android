@@ -96,7 +96,8 @@ shipped layouts in `preset/`), persistence (`data`) and the editor (`presentatio
   `AndroidKeyRouter` and a `HeldKeyRouter` per kind sit between the coordinator and both outputs
   ([how](virtual-gamepad.md#android-keys)).
 - **So is Eden's Pro Controller switch** for a lone Joy-Con (`PRO_CONTROLLER`), so layouts carry the
-  grip with its bindings ([how](virtual-gamepad.md#single-joy-con)), **and rumble strength**
+  grip with its bindings ([how](virtual-gamepad.md#single-joy-con)), **the way a lone Joy-Con is held** (`GRIP`,
+  [how](virtual-gamepad.md#grip)) **and rumble strength**
   (`RUMBLE_PERCENT`, [how](virtual-gamepad.md#rumble)).
 - **The Wii controller is not a binding** (`WiiController`: remote, sideways or Classic). Like
   Thrust and Sensitivity it is a per-player setting the layout seeds
@@ -217,6 +218,7 @@ Callers reach their use cases through these (`container.settings.setShowTips`).
 |---|---|
 | `SessionFrames` (`frames/`) | the coordinator's `onState`: updates `ActivePlayers`, routes device keys, then the pad and DSU |
 | `DeviceKeysRouting` (`androidkeys/`) | Android keys, keyboard keys and the Joy-Con mouse (`MouseRouting`) |
+| `UprightJoycons` (`frames/`) | marks the lone Joy-Cons held [upright](virtual-gamepad.md#grip), before device keys |
 | `GameFrames` (`frames/`) | what the game's mapping does to each pad and DSU frame, and its rumble |
 
 `AppContainer` keeps the connection, outputs, what's being played, the session and the policies.

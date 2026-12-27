@@ -33,7 +33,7 @@ class AndroidKeyMappingTest {
 
         val observe = ObserveKeyBindingsUseCase(
             ObserveControllerMappingUseCase(mappings),
-            ObserveWiiControllerUseCase(FakeWiiControllers()),
+            ObserveHeldSidewaysUseCase(ObserveControllerMappingUseCase(mappings), ObserveWiiControllerUseCase(FakeWiiControllers())),
         ) { entries, _, _ -> entries.androidKeyBindings() }
         val bindings = observe(
             Console.GAMECUBE,

@@ -8,12 +8,14 @@ import com.joegec.joycon2android.model.Side
 object SidewaysMotion {
 
     fun orient(stream: DsuStream, input: JoyconInput): JoyconInput {
-        if (!stream.heldSideways) return input
-        return when (stream.state.motionSource?.side) {
-            Side.LEFT -> rotateLeft(input)
-            Side.RIGHT -> rotateRight(input)
-            else -> input
-        }
+        val side = stream.state.motionSource?.side
+        return if (stream.heldSideways && side != null) turned(input, side) else input
+    }
+
+    fun turned(input: JoyconInput, side: Side): JoyconInput = when (side) {
+        Side.LEFT -> rotateLeft(input)
+        Side.RIGHT -> rotateRight(input)
+        else -> input
     }
 
     private fun rotateLeft(input: JoyconInput) = input.copy(

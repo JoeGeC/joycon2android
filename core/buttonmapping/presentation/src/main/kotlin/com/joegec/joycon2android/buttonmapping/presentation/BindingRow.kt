@@ -94,7 +94,7 @@ internal fun BindingRow(
             targetLabel = label,
             controller = controller,
             side = state.body.side,
-            heldSideways = state.wiiController.heldSideways,
+            heldSideways = state.heldSideways(targetKey),
             offeredIds = sources.mapTo(mutableSetOf()) { it.first },
             pauseDeviceKeys = actions.setDeviceKeysPaused,
             onPressed = { sourceId ->

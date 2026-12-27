@@ -10,7 +10,7 @@ import com.joegec.joycon2android.buttonmapping.MouseCombo
 import com.joegec.joycon2android.buttonmapping.ObserveJoyconMouseSetupsUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveControllerMappingUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveKeyBindingsUseCase
-import com.joegec.joycon2android.buttonmapping.ObserveWiiControllerUseCase
+import com.joegec.joycon2android.buttonmapping.ObserveHeldSidewaysUseCase
 import com.joegec.joycon2android.buttonmapping.PlayerBody
 import com.joegec.joycon2android.buttonmapping.SetDeviceKeysPausedUseCase
 import com.joegec.joycon2android.buttonmapping.androidKeyBindings
@@ -43,7 +43,7 @@ import kotlinx.coroutines.flow.stateIn
 class DeviceKeysRouting(
     private val scope: CoroutineScope,
     private val observeControllerMapping: ObserveControllerMappingUseCase,
-    private val observeWiiController: ObserveWiiControllerUseCase,
+    private val observeHeldSideways: ObserveHeldSidewaysUseCase,
     console: StateFlow<Console>,
     private val runningConsoles: StateFlow<Set<Console>>,
     outputOn: Flow<Boolean>,
@@ -130,7 +130,7 @@ class DeviceKeysRouting(
     private fun <K> bindingsFor(
         bind: (entries: Map<String, String>, side: JoyconSide, heldSideways: Boolean) -> KeyBindings<K>,
     ): StateFlow<Map<PlayerNumber, KeyBindings<K>>> {
-        val observe = ObserveKeyBindingsUseCase(observeControllerMapping, observeWiiController, bind)
+        val observe = ObserveKeyBindingsUseCase(observeControllerMapping, observeHeldSideways, bind)
         return combine(runningConsoles, activeBodies, ::Pair)
             .flatMapLatest { (consoles, bodies) -> observe(consoles, bodies) }
             .stateIn(scope, SharingStarted.Eagerly, emptyMap())

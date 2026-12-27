@@ -7,6 +7,7 @@ import com.joegec.joycon2android.buttonmapping.StickSource
 import com.joegec.joycon2android.buttonmapping.directionKey
 import com.joegec.joycon2android.buttonmapping.physicalButtons
 import com.joegec.joycon2android.buttonmapping.preset.AndroidMapping
+import com.joegec.joycon2android.buttonmapping.preset.AndroidUprightMapping
 import com.joegec.joycon2android.buttonmapping.preset.AndroidXboxMapping
 import com.joegec.joycon2android.buttonmapping.target.PadButton
 import com.joegec.joycon2android.buttonmapping.target.PadStick
@@ -107,5 +108,30 @@ class AndroidPadLayoutTest {
         val entries = AndroidMapping.entries(JoyconSide.DUAL) + (PadButton.A.name to "")
 
         assertEquals(emptySet<String>(), AndroidPadLayout.of(entries, JoyconSide.DUAL).padFor(stateOf(JoyconSide.DUAL, setOf(JoyconButton.A))).pressed)
+    }
+
+    @Test
+    fun `upright sends each button and stick exactly as the unmapped upright pad does`() {
+        AndroidUprightMapping.sides.forEach { side ->
+            val layout = AndroidPadLayout.of(AndroidUprightMapping.entries(side), side, heldSideways = false)
+            side.physicalButtons().forEach { button ->
+                val state = stateOf(side, setOf(button), stickX = 3000, stickY = 1200).copy(upright = true)
+
+                assertEquals("$side $button", state.gamepad.sent(), layout.padFor(state))
+            }
+        }
+    }
+
+    @Test
+    fun `a stick direction bound to a button follows the grip`() {
+        val entries = mapOf(PadButton.A.name to MappingSource.Stick(StickSource.LEFT_STICK, StickDirection.UP).id)
+        val towardsRail = stateOf(JoyconSide.LEFT, stickX = 4095)
+        val towardsL = stateOf(JoyconSide.LEFT, stickY = 4095)
+
+        val sideways = AndroidPadLayout.of(entries, JoyconSide.LEFT, heldSideways = true)
+        val upright = AndroidPadLayout.of(entries, JoyconSide.LEFT, heldSideways = false)
+
+        assertEquals(setOf(JoyconButton.A.id), sideways.padFor(towardsRail).pressed)
+        assertEquals(setOf(JoyconButton.A.id), upright.padFor(towardsL.copy(upright = true)).pressed)
     }
 }

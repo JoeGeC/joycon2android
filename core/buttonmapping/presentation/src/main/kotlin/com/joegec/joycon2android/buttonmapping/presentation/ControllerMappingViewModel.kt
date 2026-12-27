@@ -8,6 +8,7 @@ import com.joegec.joycon2android.buttonmapping.ConfirmPressUseCase
 import com.joegec.joycon2android.buttonmapping.Console
 import com.joegec.joycon2android.buttonmapping.DeleteCustomLayoutUseCase
 import com.joegec.joycon2android.buttonmapping.DeleteGlobalLayoutUseCase
+import com.joegec.joycon2android.buttonmapping.Grip
 import com.joegec.joycon2android.buttonmapping.ObserveGlobalMappingUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveSavedLayoutsUseCase
 import com.joegec.joycon2android.buttonmapping.PlayerBody
@@ -15,6 +16,7 @@ import com.joegec.joycon2android.buttonmapping.SaveCustomLayoutUseCase
 import com.joegec.joycon2android.buttonmapping.SaveGlobalLayoutUseCase
 import com.joegec.joycon2android.buttonmapping.SetControllerMappingUseCase
 import com.joegec.joycon2android.buttonmapping.SetDeviceKeysPausedUseCase
+import com.joegec.joycon2android.buttonmapping.SetGripUseCase
 import com.joegec.joycon2android.buttonmapping.SetProControllerUseCase
 import com.joegec.joycon2android.buttonmapping.SetRumbleStrengthUseCase
 import com.joegec.joycon2android.buttonmapping.SetSensitivityUseCase
@@ -42,6 +44,7 @@ class ControllerMappingViewModel(
     private val applyGlobalLayout: ApplyGlobalLayoutUseCase,
     private val setControllerMapping: SetControllerMappingUseCase,
     private val setWiiController: SetWiiControllerUseCase,
+    private val setGrip: SetGripUseCase,
     private val setThrust: SetThrustUseCase,
     private val setSensitivity: SetSensitivityUseCase,
     private val setRumbleStrength: SetRumbleStrengthUseCase,
@@ -79,6 +82,8 @@ class ControllerMappingViewModel(
     fun selectWiiController(body: PlayerBody, controller: WiiController) = onTarget {
         setWiiController(it.console, body, controller)
     }
+
+    fun selectGrip(body: PlayerBody, grip: Grip) = onTarget { setGrip(it.console, body, grip) }
 
     fun setThrustEnabled(body: PlayerBody, enabled: Boolean) = onTarget {
         setThrust(it.console, body, enabled)

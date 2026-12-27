@@ -16,6 +16,8 @@ object MappingPresets {
         SwitchProSidewaysTriggersMapping,
         AndroidMapping,
         AndroidXboxMapping,
+        AndroidUprightMapping,
+        AndroidUprightXboxMapping,
         OtherEmulatorMapping,
         WasdMouseMapping,
         MouseOnlyMapping,

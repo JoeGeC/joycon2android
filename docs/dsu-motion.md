@@ -80,7 +80,7 @@ if the nose pointed at the screen.
   IMU axes don't line up with the stick's.
 - **A pair's second hand isn't turned**, though it streams alone on its slot (`DsuStream.heldSideways`).
 - **A [single Joy-Con](virtual-gamepad.md#single-joy-con) isn't turned** either: Eden sees a Joy-Con
-  and the game orients its motion.
+  and the game orients its motion. Nor is one held [upright](virtual-gamepad.md#grip) in another emulator.
 - **Dolphin turns it back.** Its emulated Wii Remote is the Joy-Con's own body, so
   `DolphinWiimoteConfig` maps a lone Joy-Con's IMU inputs back about the button face (table in the
   [emulator setup](../guide/emulator-setup.md#manual-setup)), putting the nose on the shoulder edge the player aims. The

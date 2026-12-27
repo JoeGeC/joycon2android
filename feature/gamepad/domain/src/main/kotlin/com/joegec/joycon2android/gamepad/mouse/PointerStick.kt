@@ -10,9 +10,9 @@ fun PlayerState.pointerStick(chosen: StickSource): StickSource = when {
     else -> StickSource.RIGHT_STICK
 }
 
-/** [stick] as the player holds it, so a sideways Joy-Con's is turned as the pad's is. */
+/** [stick] as the player holds it; a lone Joy-Con's is on the pad's left stick, turned if sideways. */
 fun PlayerState.stickAsHeld(stick: StickSource): Pair<Int, Int> {
     val pad = gamepad
-    return if (isSideways || stick == StickSource.LEFT_STICK) pad.leftStickX to pad.leftStickY
+    return if (isSideways || isUpright || stick == StickSource.LEFT_STICK) pad.leftStickX to pad.leftStickY
     else pad.rightStickX to pad.rightStickY
 }

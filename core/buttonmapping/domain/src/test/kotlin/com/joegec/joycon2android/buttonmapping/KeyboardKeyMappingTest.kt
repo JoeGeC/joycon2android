@@ -14,7 +14,7 @@ class KeyboardKeyMappingTest {
 
         assertEquals(
             mapOf(KeyboardKey.W to listOf(MappingSource.Button(JoyconButton.Up), MappingSource.Stick(StickSource.LEFT_STICK, StickDirection.UP))),
-            entries.keyboardKeyBindings(JoyconSide.DUAL, sidewaysRemote = false).sources,
+            entries.keyboardKeyBindings(JoyconSide.DUAL, heldSideways = false).sources,
         )
     }
 
@@ -22,7 +22,7 @@ class KeyboardKeyMappingTest {
     fun `off a sideways remote a lone Joy-Con's up stays its own up`() {
         val entries = mapOf(KeyboardKey.W.targetKey to "LEFT_STICK_UP")
 
-        val source = entries.keyboardKeyBindings(JoyconSide.LEFT, sidewaysRemote = false).sources.getValue(KeyboardKey.W)
+        val source = entries.keyboardKeyBindings(JoyconSide.LEFT, heldSideways = false).sources.getValue(KeyboardKey.W)
 
         assertEquals(listOf(MappingSource.Stick(StickSource.LEFT_STICK, StickDirection.UP)), source)
     }
@@ -31,7 +31,7 @@ class KeyboardKeyMappingTest {
     fun `on a sideways remote up is towards the rail, the hardware's right on a left Joy-Con`() {
         val entries = mapOf(KeyboardKey.W.targetKey to "LEFT_STICK_UP")
 
-        val source = entries.keyboardKeyBindings(JoyconSide.LEFT, sidewaysRemote = true).sources.getValue(KeyboardKey.W)
+        val source = entries.keyboardKeyBindings(JoyconSide.LEFT, heldSideways = true).sources.getValue(KeyboardKey.W)
 
         assertEquals(listOf(MappingSource.Stick(StickSource.LEFT_STICK, StickDirection.RIGHT)), source)
     }

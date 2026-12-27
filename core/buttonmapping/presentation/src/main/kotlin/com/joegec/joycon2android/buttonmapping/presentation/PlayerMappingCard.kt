@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.joegec.joycon2android.buttonmapping.Console
+import com.joegec.joycon2android.buttonmapping.GRIP_KEY
 import com.joegec.joycon2android.buttonmapping.PRO_CONTROLLER_KEY
 import com.joegec.joycon2android.core.buttonmapping.presentation.R
 import com.joegec.joycon2android.model.ConnectedJoycon
@@ -84,6 +85,7 @@ fun PlayerMappingCard(
                 verticalArrangement = Arrangement.spacedBy(Dimens.elementSpacing),
             ) {
                 PlayerLayoutPicker(state, labels, onSelectLayout, onSaveLayout, onDeleteLayout)
+                if (state.offersGrip) GripChoice(console, state.grip, GRIP_KEY in state.changes.targets) { actions.setGrip(state.body, it) }
                 if (state.offersProController) {
                     ProControllerSwitch(state.proController, PRO_CONTROLLER_KEY in state.changes.targets, onSetProController)
                 }

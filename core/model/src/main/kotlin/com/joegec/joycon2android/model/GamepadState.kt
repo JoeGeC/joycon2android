@@ -37,6 +37,7 @@ data class GamepadState(
                 rightStickY = state.rightStickY,
             )
             state.isSingleJoycon -> singleJoycon(state)
+            state.isUpright -> upright(state)
             state.left != null -> {
                 val input = state.left.input
                 val (sx, sy) = SidewaysMapper.rotateStickLeft(input.stickX, input.stickY)
@@ -63,6 +64,18 @@ data class GamepadState(
                 pressed = emptySet(),
                 leftStickX = CENTER,
                 leftStickY = CENTER,
+                rightStickX = CENTER,
+                rightStickY = CENTER,
+            )
+        }
+
+        // Unrotated, but on the left stick, the one Android navigates with.
+        private fun upright(state: PlayerState): GamepadState {
+            val input = (state.left ?: state.right!!).input
+            return GamepadState(
+                pressed = UprightMapper.remapButtons(state.pressed),
+                leftStickX = input.stickX,
+                leftStickY = input.stickY,
                 rightStickX = CENTER,
                 rightStickY = CENTER,
             )

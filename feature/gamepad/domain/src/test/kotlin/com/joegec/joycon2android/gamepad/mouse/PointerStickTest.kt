@@ -37,4 +37,11 @@ class PointerStickTest {
 
         assertEquals(4095 to 2048, sideways.stickAsHeld(StickSource.RIGHT_STICK))
     }
+
+    @Test
+    fun `an upright Joy-Con's stick stays as the hardware reads it`() {
+        val upright = PlayerState(PlayerNumber.P1, right = joycon(Side.RIGHT, y = 4095), upright = true)
+
+        assertEquals(2048 to 4095, upright.stickAsHeld(StickSource.RIGHT_STICK))
+    }
 }

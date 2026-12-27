@@ -14,7 +14,7 @@ class MouseActionMappingTest {
 
         assertEquals(
             mapOf(MouseAction.SCROLL_UP to listOf(MappingSource.Button(JoyconButton.ZR), MappingSource.Stick(StickSource.RIGHT_STICK, StickDirection.UP))),
-            entries.mouseActionBindings(JoyconSide.DUAL, sidewaysRemote = false).sources,
+            entries.mouseActionBindings(JoyconSide.DUAL, heldSideways = false).sources,
         )
     }
 

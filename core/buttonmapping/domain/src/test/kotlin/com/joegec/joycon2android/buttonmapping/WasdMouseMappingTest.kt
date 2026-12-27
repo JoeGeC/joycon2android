@@ -19,8 +19,8 @@ class WasdMouseMappingTest {
 
     @Test
     fun `the left stick walks and R clicks`() {
-        val keys = pair.keyboardKeyBindings(JoyconSide.DUAL, sidewaysRemote = false).sources
-        val mouse = pair.mouseActionBindings(JoyconSide.DUAL, sidewaysRemote = false).sources
+        val keys = pair.keyboardKeyBindings(JoyconSide.DUAL, heldSideways = false).sources
+        val mouse = pair.mouseActionBindings(JoyconSide.DUAL, heldSideways = false).sources
 
         assertEquals(listOf(MappingSource.Stick(StickSource.LEFT_STICK, StickDirection.UP)), keys[KeyboardKey.W])
         assertEquals(listOf(MappingSource.Button(JoyconButton.R)), mouse[MouseAction.LEFT_CLICK])
@@ -30,8 +30,8 @@ class WasdMouseMappingTest {
     @Test
     fun `a lone Joy-Con walks on its stick, clicks on its shoulders and scrolls on its buttons`() {
         val left = WasdMouseMapping.entries(JoyconSide.LEFT)
-        val keys = left.keyboardKeyBindings(JoyconSide.LEFT, sidewaysRemote = false).sources
-        val mouse = left.mouseActionBindings(JoyconSide.LEFT, sidewaysRemote = false).sources
+        val keys = left.keyboardKeyBindings(JoyconSide.LEFT, heldSideways = false).sources
+        val mouse = left.mouseActionBindings(JoyconSide.LEFT, heldSideways = false).sources
 
         assertEquals(listOf(MappingSource.Stick(StickSource.LEFT_STICK, StickDirection.UP)), keys[KeyboardKey.W])
         assertEquals(listOf(MappingSource.Button(JoyconButton.LS)), keys[KeyboardKey.LEFT_SHIFT])

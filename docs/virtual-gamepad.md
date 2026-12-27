@@ -150,7 +150,7 @@ While the player's held pointer is Stick and on, `PointerStickRouter` reads the 
 | Body | Pointer stick |
 |---|---|
 | Pair, Pro, GameCube | **Pointer stick** (`MOUSE_POINTER_STICK`, `LEFT` or `RIGHT`, default left) |
-| Lone Joy-Con | its own, turned as the pad turns a sideways one |
+| Lone Joy-Con | its own, turned to its [grip](#grip) |
 
 `MOUSE_POINTER_STICK` stores `LEFT`/`RIGHT`, not a `StickSource` name, which
 `withLegacyStickRoutesExpanded` would expand as an old whole-stick route.
@@ -184,8 +184,9 @@ nothing from the pad; in a game the [pad rests](#mouse-on-and-off) anyway.
 - **Bias off first.** Its own `GyroCalibrator` ([gyro bias](dsu-motion.md#gyro-bias)), kept for the
   router's lifetime, so a fresh controller drifts until it has been still ~2 s.
 - **Pointing axes, not the DSU wire's** (`PointerMotion`): pitch about raw x, yaw about raw z (out of
-  the face), roll about −y (out of the top); `up` is the raw accel, which points away from the ground.
-  Held like a remote or flat like a pad, a lone Joy-Con isn't turned sideways as the pad turns it.
+  the face), roll about −y (out of the tail); `up` is the raw accel, which points away from the ground.
+  A lone Joy-Con held [sideways](#grip) is turned first, by the DSU stream's own turn
+  (`SidewaysMotion.turned`): vertical is pitch about the controller's own axis, which the grip moves.
 - **Horizontal is player space** ([GyroWiki](http://gyrowiki.jibbsmart.com/blog:player-space-gyro-and-alternatives-explained)):
   the turn's size is |(yaw, roll)| and its sign the turn about gravity, squeezed to zero past ±60° from
   it (relax factor 2, as JoyShockMapper). So it turns the same held flat, upright or between.
@@ -301,8 +302,9 @@ keyboard or Android key. It carries the mapping's **Keyboard** keys, and the
   doesn't chatter. Diagonals hold both keys.
 - **A bound direction is cut at centre for the game**, its opposite passed through, so binding only
   up to W leaves down on the stick.
-- **Directions are read in the hardware's own axes** (`PlayerSticks`), as the mapping labels them; a
-  sideways Wii Remote's are turned back from the rail-up frame when parsed (`hardwareDirection`).
+- **Directions are read in the hardware's own axes** (`PlayerSticks`). The mapping stores them as the
+  player holds the controller, so a sideways [grip](#grip)'s are turned back from the rail-up frame
+  when parsed (`hardwareDirection`).
 - **Six keys at once**, the boot-keyboard limit; Screenshot takes a slot. Modifiers don't.
 - **Coming and going changes Android's configuration** (`keyboard`, `keyboardHidden`, `navigation`;
   the mouse too). `MainActivity` declares those in `configChanges`. AYN Thor, 2026-10-23: without
@@ -498,6 +500,7 @@ game gets the pad unmapped, since Auto set up writes the mapping into the emulat
 - **As labelled** (`AndroidMapping`, the default) puts each button on the pad button its grip sends
   unmapped (`emittedFor`), so the pad sends what it always has. A test holds every button of every
   body to that.
+- **Upright** and **Upright (Xbox)** are the same two for a lone Joy-Con held [upright](#grip).
 - **Xbox** swaps A/B and X/Y. Android games follow Xbox positions, A at the bottom,
   where Nintendo prints B, so as labelled the face buttons feel swapped.
 - **A whole stick stays analog** (`wholeEmittedStick`), a sideways Joy-Con's still turned; directions
@@ -558,6 +561,29 @@ Left Joy-Con turned 90° counter-clockwise, right 90° clockwise, as on a Switch
   one of the two, and games pause on +.
 
 Motion is turned too, but for DSU only — see [dsu-motion.md](dsu-motion.md#sideways-joy-cons).
+
+### Grip
+
+How a player holds a lone Joy-Con (`Grip`: Sideways, the default, or Upright). A mapping entry (`GRIP`
+= `UPRIGHT`), so each console has its own and layouts carry it; Sideways is stored empty.
+
+| | Follows |
+|---|---|
+| Stick and motion pointers, and stick directions bound to keyboard keys or mouse actions | the grip, on every console but Wii, where the [Wii controller](dsu-motion.md#wii-controller) says it (`deviceKeysHeldSideways`) |
+| Pad and motion: Android games, another emulator, Mouse & keys | the grip (`Console.padFollowsGrip`) |
+| Pad and motion: Eden, Dolphin | nothing: setup writes their config against a fixed pad. Eden has its [Pro Controller](#single-joy-con) switch |
+
+- **Upright passes the body through** (`UprightMapper`): cluster as printed, so a left Joy-Con's is the
+  hat, and SL/SR on the shoulders the body lacks. The stick isn't turned but is reported as the left
+  one on either side, since Android navigates with the left stick only.
+- **An upright left Joy-Con has no Back.** Its stick click and Capture select by Android's fallback
+  ([keycodes](#buttons-and-keycodes)); Back needs an [Android key](#android-keys) binding.
+- `UprightJoycons` (`:app`) marks `PlayerState.upright` before device keys are routed, and `GameFrames`
+  clears it where the pad doesn't follow.
+- **Switching moves a shipped Android layout** to the new grip's (`AndroidGripLayouts`), as the two
+  bind different buttons, keeping device keys and rumble. A custom mapping keeps its buttons. The
+  Upright layouts set the grip themselves.
+- **Press to map** reads a stick in the frame its target uses: `gameHeldSideways` for the game's own.
 
 ### Single Joy-Con
 
