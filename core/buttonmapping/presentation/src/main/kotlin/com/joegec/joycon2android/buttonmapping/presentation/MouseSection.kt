@@ -27,7 +27,7 @@ import com.joegec.joycon2android.buttonmapping.deskMouseEntry
 import com.joegec.joycon2android.buttonmapping.heldPointer
 import com.joegec.joycon2android.buttonmapping.joyconMouse
 import com.joegec.joycon2android.buttonmapping.joyconMouseEntry
-import com.joegec.joycon2android.buttonmapping.mouseToggleHoldEntry
+import com.joegec.joycon2android.buttonmapping.toggleHoldEntry
 import com.joegec.joycon2android.buttonmapping.mouseToggleHoldMillis
 import com.joegec.joycon2android.buttonmapping.pointerSpeedEntry
 import com.joegec.joycon2android.buttonmapping.pointerSpeedPercent
@@ -133,12 +133,12 @@ private fun MouseCombos(
     actions: MappingActions,
     canSwitch: Boolean,
 ) {
-    MouseComboRow(stringResource(R.string.mouse_mode_target), MOUSE_MODE_KEY, sources, state, controller, actions)
-    if (canSwitch) MouseComboRow(stringResource(R.string.mouse_switch_pointer_target), POINTER_SWITCH_KEY, sources, state, controller, actions)
+    HoldComboRow(stringResource(R.string.mouse_mode_target), MOUSE_MODE_KEY, sources, state, controller, actions)
+    if (canSwitch) HoldComboRow(stringResource(R.string.mouse_switch_pointer_target), POINTER_SWITCH_KEY, sources, state, controller, actions)
     val anyBound = listOf(MOUSE_MODE_KEY, POINTER_SWITCH_KEY).any { state.mapping[it].orEmpty().isNotEmpty() }
     if (anyBound) {
-        MouseToggleHoldSlider(state.mapping.mouseToggleHoldMillis, MOUSE_TOGGLE_HOLD_KEY in state.changes.targets) {
-            actions.setMapping(state.body, MOUSE_TOGGLE_HOLD_KEY, mouseToggleHoldEntry(it))
+        ToggleHoldSlider(state.mapping.mouseToggleHoldMillis, MOUSE_TOGGLE_HOLD_KEY in state.changes.targets) {
+            actions.setMapping(state.body, MOUSE_TOGGLE_HOLD_KEY, toggleHoldEntry(it))
         }
     }
 }

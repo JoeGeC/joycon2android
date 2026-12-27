@@ -253,6 +253,8 @@ In `JoyconScreen.kt`:
   Tapping it opens `PressComboDialog`, which collects everything held until the controller lets go
   and binds it as one combo; **Clear** unbinds it. It has no list: a dropdown would tick sources that
   fire alone, which a combo doesn't. Its trigger reads "C + RS", "Hold for 1 second" beneath.
+- **Menu controls is a combo row in Android** with its description under the label and its own **Hold
+  for** once bound, as the mouse combos have.
 - **A keys-only mapping says how to map by hand** in its tip, in place of trying another layout:
   another emulator is mapped in its own settings, and the info icon opens DSU's steps. Android's
   tip says its buttons and sticks can be remapped here, since an Android game can't remap a pad. Like every tip it hides with **Show tips** off.

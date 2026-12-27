@@ -170,6 +170,8 @@
     <string name="voice_typing_needs_shizuku">语音输入需要 Shizuku 正在运行。</string>
     <string name="voice_typing_missing">语音输入需要 Google 语音服务（Speech Services by Google）。</string>
     <string name="voice_typing_get">获取</string>
+    <string name="menu_controls">菜单控制</string>
+    <string name="menu_controls_description">按住即可操作 Android 和模拟器的菜单。再次按住之前，游戏不会收到任何输入。</string>
     <string name="section_keyboard">键盘</string>
     <string name="keyboard_add_key">添加按键</string>
     <string name="keyboard_keys_need_shizuku">键盘按键需要 Shizuku 正在运行。</string>

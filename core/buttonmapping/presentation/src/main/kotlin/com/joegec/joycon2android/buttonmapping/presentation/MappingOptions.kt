@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.joegec.joycon2android.buttonmapping.Console
 import com.joegec.joycon2android.buttonmapping.JoyconSide
+import com.joegec.joycon2android.buttonmapping.MENU_CONTROLS_KEY
 import com.joegec.joycon2android.buttonmapping.MappingSource
 import com.joegec.joycon2android.buttonmapping.StickDirection
 import com.joegec.joycon2android.buttonmapping.StickSource
@@ -61,7 +62,8 @@ internal object MappingOptions {
         classicController: Boolean,
     ): List<Pair<String, String>> = when {
         section == MappingSection.ANDROID ->
-            AndroidKey.entries.map { it.targetKey to it.label() } + (VOICE_TYPING_KEY to stringResource(R.string.voice_typing))
+            AndroidKey.entries.map { it.targetKey to it.label() } + (VOICE_TYPING_KEY to stringResource(R.string.voice_typing)) +
+                (MENU_CONTROLS_KEY to stringResource(R.string.menu_controls))
         section == MappingSection.KEYBOARD -> KeyboardKey.entries.map { it.targetKey to it.label() }
         section == MappingSection.MOUSE -> MouseAction.entries.map { it.targetKey to it.label() }
         classicController -> classicTargets(section, side)

@@ -170,6 +170,8 @@
     <string name="voice_typing_needs_shizuku">Voice typing needs Shizuku running.</string>
     <string name="voice_typing_missing">Voice typing needs Speech Services by Google.</string>
     <string name="voice_typing_get">Get it</string>
+    <string name="menu_controls">Menu controls</string>
+    <string name="menu_controls_description">Hold to move around Android and emulator menus. The game gets nothing until you hold it again.</string>
     <string name="section_keyboard">Keyboard</string>
     <string name="keyboard_add_key">Add a key</string>
     <string name="keyboard_keys_need_shizuku">Keyboard keys need Shizuku running.</string>

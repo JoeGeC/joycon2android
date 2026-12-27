@@ -8,6 +8,9 @@ val TOGGLE_HOLD_RANGE_MILLIS = 0..2_000
 const val TOGGLE_HOLD_STEP_MILLIS = 100
 
 val Map<String, String>.mouseToggleHoldMillis: Int
-    get() = this[MOUSE_TOGGLE_HOLD_KEY]?.toIntOrNull()?.coerceIn(TOGGLE_HOLD_RANGE_MILLIS) ?: DEFAULT_TOGGLE_HOLD_MILLIS
+    get() = toggleHoldMillis(MOUSE_TOGGLE_HOLD_KEY)
 
-fun mouseToggleHoldEntry(millis: Int): String = if (millis == DEFAULT_TOGGLE_HOLD_MILLIS) "" else millis.toString()
+internal fun Map<String, String>.toggleHoldMillis(key: String): Int =
+    this[key]?.toIntOrNull()?.coerceIn(TOGGLE_HOLD_RANGE_MILLIS) ?: DEFAULT_TOGGLE_HOLD_MILLIS
+
+fun toggleHoldEntry(millis: Int): String = if (millis == DEFAULT_TOGGLE_HOLD_MILLIS) "" else millis.toString()

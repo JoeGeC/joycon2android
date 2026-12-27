@@ -19,9 +19,9 @@ import com.joegec.joycon2android.ui.components.InlineSlider
 import com.joegec.joycon2android.ui.theme.Dimens
 import com.joegec.joycon2android.ui.theme.TextDim
 
-/** Hangs under the combo rows, as the hold time of both. */
+/** Hangs under the combo rows it sets the hold time of. */
 @Composable
-internal fun MouseToggleHoldSlider(millis: Int, changed: Boolean, onSetMillis: (Int) -> Unit) {
+internal fun ToggleHoldSlider(millis: Int, changed: Boolean, onSetMillis: (Int) -> Unit) {
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Dimens.elementSpacing),

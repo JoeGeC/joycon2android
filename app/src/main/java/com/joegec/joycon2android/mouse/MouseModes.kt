@@ -15,12 +15,15 @@ import com.joegec.joycon2android.gamepad.mouse.restsOnDesk
 import com.joegec.joycon2android.model.MouseAction
 import com.joegec.joycon2android.model.PlayerNumber
 import com.joegec.joycon2android.model.PlayerState
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /** Whether each player's mouse is on, and what their hands point with: docs/virtual-gamepad.md#mouse-on-and-off */
 class MouseModes(
     private val setups: StateFlow<Map<PlayerNumber, JoyconMouseSetup>>,
     private val console: StateFlow<Console>,
+    /** Players whose mouse waits while they use menu controls. */
+    private val resting: StateFlow<Set<PlayerNumber>> = MutableStateFlow(emptySet()),
 ) {
     // Set by the combos and kept through a change of layout or game; unset, a player's starts as their layout does.
     @Volatile
@@ -45,7 +48,8 @@ class MouseModes(
     fun canToggle(player: PlayerState): Boolean = hasHeldPointer(player) || hasDesk(player)
 
     /** The whole mouse, desk and held pointer together. */
-    fun isOn(player: PlayerState): Boolean = canToggle(player) && chosen[player.player] ?: startsOn(player)
+    fun isOn(player: PlayerState): Boolean =
+        player.player !in resting.value && canToggle(player) && (chosen[player.player] ?: startsOn(player))
 
     fun switch(player: PlayerState) {
         if (!canToggle(player)) return
@@ -130,7 +134,7 @@ class MouseModes(
     /** What the combos have changed for each player, against where their layout starts. */
     fun status(players: List<PlayerState>): MouseModeStatus {
         val moved = players.filter { player -> canToggle(player) && chosen[player.player]?.let { it != startsOn(player) } == true }
-        val (on, off) = moved.partition(::isOn)
+        val (on, off) = moved.partition { chosen[it.player] == true }
         val repointed = players.filter(::hasHeldPointer).filter { player ->
             val setup = setupOf(player) ?: return@filter false
             switched[player.player]?.let { it != player.pointerOptions.resolve(setup.held) } == true

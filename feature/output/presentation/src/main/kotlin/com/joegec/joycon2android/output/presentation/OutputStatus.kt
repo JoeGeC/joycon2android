@@ -13,16 +13,17 @@ internal fun outputStatus(state: OutputCardState): String {
     val live = STATUS_ORDER.filter { it in state.liveDevices }
     if (live.isEmpty()) return stringResource(R.string.output_status_starting)
     val status = stringResource(R.string.output_status_on_for, live.map { it.label() }.joinToString(", "))
+        .withPlayers(R.string.output_status_menu_controls, state.menuPlayers)
     if (OutputDevice.MOUSE !in state.liveDevices) return status
     return status
-        .withMouse(R.string.output_status_mouse_on, state.mouseOnPlayers)
-        .withMouse(R.string.output_status_mouse_off, state.mouseOffPlayers)
-        .withMouse(R.string.output_status_mouse_stick, state.mouseStickPlayers)
-        .withMouse(R.string.output_status_mouse_motion, state.mouseMotionPlayers)
+        .withPlayers(R.string.output_status_mouse_on, state.mouseOnPlayers)
+        .withPlayers(R.string.output_status_mouse_off, state.mouseOffPlayers)
+        .withPlayers(R.string.output_status_mouse_stick, state.mouseStickPlayers)
+        .withPlayers(R.string.output_status_mouse_motion, state.mouseMotionPlayers)
 }
 
 @Composable
-private fun String.withMouse(@StringRes format: Int, players: Set<PlayerNumber>): String {
+private fun String.withPlayers(@StringRes format: Int, players: Set<PlayerNumber>): String {
     if (players.isEmpty()) return this
     val names = players.sortedBy { it.index }.map { stringResource(R.string.player_label, it.index) }.joinToString(", ")
     return stringResource(format, this, names)

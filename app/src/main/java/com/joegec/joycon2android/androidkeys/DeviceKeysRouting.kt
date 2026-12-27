@@ -15,6 +15,7 @@ import com.joegec.joycon2android.buttonmapping.PlayerBody
 import com.joegec.joycon2android.buttonmapping.SetDeviceKeysPausedUseCase
 import com.joegec.joycon2android.buttonmapping.androidKeyBindings
 import com.joegec.joycon2android.buttonmapping.keyboardKeyBindings
+import com.joegec.joycon2android.buttonmapping.menuControlsCombo
 import com.joegec.joycon2android.buttonmapping.mouseActionBindings
 import com.joegec.joycon2android.buttonmapping.mouseCombos
 import com.joegec.joycon2android.buttonmapping.voiceTypingBindings
@@ -39,7 +40,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-/** Android keys, voice typing, keyboard keys and the Joy-Con mouse, from every running tab's mapping, in each frame. */
+/** Menu controls, Android keys, voice typing, keyboard keys and the Joy-Con mouse, from every running tab's mapping, in each frame. */
 class DeviceKeysRouting(
     private val scope: CoroutineScope,
     private val observeControllerMapping: ObserveControllerMappingUseCase,
@@ -60,6 +61,7 @@ class DeviceKeysRouting(
     private val acting = combine(outputOn, pause.paused) { on, paused -> on && !paused }.stateIn(scope, SharingStarted.Eagerly, false)
 
     private val androidBindings = bindingsFor { entries, _, _ -> entries.androidKeyBindings() }
+    private val menuCombos = bindingsFor { entries, _, _ -> entries.menuControlsCombo() }
     private val keyboardBindings = bindingsFor { entries, side, sideways -> entries.keyboardKeyBindings(side, sideways) }
     private val mouseBindings = bindingsFor { entries, side, sideways -> entries.mouseActionBindings(side, sideways) }
 
@@ -78,6 +80,9 @@ class DeviceKeysRouting(
             combos.filterKeys { it in users }
         }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
+    private val menuControls = MenuControls(acting, menuCombos, keyboardRepository.enabled, nowMs) { confirmPress(it) }
+    val menuPlayers: StateFlow<Set<PlayerNumber>> = menuControls.players
+
     private val androidKeyRouter = AndroidKeyRouter(
         bindings = OutputBindings(acting, androidBindings),
         padEnabled = padEnabled,
@@ -95,6 +100,7 @@ class DeviceKeysRouting(
     private val pushKeyboardFrame = PushKeyboardFrameUseCase(keyboardRepository)
     private val mouseRouting = MouseRouting(
         setups = mouseSetups,
+        resting = menuPlayers,
         console = console,
         acting = acting,
         actionBindings = mouseBindings,
@@ -107,7 +113,7 @@ class DeviceKeysRouting(
     val mouseModeStatus: StateFlow<MouseModeStatus> = mouseRouting.status
 
     val mappedKeys: StateFlow<Set<DeviceKeyKind>> =
-        combine(androidBindings, keyboardBindings, mouseUsers, ::mappedKeyKinds).stateIn(scope, SharingStarted.Eagerly, emptySet())
+        combine(androidBindings, menuCombos, keyboardBindings, mouseUsers, ::mappedKeyKinds).stateIn(scope, SharingStarted.Eagerly, emptySet())
 
     private val keyboardDeclarationPolicy = KeyboardDeclarationPolicy(
         scope = scope,
@@ -118,11 +124,12 @@ class DeviceKeysRouting(
     /** Presses this frame's keys and mouse, and returns the pad and DSU without what they took. */
     fun route(state: AppUiState): RoutedOutputs {
         pause.onFrame(state.activePlayers)
-        val routed = androidKeyRouter.route(state)
-            .let { keyboardKeyRouter.route(state, it) }
-            .let { voiceTypingRouter.route(state, it) }
-            .let { mouseRouting.route(state, it) }
-        pushKeyboardFrame(routed.keyboard)
+        val menu = menuControls.route(state)
+        val routed = androidKeyRouter.route(menu.state)
+            .let { keyboardKeyRouter.route(menu.state, it) }
+            .let { voiceTypingRouter.route(menu.state, it) }
+            .let { mouseRouting.route(menu.state, it) }
+        pushKeyboardFrame(routed.keyboard + menu.keyboard)
         return routed
     }
 

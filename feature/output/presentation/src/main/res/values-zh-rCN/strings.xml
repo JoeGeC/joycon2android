@@ -6,6 +6,7 @@
     <string name="output_status_mouse_off">%1$s · %2$s 的鼠标已关闭</string>
     <string name="output_status_mouse_stick">%1$s · %2$s 使用摇杆指针</string>
     <string name="output_status_mouse_motion">%1$s · %2$s 使用体感指针</string>
+    <string name="output_status_menu_controls">%1$s · %2$s 正在操作菜单</string>
     <string name="player_label">P%1$d</string>
     <string name="output_playing">正在玩：</string>
     <string name="playing_picker_title">正在玩</string>

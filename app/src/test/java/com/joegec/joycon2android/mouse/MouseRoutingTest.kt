@@ -33,6 +33,7 @@ class MouseRoutingTest {
     private val routing = MouseRouting(
         setups = MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup(HeldPointer.STICK))),
         console = MutableStateFlow(Console.SWITCH_PRO),
+        resting = MutableStateFlow(emptySet()),
         acting = MutableStateFlow(true),
         actionBindings = MutableStateFlow(emptyMap()),
         comboBindings = MutableStateFlow(mapOf(PlayerNumber.P1 to KeyBindings(mapOf(MouseCombo(MouseComboAction.TOGGLE, combo) to combo.sources)))),
@@ -75,6 +76,7 @@ class MouseRoutingTest {
         val deskOnly = MouseRouting(
             setups = MutableStateFlow(mapOf(PlayerNumber.P1 to JoyconMouseSetup())),
             console = MutableStateFlow(Console.SWITCH_PRO),
+            resting = MutableStateFlow(emptySet()),
             acting = MutableStateFlow(true),
             actionBindings = MutableStateFlow(mapOf(PlayerNumber.P1 to KeyBindings(mapOf(MouseAction.LEFT_CLICK to listOf(click))))),
             comboBindings = MutableStateFlow(mapOf(PlayerNumber.P1 to KeyBindings(mapOf(MouseCombo(MouseComboAction.TOGGLE, combo) to combo.sources)))),

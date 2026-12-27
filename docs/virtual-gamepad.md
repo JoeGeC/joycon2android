@@ -278,11 +278,37 @@ Output card's status names players the combos have away from where they start: "
 - **Not saved.** A player who leaves, or a relaunch, starts as their layout does.
 - Like other device keys they wait while the mapping editor listens for a press.
 
+## Menu controls
+
+A combo in the mapping's Android section (`MENU_CONTROLS`, unbound by default) hands a player's whole
+controller to menus, Android's or an emulator's own, until held again. `MenuControls` runs before every
+other device key; `MenuKeys` says what presses what.
+
+| Controller | Sends |
+|---|---|
+| D-pad, or the left stick past half tilt, one direction at a time | arrow keys |
+| A, stick click | Enter |
+| B, − | Back |
+| Home | Home |
+
+- **Through the [keyboard](#keyboard), not the pad.** Pad buttons would reach a running game, and what
+  they mean there is the emulator's config. Pad and DSU buttons rest meanwhile, and so does the
+  player's mouse. A game that reads a keyboard still sees the keys. A held arrow repeats, as Android
+  does for any keyboard.
+- **A lone Joy-Con follows its [grip](#grip) on every console**, Eden included: buttons are read as the
+  sideways or upright pad has them. A lone left Joy-Con has no D-pad to spare in either: its right
+  button is A and its bottom one B as held, and the stick moves.
+- **Held for its own Hold for** (`MENU_CONTROLS_HOLD`, as the [mouse combos](#mouse-on-and-off)').
+  Withheld while held, and played as a one-frame tap if let go early.
+- **Off without the keyboard** (no Shizuku), so nobody is stuck in it; unbinding the combo ends it too.
+  Not saved: a player who leaves starts in the game.
+- The Output card says "· menu controls for P1" while it's on.
+
 ## Keyboard
 
 `Joy-Con Virtual Keyboard` is one UHID device shared by every player, up while Shizuku runs and the
 [output](architecture.md#output) plans it (`PrivilegedDevicePolicy`): Mouse & keys, or a mapped
-keyboard or Android key. It carries the mapping's **Keyboard** keys, and the
+keyboard key, Android key or menu controls combo. It carries the mapping's **Keyboard** keys, and the
 [Android keys](#android-keys) the pad does not, in place of the shell.
 
 | Report | Bytes | Carries |
@@ -577,7 +603,8 @@ How a player holds a lone Joy-Con (`Grip`: Sideways, the default, or Upright). A
   hat, and SL/SR on the shoulders the body lacks. The stick isn't turned but is reported as the left
   one on either side, since Android navigates with the left stick only.
 - **An upright left Joy-Con has no Back.** Its stick click and Capture select by Android's fallback
-  ([keycodes](#buttons-and-keycodes)); Back needs an [Android key](#android-keys) binding.
+  ([keycodes](#buttons-and-keycodes)); Back needs an [Android key](#android-keys) binding or [menu
+  controls](#menu-controls).
 - `UprightJoycons` (`:app`) marks `PlayerState.upright` before device keys are routed, and `GameFrames`
   clears it where the pad doesn't follow.
 - **Switching moves a shipped Android layout** to the new grip's (`AndroidGripLayouts`), as the two

@@ -43,7 +43,7 @@ class MouseModeComboTest {
 
     @Test
     fun `switch pointer reads as its own combo, held as long as the toggle`() {
-        val entries = mapOf(MOUSE_MODE_KEY to "Chat|RS", POINTER_SWITCH_KEY to "Chat|ZR", MOUSE_TOGGLE_HOLD_KEY to mouseToggleHoldEntry(300))
+        val entries = mapOf(MOUSE_MODE_KEY to "Chat|RS", POINTER_SWITCH_KEY to "Chat|ZR", MOUSE_TOGGLE_HOLD_KEY to toggleHoldEntry(300))
 
         val switching = entries.mouseCombos(JoyconSide.RIGHT, heldSideways = false).sources.keys.single { it.action == MouseComboAction.SWITCH_POINTER }
 
@@ -53,10 +53,10 @@ class MouseModeComboTest {
 
     @Test
     fun `the combo holds for the chosen time, and the default is stored as nothing`() {
-        val entries = mapOf(MOUSE_MODE_KEY to "Chat|RS", MOUSE_TOGGLE_HOLD_KEY to mouseToggleHoldEntry(300))
+        val entries = mapOf(MOUSE_MODE_KEY to "Chat|RS", MOUSE_TOGGLE_HOLD_KEY to toggleHoldEntry(300))
 
         assertEquals(300L, entries.mouseCombos(JoyconSide.RIGHT, heldSideways = false).sources.keys.single().hold.holdMillis)
-        assertEquals("", mouseToggleHoldEntry(DEFAULT_TOGGLE_HOLD_MILLIS))
+        assertEquals("", toggleHoldEntry(DEFAULT_TOGGLE_HOLD_MILLIS))
         assertTrue(MOUSE_TOGGLE_HOLD_KEY in DEVICE_KEY_TARGETS)
     }
 

@@ -28,6 +28,7 @@ data class OutputCardState(
     /** Players whose Toggle Stick/Motion combo moved them off their layout's held pointer. */
     val mouseStickPlayers: Set<PlayerNumber> = emptySet(),
     val mouseMotionPlayers: Set<PlayerNumber> = emptySet(),
+    val menuPlayers: Set<PlayerNumber> = emptySet(),
 ) {
     val playing: Playing get() = selection.playing
 

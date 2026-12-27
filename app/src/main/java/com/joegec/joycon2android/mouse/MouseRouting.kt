@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 class MouseRouting(
     setups: StateFlow<Map<PlayerNumber, JoyconMouseSetup>>,
     private val console: StateFlow<Console>,
+    resting: StateFlow<Set<PlayerNumber>>,
     acting: StateFlow<Boolean>,
     actionBindings: StateFlow<Map<PlayerNumber, KeyBindings<MouseAction>>>,
     comboBindings: StateFlow<Map<PlayerNumber, KeyBindings<MouseCombo>>>,
@@ -31,7 +32,7 @@ class MouseRouting(
     confirmPress: (PlayerState) -> Unit,
     push: (MouseFrame) -> Unit,
 ) {
-    private val modes = MouseModes(setups, console)
+    private val modes = MouseModes(setups, console, resting)
     private val mix = MouseMix(MappedMouse(nowMs), push)
     // With nothing that points, the game keeps the combos.
     private val combos = OutputBindings(acting, comboBindings, actsFor = modes::canToggle, adjust = modes::actingCombos)

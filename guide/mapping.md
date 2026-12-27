@@ -58,6 +58,10 @@ These never reach the game, and need Shizuku running.
 
 - **Android**: bind **Home**, **Back** or **Screenshot** to a button. Home always leaves the game.
   An upright left Joy-Con has no B, so bind Back to get around menus.
+- **Menu controls** (in Android): hold its combo to move around Android and the emulator's own menus,
+  and hold it again to go back to the game, which sees nothing meanwhile. The D-pad or left stick
+  moves, A or the stick click selects, B or − goes back. On a lone left Joy-Con, held either way, the
+  right button selects, the bottom one goes back and the stick moves. Unbound to start; **Hold for** sets how long.
 - **Voice typing** (in Android): hold its button to dictate into the text box you're typing in, and keep
   holding until the text shows; let go to get your keyboard back. It listens through whichever mic Google voice typing normally uses.
   Needs **Speech Services by Google**: if it's missing, tap **Get it** under the row.

@@ -16,7 +16,8 @@ const val MOUSE_MODE_KEY = "MOUSE_MODE"
 val DEVICE_KEY_TARGETS: Set<String> =
     (AndroidKey.entries.map { it.targetKey } + KeyboardKey.entries.map { it.targetKey } + MouseAction.entries.map { it.targetKey })
         .toSet() + MOUSE_MODE_KEY + MOUSE_TOGGLE_HOLD_KEY + JOYCON_MOUSE_KEY + HELD_POINTER_KEY +
-        DESK_MOUSE_KEY + POINTER_SWITCH_KEY + POINTER_SPEED_KEY + POINTER_STICK_KEY + VOICE_TYPING_KEY
+        DESK_MOUSE_KEY + POINTER_SWITCH_KEY + POINTER_SPEED_KEY + POINTER_STICK_KEY + VOICE_TYPING_KEY +
+        MENU_CONTROLS_KEY + MENU_CONTROLS_HOLD_KEY
 
 /** Only buttons press an Android key; a stick direction in the entry is ignored. */
 fun Map<String, String>.androidKeyBindings(): KeyBindings<AndroidKey> =

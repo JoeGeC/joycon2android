@@ -516,6 +516,7 @@ class MainActivity : ComponentActivity() {
         val dsuStatus by dsuViewModel.status.collectAsState()
         val shizukuAvailable by gamepadViewModel.shizukuAvailable.collectAsState()
         val plannedDevices by container.plannedDevices.collectAsState()
+        val menuPlayers by container.deviceKeys.menuPlayers.collectAsState()
         val mouseModeStatus by container.deviceKeys.mouseModeStatus.collectAsState()
         val live = buildSet {
             if (gamepadStatus.enabled) add(OutputDevice.PAD)
@@ -542,6 +543,7 @@ class MainActivity : ComponentActivity() {
                 mouseOffPlayers = mouseModeStatus.off,
                 mouseStickPlayers = mouseModeStatus.pointers.filterValues { it == HeldPointer.STICK }.keys,
                 mouseMotionPlayers = mouseModeStatus.pointers.filterValues { it == HeldPointer.MOTION }.keys,
+                menuPlayers = menuPlayers,
             ),
             actions = OutputCardActions(
                 select = outputViewModel::select,

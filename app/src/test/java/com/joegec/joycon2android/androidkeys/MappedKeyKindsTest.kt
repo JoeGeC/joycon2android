@@ -15,12 +15,13 @@ class MappedKeyKindsTest {
 
     @Test
     fun `a kind counts once any player binds a key of it`() {
-        assertEquals(setOf(DeviceKeyKind.ANDROID), mappedKeyKinds(bound, unbound, emptySet()))
-        assertEquals(setOf(DeviceKeyKind.KEYBOARD), mappedKeyKinds(unbound, bound, emptySet()))
+        assertEquals(setOf(DeviceKeyKind.ANDROID), mappedKeyKinds(bound, unbound, unbound, emptySet()))
+        assertEquals(setOf(DeviceKeyKind.ANDROID), mappedKeyKinds(unbound, bound, unbound, emptySet()))
+        assertEquals(setOf(DeviceKeyKind.KEYBOARD), mappedKeyKinds(unbound, unbound, bound, emptySet()))
     }
 
     @Test
     fun `the mouse counts once any player uses it`() {
-        assertEquals(setOf(DeviceKeyKind.MOUSE), mappedKeyKinds(unbound, unbound, setOf(PlayerNumber.P2)))
+        assertEquals(setOf(DeviceKeyKind.MOUSE), mappedKeyKinds(unbound, unbound, unbound, setOf(PlayerNumber.P2)))
     }
 }
