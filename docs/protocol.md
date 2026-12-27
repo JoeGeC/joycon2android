@@ -104,7 +104,7 @@ stream.
 
 | Field | Offset | Type | Notes |
 |---|---|---|---|
-| PacketID | 0x00 | uint24 | sequence counter; in practice a millisecond clock |
+| PacketID | 0x00 | uint24 | millisecond clock; a report counter on some controllers ([below](#counter-packet-ids)) |
 | Buttons | 0x03 | uint32 | bitmap, below |
 | Back paddles | 0x07 | uint8 | Pro Controller only, below |
 | Left Stick | 0x0A | 3 bytes | 12-bit X = `val & 0xFFF`, Y = `(val >> 12) & 0xFFF` |
@@ -122,6 +122,15 @@ stream.
 | Trigger R | 0x3D | uint8 | analog, GameCube controller only |
 
 A left Joy-Con's right-stick bytes are garbage, and a right Joy-Con's left-stick bytes are too.
+
+### Counter packet ids
+
+Some controllers count reports in the packet id's low byte, +1 each, without carrying into the next
+byte: each wrap reads as a jump of `0xFFFF01`. Seen on a right controller of unknown make (#87, 2026-12).
+
+`PacketCounterDetector` takes eight single steps in a row as a counter: at 7.5 ms or more between
+reports, a millisecond clock can't make them. Such a controller has no clock to measure
+[lateness](#falling-behind) by, so it never backs off.
 
 ### Buttons (uint32 at 0x03)
 
@@ -564,8 +573,8 @@ controller every 5 s (`adb logcat -s Joycon2 | grep Link:`). Both start with `Ar
 | reports in … ms | the report rate; ~133 per second at 7.5 ms, ~67 at 15 ms on the common channel |
 | longest wait | the longest gap between arrivals: how long the sticks stayed stale |
 | bunched | reports arriving < 3 ms after the one before: queued behind a resend |
-| longest gap on the controller's clock | common only. Over the interval, reports the controller never sent: lost |
-| lost by the counter | console only. Reports skipped by the 8-bit counter |
+| longest gap on the controller's clock | common only, from a millisecond clock. Over the interval, reports the controller never sent: lost |
+| lost by the counter | console, and common with a [counter packet id](#counter-packet-ids). Reports skipped by the 8-bit counter |
 | motion clock +N | console only. How far the [motion block](#motion-block)'s word `0x00` advanced over the window |
 
 A long wait with nothing lost is a late link; lost reports are a lossy one.
@@ -589,7 +598,7 @@ drains only when the radio carries more than one report per event.
 against the lowest such offset over the last 5–10 s. Reports more than 50 ms over it are late, timed
 from when the first late one was due.
 
-**`AdaptiveInterval`** (common channel only):
+**`AdaptiveInterval`** (common channel only, and not with a [counter packet id](#counter-packet-ids)):
 
 | Event | Action |
 |---|---|

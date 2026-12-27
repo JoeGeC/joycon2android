@@ -117,6 +117,17 @@ class AdaptiveIntervalTest {
         assertEquals(listOf(FASTEST, FAST), requests)
     }
 
+    @Test
+    fun `an 8-bit counter never backs off`() {
+        interval.setEnabled(true)
+        repeat(2_000) { i ->
+            scheduler.advanceBy(REPORT_MS.toLong())
+            interval.onReport(i and 0xFF)
+        }
+
+        assertEquals(listOf(FASTEST), requests)
+    }
+
     private fun onTimeReport() {
         scheduler.advanceBy(REPORT_MS.toLong())
         controllerMs += REPORT_MS

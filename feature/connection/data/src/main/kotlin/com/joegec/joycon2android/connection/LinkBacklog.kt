@@ -5,6 +5,7 @@ internal class LinkBacklog(
     private val lateMs: Long = 50,
     private val baselineWindowMs: Long = 5_000,
 ) {
+    private val counterDetector = PacketCounterDetector()
     private var lastControllerMs = NO_REPORT
     private var controllerElapsed = 0L
     private var windowStart = 0L
@@ -12,8 +13,10 @@ internal class LinkBacklog(
     private var previousWindowEarliest = Long.MAX_VALUE
     private var lateSince: Long? = null
 
-    /** How long, in ms, reports have arrived late; 0 while the link keeps up. */
+    /** How long, in ms, reports have arrived late; 0 while the link keeps up or the controller has no clock. */
     fun onReport(arrivalMs: Long, controllerMs: Int): Long {
+        counterDetector.onReport(controllerMs)
+        if (counterDetector.isCounter) return 0
         val offset = arrivalMs - advanceControllerClock(controllerMs)
         trackEarliest(arrivalMs, offset)
         val backlog = offset - minOf(windowEarliest, previousWindowEarliest)

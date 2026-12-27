@@ -32,6 +32,17 @@ class LinkStatsTest {
         assertTrue(logged.single().contains("controller's clock 15 ms"))
     }
 
+    @Test
+    fun `an 8-bit counter reports what it skipped instead of a clock gap`() {
+        (0..9).forEach { i -> arrive(atMs = i * 7L, controllerMs = (0xFA + i) and 0xFF) }
+        arrive(atMs = 100, controllerMs = 0x06) // two lost
+
+        assertEquals(
+            listOf("Link: 11 reports in 100 ms, longest wait 37 ms, 0 bunched, 2 lost by the counter"),
+            logged,
+        )
+    }
+
     private fun arrive(atMs: Long, controllerMs: Int) {
         nowMs = atMs
         stats.onReport(controllerMs)
