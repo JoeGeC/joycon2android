@@ -11,3 +11,8 @@
 # wiping every saved mapping on upgrade. Pin the names so the on-disk contract is stable.
 -keepnames enum com.joegec.joycon2android.buttonmapping.** { *; }
 -keepnames enum com.joegec.joycon2android.model.JoyconButton { *; }
+
+# Started by name through app_process, not from the app's code.
+-keep class com.joegec.joycon2android.tvhome.LeaveTvCommand {
+    public static void main(java.lang.String[]);
+}

@@ -25,6 +25,7 @@ import com.joegec.joycon2android.container.AlertsContainer
 import com.joegec.joycon2android.container.MappingContainer
 import com.joegec.joycon2android.container.SettingsContainer
 import com.joegec.joycon2android.container.SupportContainer
+import com.joegec.joycon2android.container.TvHomeContainer
 import com.joegec.joycon2android.container.TvPointerContainer
 import com.joegec.joycon2android.dsu.DisableDsuUseCase
 import com.joegec.joycon2android.dsu.DsuRepository
@@ -194,6 +195,13 @@ class AppContainer(context: Context) {
     private val activePlayers = ActivePlayers()
     val confirmPress = ConfirmPressUseCase(ControllerPressFeedback(controllerRepository))
 
+    private val tvHome = TvHomeContainer(
+        appContext = appContext,
+        scope = scope,
+        privilegedShellAvailable = observeShizukuAvailability(),
+        runShell = ShellOutput(privilegedAccess::readyShell)::invoke,
+    )
+
     val deviceKeys = DeviceKeysRouting(
         scope = scope,
         observeControllerMapping = mapping.observeControllerMapping,
@@ -207,6 +215,7 @@ class AppContainer(context: Context) {
         keyboardRepository = keyboardRepository,
         mouseRepository = mouseRepository,
         readyShell = privilegedAccess::readyShell,
+        onHome = tvHome::onHome,
         nowMs = SystemClock::uptimeMillis,
     )
     private val uprightJoycons = UprightJoycons(

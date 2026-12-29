@@ -22,7 +22,7 @@ class TvPointerContainer(
         mouseName = MouseDescriptor.device.name,
         screensWithTv = screens::withTv,
         secondScreen = screens::second,
-        unfinishedMove = UnfinishedMoveDataStore(appContext),
+        unfinishedMove = UnfinishedMoveDataStore(appContext, "move_pending"),
         runShell = runShell,
     )
     private val policy = TvPointerPolicy(

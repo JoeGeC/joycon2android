@@ -38,6 +38,7 @@ internal class AppLogReader(
             "ShellAndroidKeyPresser",
             "ShellOutput",
             "TvPointer",
+            "HomeFromTv",
         )
 
         // Other tags in the process, AndroidRuntime's crash included, from warnings up.

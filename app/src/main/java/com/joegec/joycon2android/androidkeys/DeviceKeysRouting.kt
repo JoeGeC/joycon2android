@@ -25,6 +25,7 @@ import com.joegec.joycon2android.gamepad.keyboard.PushKeyboardFrameUseCase
 import com.joegec.joycon2android.gamepad.mouse.MouseRepository
 import com.joegec.joycon2android.gamepad.mouse.PushMouseFrameUseCase
 import com.joegec.joycon2android.gamepad.privileged.PrivilegedShell
+import com.joegec.joycon2android.model.AndroidKey
 import com.joegec.joycon2android.model.AppUiState
 import com.joegec.joycon2android.model.PlayerNumber
 import com.joegec.joycon2android.mouse.MouseModeStatus
@@ -54,6 +55,7 @@ class DeviceKeysRouting(
     keyboardRepository: KeyboardRepository,
     mouseRepository: MouseRepository,
     readyShell: () -> PrivilegedShell?,
+    onHome: () -> Unit,
     nowMs: () -> Long,
 ) {
     private val pause = DeviceKeysPause()
@@ -83,11 +85,16 @@ class DeviceKeysRouting(
     private val menuControls = MenuControls(acting, menuCombos, keyboardRepository.enabled, nowMs) { confirmPress(it) }
     val menuPlayers: StateFlow<Set<PlayerNumber>> = menuControls.players
 
+    private val homePresses = HomePresses(onHome)
+    private val shellKeys = ShellAndroidKeyPresser(scope, readyShell)
     private val androidKeyRouter = AndroidKeyRouter(
         bindings = OutputBindings(acting, androidBindings),
         padEnabled = padEnabled,
         keyboardEnabled = keyboardRepository.enabled,
-        pressKey = ShellAndroidKeyPresser(scope, readyShell)::press,
+        pressKey = { key ->
+            shellKeys.press(key)
+            if (key == AndroidKey.HOME) onHome()
+        },
     )
     private val keyboardKeyRouter = HeldKeyRouter(OutputBindings(acting, keyboardBindings)) { held ->
         copy(keyboard = keyboard.copy(keys = held))
@@ -129,7 +136,9 @@ class DeviceKeysRouting(
             .let { keyboardKeyRouter.route(menu.state, it) }
             .let { voiceTypingRouter.route(menu.state, it) }
             .let { mouseRouting.route(menu.state, it) }
-        pushKeyboardFrame(routed.keyboard + menu.keyboard)
+        val keyboard = routed.keyboard + menu.keyboard
+        pushKeyboardFrame(keyboard)
+        homePresses.onFrame(routed, keyboard)
         // Android reads the pad too: B is Back, and would close the dialog that's listening for it.
         return if (pause.paused.value) routed.withPadsAtRest(state.players.mapTo(mutableSetOf()) { it.player }) else routed
     }

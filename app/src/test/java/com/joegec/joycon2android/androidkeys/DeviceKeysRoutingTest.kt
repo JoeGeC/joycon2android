@@ -94,6 +94,7 @@ class DeviceKeysRoutingTest {
         keyboardRepository = keyboard,
         mouseRepository = mouse,
         readyShell = { null },
+        onHome = {},
         nowMs = { 0L },
     )
 

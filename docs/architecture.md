@@ -223,6 +223,7 @@ Callers reach their use cases through these (`container.settings.setShowTips`).
 | `DeviceKeysRouting` (`androidkeys/`) | Android keys, keyboard keys and the Joy-Con mouse (`MouseRouting`) |
 | `UprightJoycons` (`frames/`) | marks the lone Joy-Cons held [upright](virtual-gamepad.md#grip), before device keys |
 | `TvPointerContainer` (`tvpointer/`) | [Pointer on TV](virtual-gamepad.md#pointer-on-tv): `PointingMouse` reports the mouse in use, `TvPointerPolicy` has `TvPointer` check and move it |
+| `TvHomeContainer` (`tvhome/`) | [Home from a TV](virtual-gamepad.md#home-from-a-tv): `HomePresses` reports Home, `HomeFromTv` runs `LeaveTv` as the shell user |
 | `GameFrames` (`frames/`) | what the game's mapping does to each pad and DSU frame, and its rumble |
 
 `AppContainer` keeps the connection, outputs, what's being played, the session and the policies.

@@ -61,6 +61,7 @@ Saved layouts remember all of these.
 These never reach the game, and need Shizuku running.
 
 - **Android**: bind **Home**, **Back** or **Screenshot** to a button or combo. Home always leaves the game.
+  On an AYN Thor that includes a game on the TV: it pauses, and the TV shows your launcher.
   An upright left Joy-Con has no B, so bind Back to get around menus.
 - **Menu controls** (in Android): hold its combo to move around Android and the emulator's own menus,
   and hold it again to go back to the game, which sees nothing meanwhile. The D-pad or left stick

@@ -493,7 +493,23 @@ The shell's `input keyevent`, once per press, stands in for the keyboard only if
 - **Screenshot skips the pad.** Retroid Pocket Nova, Android 13, 2026-10-09: a Keyboard `0x46`
   Print Screen usage on the pad took no screenshot; on the [keyboard](#keyboard) it does.
 - **Android handles `HOME` itself** and never passes it to the app in front, so a bound Home always
-  leaves the game.
+  leaves the game. With the game on a TV that takes [more](#home-from-a-tv).
+
+### Home from a TV
+
+AYN Thor, Android 13, firmware 1.0.0.377, 2026-12-29:
+
+- **Android ignores Home while an app on the TV has focus**: it wants a home screen on that display,
+  and only desktop mode allows one there.
+- So as Home goes down with a TV connected, `HomeFromTv` runs `LeaveTvCommand` in the shell, straight
+  from the app's APK with `app_process`. `LeaveTv` hides the TV's app, moves it to the top screen,
+  sends Home there, then shows the app again. It stays stopped behind the launcher, which the TV mirrors.
+- **Hidden before it's moved.** Moved awake, Peanuts sends its game back to the TV within a second.
+  Reopened from the launcher it does the same, which is how the game returns.
+- **Android gets its Home too**, as ever: only the shell can tell whether an app is on the TV.
+- **The launcher's own page on the TV is left alone.**
+- **An app left hidden** by a killed command is shown again when Shizuku is next up (`UnfinishedMove`).
+- **The handheld's own Home button isn't covered**: the app never sees it.
 
 ## Voice typing
 

@@ -10,17 +10,14 @@ import kotlinx.coroutines.flow.first
 
 private val Context.tvPointerDataStore: DataStore<Preferences> by preferencesDataStore(name = "tv_pointer")
 
-class UnfinishedMoveDataStore(context: Context) : UnfinishedMove {
+class UnfinishedMoveDataStore(context: Context, key: String) : UnfinishedMove {
 
     private val dataStore = context.applicationContext.tvPointerDataStore
+    private val pendingKey = booleanPreferencesKey(key)
 
-    override suspend fun isPending(): Boolean = dataStore.data.first()[PENDING] ?: false
+    override suspend fun isPending(): Boolean = dataStore.data.first()[pendingKey] ?: false
 
     override suspend fun setPending(pending: Boolean) {
-        dataStore.edit { it[PENDING] = pending }
-    }
-
-    private companion object {
-        val PENDING = booleanPreferencesKey("move_pending")
+        dataStore.edit { it[pendingKey] = pending }
     }
 }

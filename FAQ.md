@@ -46,5 +46,6 @@ Not listed? Settings → **Problem report** → **Logs**, then **GitHub**, and a
 | Tilting the device moves the aim in Eden | Turn on **Ignore this device's motion in Eden** |
 | HOME or Capture does nothing in Eden | Eden only reads them from Player 1 ([why](docs/dsu-motion.md#eden-reads-home-and-capture-from-player-1-only)) |
 | Twitchy sticks in Dolphin | Run **Auto set up** again. Pro Controller: map it in Dolphin first, then run it once |
+| Home does nothing with a game on the TV (AYN Thor) | Use Home on a controller, bound in the mapping's **Android** section, with Shizuku running. Android ignores the Thor's own Home button there ([why](docs/virtual-gamepad.md#home-from-a-tv)) |
 | B opens Dolphin's menu, or Home leaves Dolphin | Run **Auto set up** again. To leave with Home, bind it in the mapping's **Android** section ([why](docs/virtual-gamepad.md#buttons-dolphin-leaves)) |
 | MotionPlus tutorial replays every boot (Dolphin) | Set `MPLS.MOVIE` in `Wii/shared2/sys/SYSCONF` with Dolphin closed ([why](docs/dsu-motion.md#motionplus-tutorial-replays)) |
