@@ -10,6 +10,8 @@
   ([#30](https://github.com/JoeGeC/joycon2android/pull/30)), controller buttons for Android's Home,
   Back and Screenshot ([#31](https://github.com/JoeGeC/joycon2android/pull/31)), and Dolphin sticks
   calibrated to the GameCube gate ([#32](https://github.com/JoeGeC/joycon2android/pull/32)).
+- **[bytemain](https://github.com/bytemain)**: Mobapad M12 Pro halves recognised as a pair
+  ([#84](https://github.com/JoeGeC/joycon2android/pull/84)).
 
 ## Translations
 
