@@ -15,8 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.joegec.joycon2android.buttonmapping.sourceIdOf
 import com.joegec.joycon2android.buttonmapping.sourceIdsOf
+import com.joegec.joycon2android.buttonmapping.toSourceId
 import com.joegec.joycon2android.core.buttonmapping.presentation.R
 import com.joegec.joycon2android.ui.components.DropdownTrigger
 import com.joegec.joycon2android.ui.theme.Dimens
@@ -45,9 +45,9 @@ internal fun HoldComboRow(
             heldSideways = state.heldSideways(targetKey),
             offeredIds = sources.mapTo(mutableSetOf()) { it.first } - MappingOptions.NONE_ID,
             pauseDeviceKeys = actions.setDeviceKeysPaused,
-            onCombo = { ids ->
+            onCombo = { held ->
                 listening = false
-                actions.setMapping(state.body, targetKey, sourceIdOf(ids))
+                actions.setMapping(state.body, targetKey, held.toList().toSourceId())
                 actions.confirmPress(controller.player)
             },
             onClear = {

@@ -53,6 +53,7 @@ internal object DolphinDsuInputs {
     private fun specFor(side: JoyconSide, sidewaysRemote: Boolean, source: MappingSource): String? = when (source) {
         is MappingSource.Button -> source.button.emittedFor(side)?.let { DS4_NAMES[it] ?: PAD_NAMES[it] }
         is MappingSource.Stick -> tiltSpec(source.emittedStick(side), source.emittedDirection(side, sidewaysRemote))
+        is MappingSource.Chord -> null
     }
 
     // DSU sticks report up as a positive Y, unlike Android's axes.

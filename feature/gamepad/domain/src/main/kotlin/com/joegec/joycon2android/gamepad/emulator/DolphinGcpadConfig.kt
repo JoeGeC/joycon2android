@@ -150,6 +150,7 @@ object DolphinGcpadConfig {
     private fun specFor(side: JoyconSide, source: MappingSource): String? = when (source) {
         is MappingSource.Button -> source.button.emittedFor(side)?.let(DolphinPadInputs::nameOf)
         is MappingSource.Stick -> tiltSpec(source.emittedStick(side), source.direction)
+        is MappingSource.Chord -> null
     }
 
     // Android's Y axis grows downward.

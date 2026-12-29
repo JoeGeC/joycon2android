@@ -9,6 +9,7 @@ import com.joegec.joycon2android.buttonmapping.PlayerBody
 import com.joegec.joycon2android.buttonmapping.RemoteMotion
 import com.joegec.joycon2android.buttonmapping.body
 import com.joegec.joycon2android.buttonmapping.rumblePercent
+import com.joegec.joycon2android.buttonmapping.withChordsCarried
 import com.joegec.joycon2android.buttonmapping.preset.MappingPresets
 import com.joegec.joycon2android.dsu.emulator.DolphinDsuConfig
 import com.joegec.joycon2android.dsu.emulator.DolphinWiimoteConfig
@@ -54,7 +55,7 @@ class EmulatorSetup(
         console: Console,
         players: List<PlayerState>,
     ): (PlayerBody) -> Map<String, String> {
-        val stored = bodiesOf(players).associateWith { getControllerMapping(console, it) }
+        val stored = bodiesOf(players).associateWith { getControllerMapping(console, it).withChordsCarried(console, it.side) }
         return { body -> stored[body] ?: MappingPresets.default(console).entries(body.side) }
     }
 

@@ -130,7 +130,8 @@ class DeviceKeysRouting(
             .let { voiceTypingRouter.route(menu.state, it) }
             .let { mouseRouting.route(menu.state, it) }
         pushKeyboardFrame(routed.keyboard + menu.keyboard)
-        return routed
+        // Android reads the pad too: B is Back, and would close the dialog that's listening for it.
+        return if (pause.paused.value) routed.withPadsAtRest(state.players.mapTo(mutableSetOf()) { it.player }) else routed
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

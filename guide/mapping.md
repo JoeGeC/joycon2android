@@ -7,8 +7,12 @@ connected player has a card: tap one for its bindings. Mappings are per player a
 
 ## Binding
 
-- **Tap a target**, then press the button or push the stick (past half-way) you want. It replaces
-  the old binding, and the controller buzzes.
+- **Tap a target**, then press the button or push the stick (past half-way) you want
+  and let go. It replaces the old binding, and the controller buzzes.
+- **Combos**: hold several together, then let go, and the target needs all of them, such as Home for
+  the right stick click and Home + C for Back. While a combo is held, its buttons don't do their own
+  jobs. Press them together: a button used in a combo waits a moment (0.05 seconds) for the rest
+  before acting alone. For Eden and Dolphin, run **Auto set up** again after mapping a game's button.
 - **Choose from list** lets one target take several sources: any of them fires it.
 
 ## Layouts
@@ -56,7 +60,7 @@ Saved layouts remember all of these.
 
 These never reach the game, and need Shizuku running.
 
-- **Android**: bind **Home**, **Back** or **Screenshot** to a button. Home always leaves the game.
+- **Android**: bind **Home**, **Back** or **Screenshot** to a button or combo. Home always leaves the game.
   An upright left Joy-Con has no B, so bind Back to get around menus.
 - **Menu controls** (in Android): hold its combo to move around Android and the emulator's own menus,
   and hold it again to go back to the game, which sees nothing meanwhile. The D-pad or left stick

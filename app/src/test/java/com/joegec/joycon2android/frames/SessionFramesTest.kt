@@ -29,6 +29,7 @@ class SessionFramesTest {
     private val frames = SessionFrames(
         activePlayers = activePlayers,
         markUpright = { it },
+        resolveChords = { it },
         routeDeviceKeys = { s ->
             val taken = s.activePlayers.map { it.copy(right = it.right!!.copy(input = JoyconInput(pressed = setOf(JoyconButton.B.id)))) }
             RoutedOutputs(taken.map(::GamepadFrame), taken)

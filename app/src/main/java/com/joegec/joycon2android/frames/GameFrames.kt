@@ -1,10 +1,12 @@
 package com.joegec.joycon2android.frames
 
 import com.joegec.joycon2android.buttonmapping.Console
+import com.joegec.joycon2android.buttonmapping.ObserveChordsUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveControllerMappingUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveHeldSidewaysUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveRumbleStrengthsUseCase
 import com.joegec.joycon2android.buttonmapping.PlayerBody
+import com.joegec.joycon2android.buttonmapping.PlayerChords
 import com.joegec.joycon2android.emulator.EdenSingleJoycons
 import com.joegec.joycon2android.gamepad.AndroidPadLayout
 import com.joegec.joycon2android.gamepad.GamepadFrame
@@ -28,6 +30,7 @@ class GameFrames(
     observeControllerMapping: ObserveControllerMappingUseCase,
     observeRumbleStrengths: ObserveRumbleStrengthsUseCase,
     observeHeldSideways: ObserveHeldSidewaysUseCase,
+    observeChords: ObserveChordsUseCase,
     private val edenSingleJoycons: EdenSingleJoycons,
     private val uprightJoycons: UprightJoycons,
     private val console: StateFlow<Console>,
@@ -37,6 +40,7 @@ class GameFrames(
         perBody(UnreadHome.NONE, ObserveUnreadHomeUseCase(observeControllerMapping)::invoke)
     private val androidPadLayouts: StateFlow<Map<PlayerNumber, AndroidPadLayout>> =
         perBody(emptyMap(), ObserveAndroidPadLayoutsUseCase(observeControllerMapping, observeHeldSideways)::invoke)
+    val chords: StateFlow<Map<PlayerNumber, PlayerChords>> = perBody(emptyMap(), observeChords::invoke)
     val rumbleStrengths: StateFlow<Map<PlayerNumber, Int>> = perBody(emptyMap(), observeRumbleStrengths::invoke)
 
     fun forGame(frame: GamepadFrame): GamepadFrame {
@@ -47,7 +51,7 @@ class GameFrames(
     fun forDsu(state: PlayerState): PlayerState = asHeldInGame(state)
 
     private fun asHeldInGame(state: PlayerState): PlayerState =
-        edenSingleJoycons.markedFor(console.value, uprightJoycons.forGame(state))
+        edenSingleJoycons.markedFor(console.value, uprightJoycons.forGame(chords.value[state.player]?.carriedBy(state) ?: state))
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun <T> perBody(initial: T, observe: (Console, List<PlayerBody>) -> Flow<T>): StateFlow<T> =

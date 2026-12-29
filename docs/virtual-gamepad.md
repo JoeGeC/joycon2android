@@ -516,6 +516,37 @@ leaves Dolphin. So setup makes Dolphin read the pad's buttons, and the pad holds
 - Confirmed in Dolphin (Wii and GameCube) on an AYN Thor, Android 13, with a Joy-Con 2 pair,
   2026-12-09: B and Home did nothing mid-game.
 
+## Chords
+
+A source may be several buttons and stick directions held together (`MappingSource.Chord`), its parts'
+ids joined by `+`. Players see it as a combo. Any target takes one, beside or instead of single
+sources; the hold combos ([mouse](#mouse-on-and-off), [menu controls](#menu-controls)) keep their own
+`|` form and timing.
+
+`ChordFrames` finds held chords before anything else reads the frame. `ChordPresses` withholds their
+parts and puts the chord's id in `PlayerState.heldChords`:
+
+- **A chord's button waits 50 ms before acting alone**, so Home bound to one thing and Home + C to
+  another don't both fire. Let go sooner, it plays as a one-frame tap. Only buttons in a chord wait; a
+  stick never does, as holding back its travel would jolt it.
+- **Whole, it takes its parts until each is let go**, so releasing one first doesn't fire the other.
+  A part already acting alone stops.
+- **The longest held chord wins** over one inside it.
+
+| Target | How the chord reaches it |
+|---|---|
+| Android, keyboard, mouse and Android game targets | `KeyBindings` reads `heldChords` |
+| Eden and Dolphin targets | a carrier: one pad button the mapping leaves free (`chordCarriers`) |
+
+- **Why a carrier.** Eden binds one input per target and can't AND two. Setup writes the carrier in the
+  chord's place (`withChordsCarried`) and `PlayerChords.carriedBy` presses it, so pad, DSU and both
+  config generators see an ordinary button.
+- **Carriers come from the mapping alone**, in a fixed order, so setup and play agree. Changing a game
+  target's binding may move them, so it needs Auto set up again, as any binding does.
+- **Never Home, GR or C** ([Home](#buttons-dolphin-leaves) is held back unread; GR and C lack names in
+  Dolphin and may be [dropped](#buttons-and-keycodes)). The carrier's own button does nothing in the game.
+- **None free, the target stays unbound.** It takes a mapping with nearly every button bound twice.
+
 ## Android games
 
 An Android game can't remap a pad, so with **Android games & apps** picked the app applies the

@@ -6,6 +6,7 @@ import com.joegec.joycon2android.buttonmapping.HeldPointer
 import com.joegec.joycon2android.buttonmapping.HoldCombo
 import com.joegec.joycon2android.buttonmapping.MappingSource
 import com.joegec.joycon2android.buttonmapping.MouseCombo
+import com.joegec.joycon2android.buttonmapping.heldBy
 import com.joegec.joycon2android.model.AppUiState
 import com.joegec.joycon2android.model.PlayerNumber
 import com.joegec.joycon2android.model.PlayerState
@@ -40,7 +41,7 @@ class MouseComboHoldback(private val combos: OutputBindings<MouseCombo>, private
         when {
             hold == null && combo.any { it.hold.heldBy(player) } ->
                 holds[id] = Hold(modeOf(player), combo.flatMap { it.hold.buttonIds() }.toSet())
-            hold != null && combo.none { c -> c.hold.sources.any { it.pressedOn(player) } } -> {
+            hold != null && combo.none { c -> c.hold.sources.any { it.heldBy(player) } } -> {
                 holds -= id
                 if (modeOf(player) == hold.modeBefore) taps[id] = hold.buttonIds
             }
@@ -55,9 +56,4 @@ class MouseComboHoldback(private val combos: OutputBindings<MouseCombo>, private
     private fun modeOf(player: PlayerState) = modes.isOn(player) to modes.heldPointerOf(player)
 
     private fun HoldCombo.buttonIds() = sources.filterIsInstance<MappingSource.Button>().map { it.button.id }
-
-    private fun MappingSource.pressedOn(player: PlayerState) = when (this) {
-        is MappingSource.Button -> button.id in player.pressed
-        is MappingSource.Stick -> HoldCombo(listOf(this)).heldBy(player)
-    }
 }

@@ -43,7 +43,11 @@ fun MappingSource.Stick.hardwareDirection(side: JoyconSide, heldSideways: Boolea
 fun MappingSource.inHardwareAxes(side: JoyconSide, heldSideways: Boolean): MappingSource = when (this) {
     is MappingSource.Button -> this
     is MappingSource.Stick -> copy(direction = hardwareDirection(side, heldSideways))
+    is MappingSource.Chord -> inHardwareAxes(side, heldSideways)
 }
+
+fun MappingSource.Chord.inHardwareAxes(side: JoyconSide, heldSideways: Boolean): MappingSource.Chord =
+    MappingSource.Chord(parts.mapTo(mutableSetOf()) { it.inHardwareAxes(side, heldSideways) })
 
 private val UPRIGHT_LEFT = mapOf(
     StickDirection.UP to StickDirection.LEFT,

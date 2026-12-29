@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import com.joegec.joycon2android.buttonmapping.MappingSource
 import com.joegec.joycon2android.buttonmapping.sourceIdOf
 import com.joegec.joycon2android.buttonmapping.sourceIdsOf
 import com.joegec.joycon2android.ui.components.ExpandableInfoSection
@@ -55,7 +56,7 @@ internal fun MappingSectionBox(
     }
 }
 
-/** One target and every source bound to it, stored as [targetKey]. A tap listens for a press first; a press replaces them all. */
+/** One target and every source bound to it, stored as [targetKey]. A tap listens for a press first; a press, or several held together, replaces them all. */
 @Composable
 internal fun BindingRow(
     label: String,
@@ -67,6 +68,7 @@ internal fun BindingRow(
     description: String? = null,
 ) {
     val selectedIds = sourceIdsOf(state.mapping[targetKey].orEmpty())
+    val chords = selectedIds.mapNotNull { id -> chordLabel(id, sources)?.let { id to it } }
     var listening by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
     Row(
@@ -79,7 +81,7 @@ internal fun BindingRow(
             description?.let { Text(it, color = TextDim, style = MaterialTheme.typography.bodySmall) }
         }
         MultiSelectDropdown(
-            options = sources,
+            options = sources + chords,
             selectedIds = selectedIds,
             onToggle = { toggled ->
                 actions.setMapping(state.body, targetKey, sourceIdOf(selectedIds.toggling(toggled)))
@@ -97,9 +99,9 @@ internal fun BindingRow(
             heldSideways = state.heldSideways(targetKey),
             offeredIds = sources.mapTo(mutableSetOf()) { it.first },
             pauseDeviceKeys = actions.setDeviceKeysPaused,
-            onPressed = { sourceId ->
+            onPressed = { held ->
                 listening = false
-                actions.setMapping(state.body, targetKey, sourceIdOf(listOf(sourceId)))
+                actions.setMapping(state.body, targetKey, MappingSource.heldTogether(held)?.id.orEmpty())
                 actions.confirmPress(controller.player)
             },
             onChooseFromList = {
@@ -126,6 +128,12 @@ internal fun PlayerMappingUiState.anyClashing(targets: List<Pair<String, String>
 
 internal fun PlayerMappingUiState.anyChanged(targets: List<Pair<String, String>>): Boolean =
     targets.any { (key, _) -> key in changes.targets }
+
+/** Null for a single source, which the list already names. */
+private fun chordLabel(sourceId: String, sources: List<Pair<String, String>>): String? {
+    val parts = (MappingSource.fromId(sourceId) as? MappingSource.Chord)?.parts?.map { it.id } ?: return null
+    return sources.filter { (id, _) -> id in parts }.joinToString(" + ") { (_, label) -> label }
+}
 
 /** Any source can fire a target, so picking one adds it; picking "None" empties the row. */
 private fun List<String>.toggling(sourceId: String): List<String> = when {

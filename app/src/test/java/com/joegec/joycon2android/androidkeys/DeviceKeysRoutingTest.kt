@@ -130,13 +130,24 @@ class DeviceKeysRoutingTest {
     }
 
     @Test
-    fun `paused, device keys press nothing and the game gets its buttons`() {
+    fun `paused, neither the device keys nor the pad press anything until the controller lets go`() {
         routing.setDeviceKeysPaused(true)
+        assertNothingPressed()
 
+        routing.setDeviceKeysPaused(false)
+        assertNothingPressed()
+
+        route(pressingA.atRest())
+        route()
+        assertEquals(setOf(KeyboardKey.ENTER), keyboard.frames.last().keys)
+    }
+
+    private fun assertNothingPressed() {
         val routed = route()
 
-        assertEquals(emptySet<KeyboardKey>(), keyboard.frames.single().keys)
-        assertEquals(setOf(JoyconButton.A.id), routed.gamepad.single().state.pressed)
+        assertEquals(emptySet<KeyboardKey>(), keyboard.frames.last().keys)
+        assertEquals(emptySet<String>(), routed.gamepad.single().state.pressed)
+        assertEquals(emptySet<String>(), routed.dsu.single().pressed)
     }
 
     @Test

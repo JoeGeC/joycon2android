@@ -5,6 +5,7 @@ import com.joegec.joycon2android.buttonmapping.ControllerMappingRepository
 import com.joegec.joycon2android.buttonmapping.Grip
 import com.joegec.joycon2android.buttonmapping.GRIP_KEY
 import com.joegec.joycon2android.buttonmapping.JoyconSide
+import com.joegec.joycon2android.buttonmapping.ObserveChordsUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveControllerMappingUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveHeldSidewaysUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveRumbleStrengthsUseCase
@@ -13,6 +14,8 @@ import com.joegec.joycon2android.buttonmapping.PlayerBody
 import com.joegec.joycon2android.buttonmapping.RUMBLE_PERCENT_KEY
 import com.joegec.joycon2android.buttonmapping.WiiController
 import com.joegec.joycon2android.buttonmapping.WiiControllerRepository
+import com.joegec.joycon2android.buttonmapping.target.PadButton
+import com.joegec.joycon2android.buttonmapping.target.SwitchProButton
 import com.joegec.joycon2android.emulator.EdenSingleJoycons
 import com.joegec.joycon2android.gamepad.GamepadFrame
 import com.joegec.joycon2android.model.AppUiState
@@ -48,19 +51,18 @@ class GameFramesTest {
     private val console = MutableStateFlow(Console.SWITCH_PRO)
     private val activeBodies = MutableStateFlow(listOf(body))
     private val scope = CoroutineScope(Dispatchers.Unconfined)
-    private val observeHeldSideways = ObserveHeldSidewaysUseCase(
-        observeMapping,
-        ObserveWiiControllerUseCase(object : WiiControllerRepository {
-            override fun observe(console: Console, body: PlayerBody): Flow<WiiController?> = flowOf(null)
-            override suspend fun set(console: Console, body: PlayerBody, controller: WiiController) = Unit
-        }),
-    )
+    private val observeWiiController = ObserveWiiControllerUseCase(object : WiiControllerRepository {
+        override fun observe(console: Console, body: PlayerBody): Flow<WiiController?> = flowOf(null)
+        override suspend fun set(console: Console, body: PlayerBody, controller: WiiController) = Unit
+    })
+    private val observeHeldSideways = ObserveHeldSidewaysUseCase(observeMapping, observeWiiController)
     private val uprightJoycons = UprightJoycons(scope, observeHeldSideways, console, activeBodies)
     private val frames = GameFrames(
         scope = scope,
         observeControllerMapping = observeMapping,
         observeRumbleStrengths = ObserveRumbleStrengthsUseCase(observeMapping),
         observeHeldSideways = observeHeldSideways,
+        observeChords = ObserveChordsUseCase(observeMapping, observeWiiController),
         edenSingleJoycons = EdenSingleJoycons(singleJoycons),
         uprightJoycons = uprightJoycons,
         console = console,
@@ -122,6 +124,24 @@ class GameFramesTest {
         }
 
         assertEquals(listOf(Console.ANDROID, Console.EMULATOR, Console.PC), followsGrip)
+    }
+
+    @Test
+    fun `a held chord reaches an Android game as its target`() {
+        console.value = Console.ANDROID
+        stored.value = mapOf(PadButton.LStickClick.name to "Chat+Home")
+        val held = player.withoutPressed(player.pressed).copy(heldChords = setOf("Chat+Home"))
+
+        assertEquals(setOf(PadButton.LStickClick.slot.id), frames.forGame(GamepadFrame(held)).gamepad.pressed)
+    }
+
+    @Test
+    fun `a held chord reaches an emulator as one button, on the pad and DSU`() {
+        stored.value = mapOf(SwitchProButton.RStickClick.name to "Chat+Home")
+        val held = player.withoutPressed(player.pressed).copy(heldChords = setOf("Chat+Home"))
+
+        assertEquals(1, frames.forGame(GamepadFrame(held)).gamepad.pressed.size)
+        assertEquals(frames.forGame(GamepadFrame(held)).gamepad, frames.forDsu(held).gamepad)
     }
 
     @Test

@@ -19,13 +19,13 @@ val DEVICE_KEY_TARGETS: Set<String> =
         DESK_MOUSE_KEY + POINTER_SWITCH_KEY + POINTER_SPEED_KEY + POINTER_STICK_KEY + VOICE_TYPING_KEY +
         MENU_CONTROLS_KEY + MENU_CONTROLS_HOLD_KEY
 
-/** Only buttons press an Android key; a stick direction in the entry is ignored. */
+/** Only buttons, alone or as a chord, press an Android key; a stick direction in the entry is ignored. */
 fun Map<String, String>.androidKeyBindings(): KeyBindings<AndroidKey> =
-    keyBindings(AndroidKey.entries, { it.targetKey }) { it as? MappingSource.Button }
+    keyBindings(AndroidKey.entries, { it.targetKey }) { source -> source.takeIf { it.isButtonsOnly } }
 
 /** Keyed by [VOICE_TYPING_KEY] itself; buttons only, like Android keys. */
 fun Map<String, String>.voiceTypingBindings(): KeyBindings<String> =
-    keyBindings(listOf(VOICE_TYPING_KEY), { it }) { it as? MappingSource.Button }
+    keyBindings(listOf(VOICE_TYPING_KEY), { it }) { source -> source.takeIf { it.isButtonsOnly } }
 
 /** [heldSideways] says which way the mapping's stick directions face: docs/virtual-gamepad.md#grip */
 fun Map<String, String>.keyboardKeyBindings(side: JoyconSide, heldSideways: Boolean): KeyBindings<KeyboardKey> =
@@ -42,6 +42,13 @@ fun Map<String, String>.mouseCombos(side: JoyconSide, heldSideways: Boolean): Ke
     }
     return KeyBindings(combos.associateWith { it.hold.sources })
 }
+
+private val MappingSource.isButtonsOnly: Boolean
+    get() = when (this) {
+        is MappingSource.Button -> true
+        is MappingSource.Stick -> false
+        is MappingSource.Chord -> parts.all { it.isButtonsOnly }
+    }
 
 private fun <K> Map<String, String>.keyBindings(
     keys: List<K>,

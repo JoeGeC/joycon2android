@@ -208,13 +208,15 @@ In `JoyconScreen.kt`:
   comes back to the controller, beside what goes out of it. Not for Mouse & keys. Where rumble rides
   the virtual gamepad beside DSU (Wii), an info icon by the section title opens a sheet saying so
   (`ExpandableInfoSection`'s `onInfoClick`).
-- **Tapping a row listens first** (`PressToMapDialog`): the next button or half-way stick push on
-  that player's controller replaces the row's sources, which is what pressing to bind means
-  everywhere else. **Choose from list** opens the dropdown, the only way to bind several. A press
+- **Tapping a row listens first** (`PressToMapDialog`): it collects every button and half-way stick
+  push until that player lets go of them all, then replaces the row's sources: one press binds that
+  button, several held together bind as a combo ("Home + C"). What was held as it opened is ignored,
+  and a rolling stick keeps its first direction. **Choose from list** opens the dropdown, the only way
+  to bind several that each fire the row; it lists the row's own combos, to untick, but can't make one. A press
   the row doesn't offer (a stick on Android) is ignored. Live input reaches only the dialog
   (`LiveController`), so the screen doesn't recompose per frame. Android, keyboard and mouse keys
-  pause while it's open and until the controller lets go, so a button bound to Back binds rather
-  than acting as it lifts.
+  pause, and the pad and DSU rest, while it's open and until the controller lets go: Android reads the
+  pad's B as Back, which would close the dialog rather than bind. So its buttons need a touch.
 - **The Wii controller is one untitled `SegmentedChoice`, not switches**, on the Wii console:
   Wiimote, Sideways (lone Joy-Con only) and Classic exclude each other, so two switches
   would offer a combination that can't exist. The options name themselves, so it needs no title. The
@@ -250,8 +252,7 @@ In `JoyconScreen.kt`:
 - **Mouse is plain rows**, like Android: few enough to show whole, **Hold to scroll** only on Stick,
   then, while anything points, **Toggle on/off**, then **Toggle Stick/Motion** (with a held pointer, only where Stick and Motion can
   both point) and their shared **Hold for**.
-  Tapping it opens `PressComboDialog`, which collects everything held until the controller lets go
-  and binds it as one combo; **Clear** unbinds it. It has no list: a dropdown would tick sources that
+  Tapping it opens `PressComboDialog`, which collects as `PressToMapDialog` does; **Clear** unbinds it. It has no list: a dropdown would tick sources that
   fire alone, which a combo doesn't. Its trigger reads "C + RS", "Hold for 1 second" beneath.
 - **Menu controls is a combo row in Android** with its description under the label and its own **Hold
   for** once bound, as the mouse combos have.

@@ -81,7 +81,8 @@ shipped layouts in `preset/`), persistence (`data`) and the editor (`presentatio
 - **Keyed by `PlayerBody`** — a player plus the body they hold (a pair or Pro, a lone Joy-Con, or a
   GameCube controller) — so each player maps independently.
 - **A target holds every source bound to it.** Dolphin ORs them into one expression; Eden binds one
-  input per key, so it keeps the first the body can emit.
+  input per key, so it keeps the first the body can emit. A source can itself be several buttons held
+  together ([chords](virtual-gamepad.md#chords)).
 - **A layout is a name for a set of bindings, never a stored reference.** Applying one copies out
   everything it says over a cleared mapping, so a target it omits is unbound (stored empty, since
   the console default fills any target the stored mapping lacks).
@@ -216,7 +217,7 @@ Callers reach their use cases through these (`container.settings.setShowTips`).
 
 | Each frame | Does |
 |---|---|
-| `SessionFrames` (`frames/`) | the coordinator's `onState`: updates `ActivePlayers`, routes device keys, then the pad and DSU |
+| `SessionFrames` (`frames/`) | the coordinator's `onState`: updates `ActivePlayers`, finds held chords (`ChordFrames`), routes device keys, then the pad and DSU |
 | `DeviceKeysRouting` (`androidkeys/`) | Android keys, keyboard keys and the Joy-Con mouse (`MouseRouting`) |
 | `UprightJoycons` (`frames/`) | marks the lone Joy-Cons held [upright](virtual-gamepad.md#grip), before device keys |
 | `GameFrames` (`frames/`) | what the game's mapping does to each pad and DSU frame, and its rumble |
@@ -310,7 +311,7 @@ BLE notify ─→ Joycon2Manager (connection/data, ControllerRepository)
                    ▼
             SessionCoordinator (core/session) ── combines connections + assignments
                    │  onState(state)
-                   ├─→ SessionFrames ─→ DeviceKeysRouting.route:
+                   ├─→ SessionFrames ─→ ChordFrames (held chords; withholds their buttons) ─→ DeviceKeysRouting.route:
                    │   AndroidKeyRouter (withholds Android-key buttons; keys the pad lacks ─→ keyboard, else shell)
                    │      └─→ HeldKeyRouter (keyboard keys; withholds their sources)
                    │             └─→ MouseRouting (app/mouse; sends the frame's report, returns what the mouse left)

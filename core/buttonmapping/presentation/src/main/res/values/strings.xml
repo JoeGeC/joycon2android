@@ -32,7 +32,7 @@
     <string name="wii_controller_classic">Classic</string>
     <string name="wii_controller_classic_description">A Classic Controller plugged into the remote.</string>
     <string name="press_to_map_title">Map %1$s</string>
-    <string name="press_to_map_body">Press a button or move a stick.</string>
+    <string name="press_to_map_body">Press a button or move a stick, then let go. Hold several together to map them as a combo.</string>
     <string name="press_to_map_choose">Choose from list</string>
     <string name="press_combo_body">Hold the buttons together, then let go.</string>
     <string name="press_combo_clear">Clear</string>

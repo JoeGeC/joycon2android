@@ -32,7 +32,7 @@
     <string name="wii_controller_classic">经典手柄</string>
     <string name="wii_controller_classic_description">插在遥控器上的经典手柄。</string>
     <string name="press_to_map_title">映射 %1$s</string>
-    <string name="press_to_map_body">按下一个按键，或推动摇杆。</string>
+    <string name="press_to_map_body">按下一个按键或推动摇杆，然后松开。同时按住多个可映射为组合键。</string>
     <string name="press_to_map_choose">从列表选择</string>
     <string name="press_combo_body">同时按住这些键，然后松开。</string>
     <string name="press_combo_clear">清除</string>

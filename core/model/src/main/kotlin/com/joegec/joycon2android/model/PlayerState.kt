@@ -8,6 +8,8 @@ data class PlayerState(
     val asSingleJoycon: Boolean = false,
     /** docs/virtual-gamepad.md#grip */
     val upright: Boolean = false,
+    /** Ids of the chords held whole, whose own buttons are withheld: docs/virtual-gamepad.md#chords */
+    val heldChords: Set<String> = emptySet(),
 ) {
     val hasPro: Boolean get() = left != null && left.side == Side.PRO
     val hasController: Boolean get() = left != null || right != null
@@ -41,7 +43,7 @@ data class PlayerState(
 
     fun withoutLiveInput(): PlayerState = copy(left = left?.withoutLiveInput(), right = right?.withoutLiveInput())
 
-    fun atRest(): PlayerState = copy(left = left?.atRest(), right = right?.atRest())
+    fun atRest(): PlayerState = copy(left = left?.atRest(), right = right?.atRest(), heldChords = emptySet())
 
     /** [ids] pressed on whichever controller carries each, a Pro Controller carrying all. */
     fun withPressed(ids: Set<String>): PlayerState {
@@ -50,6 +52,9 @@ data class PlayerState(
         val leftIds = JoyconButton.leftJoycon.map { it.id }.toSet()
         return copy(left = left.withPressed(ids intersect leftIds), right = right.withPressed(ids - leftIds))
     }
+
+    fun withoutPressed(ids: Set<String>): PlayerState =
+        copy(left = left?.withoutPressed(ids), right = right?.withoutPressed(ids))
 
     fun withLiveInput(inputs: Map<String, JoyconInput>): PlayerState =
         copy(left = left?.withLiveInput(inputs), right = right?.withLiveInput(inputs))

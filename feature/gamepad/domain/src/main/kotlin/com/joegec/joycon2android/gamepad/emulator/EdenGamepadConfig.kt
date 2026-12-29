@@ -154,6 +154,7 @@ object EdenGamepadConfig {
     private fun inputFor(side: JoyconSide, single: Boolean, source: MappingSource): Input? = when (source) {
         is MappingSource.Button -> source.button.emittedFor(side, single)?.let(::inputOf)
         is MappingSource.Stick -> tiltOf(source.emittedStick(side, single), source.direction)
+        is MappingSource.Chord -> null
     }
 
     private fun inputOf(button: JoyconButton): Input? = KEY_CODES[button]?.let(::Key) ?: HAT_AXES[button]

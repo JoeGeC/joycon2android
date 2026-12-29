@@ -32,6 +32,7 @@ import com.joegec.joycon2android.dsu.ObserveDsuStatusUseCase
 import com.joegec.joycon2android.dsu.PushDsuPadDataUseCase
 import com.joegec.joycon2android.emulator.DeviceScreens
 import com.joegec.joycon2android.frames.ActivePlayers
+import com.joegec.joycon2android.frames.ChordFrames
 import com.joegec.joycon2android.frames.GameFrames
 import com.joegec.joycon2android.frames.SessionFrames
 import com.joegec.joycon2android.frames.UprightJoycons
@@ -217,12 +218,14 @@ class AppContainer(context: Context) {
         observeControllerMapping = mapping.observeControllerMapping,
         observeRumbleStrengths = mapping.observeRumbleStrengths,
         observeHeldSideways = mapping.observeHeldSideways,
+        observeChords = mapping.observeChords,
         edenSingleJoycons = mapping.edenSingleJoycons,
         uprightJoycons = uprightJoycons,
     )
     private val sessionFrames = SessionFrames(
         activePlayers = activePlayers,
         markUpright = uprightJoycons::marked,
+        resolveChords = ChordFrames(gameFrames.chords, SystemClock::uptimeMillis)::resolved,
         routeDeviceKeys = deviceKeys::route,
         forGame = gameFrames::forGame,
         forDsu = gameFrames::forDsu,

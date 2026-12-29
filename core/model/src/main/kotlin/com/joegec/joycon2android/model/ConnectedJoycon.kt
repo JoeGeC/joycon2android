@@ -15,7 +15,6 @@ data class ConnectedJoycon(
     val accentColor: Int? get() = connectionState.accentColor
     val connectionLost: Boolean get() = connectionState.connectionLost
 
-    /** Keeps what a packet rarely changes, so the result is equal from one packet to the next. */
     /** Nothing held and every stick and trigger centred; motion and the packet clock kept. */
     fun atRest(): ConnectedJoycon = copy(
         input = input.copy(
@@ -32,6 +31,9 @@ data class ConnectedJoycon(
 
     fun withPressed(ids: Set<String>): ConnectedJoycon = copy(input = input.copy(pressed = input.pressed + ids))
 
+    fun withoutPressed(ids: Set<String>): ConnectedJoycon = copy(input = input.copy(pressed = input.pressed - ids))
+
+    /** Keeps what a packet rarely changes, so the result is equal from one packet to the next. */
     fun withoutLiveInput(): ConnectedJoycon =
         copy(
             input = JoyconInput(

@@ -12,6 +12,7 @@ import com.joegec.joycon2android.buttonmapping.GetEffectiveControllerMappingUseC
 import com.joegec.joycon2android.buttonmapping.GetRemoteMotionUseCase
 import com.joegec.joycon2android.buttonmapping.GlobalLayoutDataStore
 import com.joegec.joycon2android.buttonmapping.GlobalLayoutRepository
+import com.joegec.joycon2android.buttonmapping.ObserveChordsUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveControllerMappingUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveGlobalMappingUseCase
 import com.joegec.joycon2android.buttonmapping.ObserveHeldSidewaysUseCase
@@ -59,6 +60,7 @@ class MappingContainer(appContext: Context, scope: CoroutineScope) {
     val observeRumbleStrengths = ObserveRumbleStrengthsUseCase(observeControllerMapping)
     private val observeWiiController = ObserveWiiControllerUseCase(wiiControllerRepository)
     val observeHeldSideways = ObserveHeldSidewaysUseCase(observeControllerMapping, observeWiiController)
+    val observeChords = ObserveChordsUseCase(observeControllerMapping, observeWiiController)
     private val observeRemoteMotion = ObserveRemoteMotionUseCase(
         observeWiiController,
         ObserveThrustUseCase(thrustRepository),
