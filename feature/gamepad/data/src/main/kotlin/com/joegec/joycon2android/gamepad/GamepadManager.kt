@@ -20,17 +20,17 @@ class GamepadManager(
 
     private val devices = mutableMapOf<PlayerNumber, UinputRelay>()
     private val reportJobs = mutableMapOf<PlayerNumber, Job>()
+    private val aynPadRepublishing = AynPadRepublishing(scope)
 
     val activeCount: Int get() = devices.size
 
     suspend fun createGamepad(player: PlayerNumber, shell: PrivilegedShell): Boolean = withContext(Dispatchers.IO) {
         if (player in devices) return@withContext true
-        AynPadRepublishing.skipNextPad(shell)
 
         val device = UinputRelay(GamepadDescriptor.device(player.index)) { strong, weak ->
             onRumble(player, Rumble(strong / MAX_MAGNITUDE, weak / MAX_MAGNITUDE))
         }
-        val success = device.create(context, shell)
+        val success = aynPadRepublishing.skipFor(shell) { device.create(context, shell) }
 
         if (success) {
             devices[player] = device

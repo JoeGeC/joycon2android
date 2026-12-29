@@ -424,10 +424,12 @@ but PC, which has no pad to rumble.
 - Destroying a pad stops its rumble.
 - **AYN's Odin/Thor firmware hides the pad** and republishes it ([below](#device-identity)), and the
   copy has no vibrators. It skips a pad created while the system setting
-  `no_create_gamepad_button_layout` is `1`, and resets the setting to `0` at every app switch; a pad
-  already created keeps its node. So `AynPadRepublishing` sets it to `1` before each pad, where it
-  reads `0`. AYN Thor, Android 13, 2026-10-29: set, then the pad created, then Dolphin opened and the
-  setting went back to `0`; the pad stayed visible and rumbled.
+  `no_create_gamepad_button_layout` is `1`; a pad already created keeps its node. So
+  `AynPadRepublishing` sets it to `1` before each pad, where it reads `0`.
+- **Left at `1`, the built-in pad disappears**: the firmware removes it when a pad arrives and doesn't
+  recreate it, so the handheld's own buttons die until an app switch resets the setting. So it goes
+  back to `0` 1 s after the last pad, which brings the built-in pad back. Too soon and our pad is
+  swapped after all: reset at once it was, 0.1 s later it wasn't. AYN Thor, Android 13, 2026-12-29.
 
 ### Rumble over DSU
 
