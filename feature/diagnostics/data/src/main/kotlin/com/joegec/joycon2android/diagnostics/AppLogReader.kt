@@ -23,6 +23,7 @@ internal class AppLogReader(
         val APP_TAGS = listOf(
             "Joycon2",
             "Joycon2Service",
+            "ScanTileService",
             "GattOpQueue",
             "GamepadManager",
             "UinputRelay",

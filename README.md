@@ -25,7 +25,7 @@ Joycon2Android connects to them itself and gives each player an ordinary gamepad
 - **Custom mapping** per player and console, including keyboard keys, mouse clicks, Android's Home,
   Back and Screenshot, and hold-to-talk voice typing.
 - **Joy-Con mouse**: stand a Joy-Con 2 on its rail, push any controller's stick, or point it, to move Android's pointer.
-- **Home-screen widget** to reconnect without opening the app.
+- **Home-screen widget and Quick Settings tile** to reconnect without opening the app.
 - **Third-party Joy-Cons** that copy the Switch 2 protocol, such as the NYXI Hyperion 3 and Mobapad
   M12 S. See [supported controllers](guide/controllers.md) for what each one can do.
 
@@ -60,6 +60,9 @@ Joycon2Android connects to them itself and gives each player an ordinary gamepad
 
 The **widget** (long-press the home screen → Widgets) scans, picks the game and switches layouts
 without opening the app. Each player gets back the mapping they last had.
+
+To scan without leaving a game, add the **Scan Joy-Con** tile: swipe down twice, tap the pencil
+and drag it in. Once a controller is connected, the app's notification has a **Scan** button too.
 
 ### 3. Pick what you're playing
 

@@ -74,4 +74,8 @@
     <string name="widget_status_scanning">Hold SYNC</string>
     <string name="widget_status_scanning_with_waiting">Hold SYNC · Press L+R</string>
     <string name="widget_status_waiting">Press L+R</string>
+
+    <string name="tile_scan">Scan Joy-Con</string>
+    <string name="tile_needs_permission">Open app to allow</string>
+    <string name="tile_location_off">Location is off</string>
 </resources>

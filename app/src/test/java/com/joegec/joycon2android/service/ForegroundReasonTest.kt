@@ -22,9 +22,16 @@ class ForegroundReasonTest {
     }
 
     @Test
-    fun `a connection outranks a scan`() {
-        val state = AppUiState(scanning = true, unassignedJoycons = listOf(controller))
+    fun `a connection alone holds the foreground`() {
+        val state = AppUiState(unassignedJoycons = listOf(controller))
 
         assertEquals(ForegroundReason.CONNECTED, state.foregroundReason())
+    }
+
+    @Test
+    fun `scanning for another controller outranks a connection`() {
+        val state = AppUiState(scanning = true, unassignedJoycons = listOf(controller))
+
+        assertEquals(ForegroundReason.SCANNING, state.foregroundReason())
     }
 }

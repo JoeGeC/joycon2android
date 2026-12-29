@@ -145,6 +145,13 @@ In `JoyconScreen.kt`:
 - **It asks in context.** Android's prompt opens from **Allow notifications**, never on launch.
   Afterwards only the **Low battery warning notification** and **Disconnect notification** switches ask.
 
+### Quick Settings tile and notification
+
+- **The tile is lit while a scan runs**, and a tap then stops it. Its subtitle (Android 10+) is the next step,
+  **Hold SYNC**, or what blocks a scan. A blocked tile stays tappable and opens the app.
+- **The notification offers Scan while connected**, for adding another controller. A scan replaces its text
+  with **Hold SYNC on each controller** and drops the button.
+
 ### Home-screen widget
 
 - **The app's dark palette and `Dimens`**, not the launcher's dynamic colours, so it reads as the app.

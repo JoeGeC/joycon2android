@@ -30,12 +30,22 @@ class Joycon2Notification(private val context: Context) {
         .setSmallIcon(R.drawable.ic_launcher_foreground)
         .setOngoing(true)
         .setContentIntent(openAppIntent(context))
+        .apply { if (reason == ForegroundReason.CONNECTED) addAction(0, context.getString(R.string.button_scan), scanIntent()) }
         .addAction(
             0,
             context.getString(R.string.notification_action_disconnect_all),
             disconnectAllIntent(),
         )
         .build()
+
+    private fun scanIntent(): PendingIntent {
+        val intent = Joycon2Service.scanIntent(context)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            PendingIntent.getForegroundService(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+        } else {
+            PendingIntent.getService(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+        }
+    }
 
     private fun disconnectAllIntent(): PendingIntent {
         val intent = Intent(context, Joycon2Service::class.java).apply {

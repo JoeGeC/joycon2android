@@ -5,9 +5,8 @@ import android.content.Context
 import android.content.Intent
 import com.joegec.joycon2android.MainActivity
 
-fun openAppIntent(context: Context): PendingIntent {
-    val intent = Intent(context, MainActivity::class.java).apply {
-        flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
-    }
-    return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
-}
+fun openAppIntent(context: Context): PendingIntent =
+    PendingIntent.getActivity(context, 0, mainActivityIntent(context), PendingIntent.FLAG_IMMUTABLE)
+
+fun mainActivityIntent(context: Context): Intent =
+    Intent(context, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)

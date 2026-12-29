@@ -2,6 +2,7 @@ package com.joegec.joycon2android.service
 
 import android.app.NotificationManager
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Binder
@@ -68,7 +69,7 @@ class Joycon2Service : Service() {
         return START_STICKY
     }
 
-    // A widget tap starts us with startForegroundService, which must reach startForeground even if the scan can't start.
+    // A widget, tile or notification tap starts us with startForegroundService, which must reach startForeground even if the scan can't start.
     private fun scan() {
         enterForeground()
         if (container.scanReadiness.blocker() == null) container.startScan()
@@ -125,15 +126,19 @@ class Joycon2Service : Service() {
         getSystemService(NotificationManager::class.java).notify(Joycon2Notification.ID, notification.build(reason))
     }
 
-    // A widget scan enters the foreground before its scan starts.
+    // A scan from outside the app enters the foreground before its scan starts.
     private fun currentReason(): ForegroundReason =
         container.observeSession().value.foregroundReason() ?: ForegroundReason.SCANNING
 
     companion object {
         const val ACTION_DISCONNECT_ALL = "com.joegec.joycon2android.DISCONNECT_ALL"
         const val ACTION_GO_FOREGROUND = "com.joegec.joycon2android.GO_FOREGROUND"
-        const val ACTION_SCAN = "com.joegec.joycon2android.SCAN"
+        private const val ACTION_SCAN = "com.joegec.joycon2android.SCAN"
         private const val TAG = "Joycon2Service"
         private const val WAKE_LOCK_TAG = "Joycon2Android::Joycon2Service"
+
+        /** Start it as a foreground service. */
+        fun scanIntent(context: Context): Intent =
+            Intent(context, Joycon2Service::class.java).setAction(ACTION_SCAN)
     }
 }

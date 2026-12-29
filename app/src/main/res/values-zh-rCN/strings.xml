@@ -72,4 +72,8 @@
     <string name="widget_status_scanning">按住 SYNC</string>
     <string name="widget_status_scanning_with_waiting">按住 SYNC · 按 L+R</string>
     <string name="widget_status_waiting">按 L+R</string>
+
+    <string name="tile_scan">扫描 Joy-Con</string>
+    <string name="tile_needs_permission">打开应用以授权</string>
+    <string name="tile_location_off">定位已关闭</string>
 </resources>

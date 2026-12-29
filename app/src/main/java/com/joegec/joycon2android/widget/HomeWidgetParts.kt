@@ -194,10 +194,7 @@ internal fun RowScope.PickerCell(title: String?, value: String, compact: Boolean
 // Without what a scan needs, the app asks for it instead.
 internal fun scanAction(context: Context, blocker: ScanBlocker?): Action =
     if (blocker == null) {
-        actionStartService(
-            Intent(context, Joycon2Service::class.java).setAction(Joycon2Service.ACTION_SCAN),
-            isForegroundService = true,
-        )
+        actionStartService(Joycon2Service.scanIntent(context), isForegroundService = true)
     } else {
         openApp(context)
     }

@@ -228,6 +228,11 @@ It's held by `JoyconApplication`, so connections and servers **outlive any Activ
 foreground service**. The `Service` only manages the foreground-notification lifetime (while
 anything is connected or a scan runs, `ForegroundReason`); it reads no state of its own.
 
+`Joycon2Service.scanIntent` scans without the app open. The widget, the Quick Settings tile
+(`ScanTileService`, `tile/`) and the notification's **Scan** all start it as a foreground service. A
+tile tap is allowed to start one from the background (Android 16 emulator and AYN Thor, Android 13,
+2026-12-29); if Android refuses, the tile opens the app.
+
 ## Home-screen widget
 
 The widget is cross-feature (session, mapping, output), so it lives in `:app` (`widget/`), as
@@ -251,7 +256,7 @@ The widget is cross-feature (session, mapping, output), so it lives in `:app` (`
   density: `minResizeWidth`/`Height` of 45 dp give 2 cells up to about 3.3x (the Thor is 2.3x, where
   110 dp made 4, capped to 3: one size only). Ordinary launchers then allow 1x1, hence the Scan-only
   layout.
-- **Scan:** the button starts `Joycon2Service` with `ACTION_SCAN` as a foreground service; a widget
+- **Scan:** the button starts `Joycon2Service.scanIntent` as a foreground service; a widget
   tap is allowed to start one from the background (Android 16 emulator, 2026-11-27). Missing
   permission, Bluetooth or Location turns the button into "open the app" instead, since
   `startForeground` with `connectedDevice` throws without the Bluetooth permissions.
