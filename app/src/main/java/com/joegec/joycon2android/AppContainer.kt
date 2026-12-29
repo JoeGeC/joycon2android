@@ -8,6 +8,7 @@ import com.joegec.joycon2android.assignment.ComboAssignmentDetector
 import com.joegec.joycon2android.assignment.PlayerAssignmentManager
 import com.joegec.joycon2android.assignment.PlayerStateResolver
 import com.joegec.joycon2android.androidkeys.DeviceKeysRouting
+import com.joegec.joycon2android.androidkeys.ShellOutput
 import com.joegec.joycon2android.androidkeys.VoiceTypingAvailability
 import com.joegec.joycon2android.ble.ScanReadiness
 import com.joegec.joycon2android.buttonmapping.ConfirmPressUseCase
@@ -113,7 +114,6 @@ class AppContainer(context: Context) {
 
     val settings = SettingsContainer(appContext)
     val mapping = MappingContainer(appContext, scope)
-    val support = SupportContainer(appContext)
 
     // --- DSU ---
     private val dsuRepository: DsuRepository = DsuServer(scope)
@@ -139,6 +139,7 @@ class AppContainer(context: Context) {
     private val onPlayerUnassigned = OnPlayerUnassignedUseCase(gamepadRepository)
     val observeGamepadStatus = ObserveGamepadStatusUseCase(gamepadRepository)
     val observeShizukuAvailability = ObserveShizukuAvailabilityUseCase(privilegedAccess)
+    val support = SupportContainer(appContext, ShellOutput(privilegedAccess::readyShell)::invoke)
 
     private val mouseRepository: MouseRepository = MouseOutput(scope, appContext, privilegedAccess::acquire)
     val observeMouseEnabled = ObserveMouseEnabledUseCase(mouseRepository)

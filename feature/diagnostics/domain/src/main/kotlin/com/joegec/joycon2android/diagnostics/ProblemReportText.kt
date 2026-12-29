@@ -17,6 +17,8 @@ class ProblemReportText(timeZone: TimeZone = TimeZone.getDefault()) {
         appendLine("Android: ${report.device.android}")
         section("Last crash") { lastCrash(report.lastCrash) }
         section("Recent exits, newest first") { exits(report.exits) }
+        section("Input devices") { shellLines(report.inputDevices) }
+        section("System settings") { shellLines(report.systemSettings) }
         section("Recent log") { appendLine(report.log?.joinToString("\n") ?: "Couldn't read the log") }
     }
 
@@ -44,6 +46,10 @@ class ProblemReportText(timeZone: TimeZone = TimeZone.getDefault()) {
         )
         exit.description?.takeIf { it.isNotBlank() }?.let { appendLine("  $it") }
         exit.trace?.let { appendLine(it.trimEnd().prependIndent("  ")) }
+    }
+
+    private fun StringBuilder.shellLines(lines: List<String>?) {
+        appendLine(lines?.joinToString("\n") ?: "Couldn't read them. Is Shizuku running?")
     }
 
     private inline fun StringBuilder.section(title: String, body: StringBuilder.() -> Unit) {

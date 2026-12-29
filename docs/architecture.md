@@ -160,9 +160,11 @@ filled in (`NewIssueLink`, by field id). A link can't attach a file, so the play
 |---|---|
 | Last crash | `CrashRecorder`, the default uncaught-exception handler from `JoyconApplication.onCreate`, saves the stack trace to `files/diagnostics/last-crash.txt`, then hands on to Android's |
 | Recent exits | `ActivityManager.getHistoricalProcessExitReasons` (Android 11+): crash, ANR, low-memory kill and so on, with memory use; an ANR's trace too |
+| Input devices | The **Event Hub State** part of `dumpsys input`, through Shizuku: every input device, the built-in pad included. The rest of the dump is left out as it names the apps on screen |
+| System settings | `settings list system`, through Shizuku, without the chosen sounds: handheld firmware keeps controller settings there. The secure and global tables hold private identifiers, so they're never read |
 | Recent log | `logcat -d`, the last 3,000 lines: every line under the app's own tags (`AppLogReader.APP_TAGS`, which the `konsist` `LogTagTest` keeps complete) and warnings up from anything else in the process, crashes included. An app reads only its own lines, earlier runs' included until the buffer wraps |
 
-The log names controllers by Bluetooth address and serial, which the settings text tells the player.
+The report names controllers by Bluetooth address and serial and holds the system settings, which the settings text tells the player.
 
 ## Dependency rules
 

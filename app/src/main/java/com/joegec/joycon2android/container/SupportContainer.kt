@@ -19,9 +19,9 @@ import com.joegec.joycon2android.update.installedAppVersion
 import java.io.File
 
 /** Problem reports and app updates. */
-class SupportContainer(appContext: Context) {
+class SupportContainer(appContext: Context, runShell: suspend (String) -> String?) {
 
-    private val problemReports = ProblemReports(appContext)
+    private val problemReports = ProblemReports(appContext, runShell)
     val needsStoragePermission = NeedsStoragePermissionUseCase(problemReports)
     val saveProblemReport = SaveProblemReportUseCase(problemReports)
     val getNewIssueUrl = GetNewIssueUrlUseCase(problemReports)

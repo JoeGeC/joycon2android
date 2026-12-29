@@ -14,7 +14,7 @@ The gear at the top right opens settings. Every switch starts on.
 | **Open emulators on the main screen** | On two-screen devices (AYN Thor), starts the emulator on the main screen |
 | **Faster controller updates** | Joy-Cons send input about twice as often: smoother motion, quicker buttons, more battery. Drops back on its own if input arrives late |
 | **Ignore this device's motion in Eden** | Stops Eden mixing the device's own gyro into Player 1. Needs Shizuku |
-| **Problem report** | **Logs** saves the app's recent log and last crash to Downloads. **GitHub** opens a bug report with your app and device filled in: attach the file. The log includes your controllers' Bluetooth addresses |
+| **Problem report** | **Logs** saves the app's recent log and last crash to Downloads, plus your device's input devices and system settings if Shizuku is running. **GitHub** opens a bug report with your app and device filled in: attach the file. The file includes your controllers' Bluetooth addresses |
 
 A full charge lasted about 26 hours in testing, so 10% leaves around 2½ hours, less with rumble.
 Notifications need Android's permission; the beep doesn't.

@@ -13,8 +13,10 @@ class ProblemReportTextTest {
     private fun report(
         lastCrash: LastCrash? = null,
         exits: List<AppExit>? = emptyList(),
+        inputDevices: List<String>? = emptyList(),
+        systemSettings: List<String>? = emptyList(),
         log: List<String>? = emptyList(),
-    ) = ProblemReport(generatedAtMs = 0, device, lastCrash, exits, log)
+    ) = ProblemReport(generatedAtMs = 0, device, lastCrash, exits, inputDevices, systemSettings, log)
 
     @Test
     fun `heads the report with the app, device and Android version`() {
@@ -66,11 +68,21 @@ class ProblemReportTextTest {
     }
 
     @Test
+    fun `lists the input devices and system settings`() {
+        val report = text.format(report(inputDevices = listOf("  Devices:", "    1: Pad"), systemSettings = listOf("font_scale=1.0")))
+
+        assertTrue(report.contains("== Input devices ==\n  Devices:\n    1: Pad\n"))
+        assertTrue(report.contains("== System settings ==\nfont_scale=1.0\n"))
+    }
+
+    @Test
     fun `says when nothing was recorded or could be read`() {
-        val report = text.format(report(exits = null, log = null))
+        val report = text.format(report(exits = null, inputDevices = null, systemSettings = null, log = null))
 
         assertTrue(report.contains("== Last crash ==\nNone recorded\n"))
         assertTrue(report.contains("== Recent exits, newest first ==\nOnly recorded on Android 11 or later\n"))
+        assertTrue(report.contains("== Input devices ==\nCouldn't read them. Is Shizuku running?\n"))
+        assertTrue(report.contains("== System settings ==\nCouldn't read them. Is Shizuku running?\n"))
         assertTrue(report.contains("== Recent log ==\nCouldn't read the log\n"))
     }
 }

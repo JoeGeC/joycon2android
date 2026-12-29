@@ -4,9 +4,12 @@ import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class ProblemReports(private val context: Context) : ProblemReportRepository {
+class ProblemReports(
+    private val context: Context,
+    runShell: suspend (String) -> String?,
+) : ProblemReportRepository {
 
-    private val collector = ProblemReportCollector(context)
+    private val collector = ProblemReportCollector(context, runShell)
     private val downloads = DownloadsWriter(context)
     private val crashes = LastCrashStore.of(context)
 
