@@ -24,8 +24,8 @@ android {
         applicationId = "com.joegec.joycon2android"
         minSdk = 24
         targetSdk = 36
-        versionCode = 20
-        versionName = "3.5.0"
+        versionCode = 21
+        versionName = "3.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
