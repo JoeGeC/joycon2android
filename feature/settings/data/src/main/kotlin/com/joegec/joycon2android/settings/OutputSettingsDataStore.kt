@@ -21,6 +21,7 @@ class OutputSettingsDataStore(context: Context) : OutputSettingsRepository {
         OutputSettings(
             fasterUpdates = prefs[FASTER_UPDATES] ?: defaults.fasterUpdates,
             blockDeviceMotion = prefs[BLOCK_DEVICE_MOTION] ?: defaults.blockDeviceMotion,
+            pointerOnTv = prefs[POINTER_ON_TV] ?: defaults.pointerOnTv,
         )
     }
 
@@ -32,8 +33,13 @@ class OutputSettingsDataStore(context: Context) : OutputSettingsRepository {
         dataStore.edit { it[BLOCK_DEVICE_MOTION] = enabled }
     }
 
+    override suspend fun setPointerOnTv(enabled: Boolean) {
+        dataStore.edit { it[POINTER_ON_TV] = enabled }
+    }
+
     private companion object {
         val FASTER_UPDATES = booleanPreferencesKey("fast_motion")
         val BLOCK_DEVICE_MOTION = booleanPreferencesKey("block_device_motion")
+        val POINTER_ON_TV = booleanPreferencesKey("pointer_on_tv")
     }
 }

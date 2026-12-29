@@ -12,6 +12,7 @@ data class SettingsPanelState(
     val warnUnsavedMapping: Boolean = true,
     val mainScreenLaunchAvailable: Boolean = false,
     val launchOnMainScreen: Boolean = true,
+    val pointerOnTvAvailable: Boolean = false,
     val lowBatteryAlert: LowBatteryAlert = LowBatteryAlert(),
     val notificationsAllowed: Boolean = true,
     val connectionLossNotification: Boolean = true,

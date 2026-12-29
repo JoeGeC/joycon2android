@@ -222,6 +222,7 @@ Callers reach their use cases through these (`container.settings.setShowTips`).
 | `SessionFrames` (`frames/`) | the coordinator's `onState`: updates `ActivePlayers`, finds held chords (`ChordFrames`), routes device keys, then the pad and DSU |
 | `DeviceKeysRouting` (`androidkeys/`) | Android keys, keyboard keys and the Joy-Con mouse (`MouseRouting`) |
 | `UprightJoycons` (`frames/`) | marks the lone Joy-Cons held [upright](virtual-gamepad.md#grip), before device keys |
+| `TvPointerContainer` (`tvpointer/`) | [Pointer on TV](virtual-gamepad.md#pointer-on-tv): `PointingMouse` reports the mouse in use, `TvPointerPolicy` has `TvPointer` check and move it |
 | `GameFrames` (`frames/`) | what the game's mapping does to each pad and DSU frame, and its rumble |
 
 `AppContainer` keeps the connection, outputs, what's being played, the session and the policies.
@@ -282,7 +283,7 @@ One **ViewModel per feature**, in its presentation module, built in `MainActivit
 - `GamepadViewModel` — the virtual gamepad, keyboard and mouse status, and Shizuku availability.
 - `UpdateViewModel` — the once-per-launch release check and the update prompt.
 - `SettingsViewModel` — the settings that apply to whichever outputs run (faster updates, the Eden
-  motion block), the low battery warning and the disconnect notification (run by `LowBatteryAlertPolicy` and `ConnectionLossAlertPolicy` in `:app`), **Show tips**, which `MainActivity` hands every screen through `LocalTips`, and
+  motion block, Pointer on TV), the low battery warning and the disconnect notification (run by `LowBatteryAlertPolicy` and `ConnectionLossAlertPolicy` in `:app`), **Show tips**, which `MainActivity` hands every screen through `LocalTips`, and
   which screen `EmulatorLauncher` starts an emulator on. The panel's layout choice stays with `Joycon2ViewModel`, which renders it.
 - `NotificationOnboardingViewModel` (in `:feature:settings:presentation`) — whether the one-time
   notification explainer has been seen.

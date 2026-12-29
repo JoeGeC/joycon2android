@@ -17,6 +17,7 @@ import com.joegec.joycon2android.settings.SetLaunchOnMainScreenUseCase
 import com.joegec.joycon2android.settings.SetLowBatteryNotificationUseCase
 import com.joegec.joycon2android.settings.SetLowBatteryVibrationUseCase
 import com.joegec.joycon2android.settings.SetLowBatteryWarningsUseCase
+import com.joegec.joycon2android.settings.SetPointerOnTvUseCase
 import com.joegec.joycon2android.settings.SetShowTipsUseCase
 import com.joegec.joycon2android.settings.SetWarnUnsavedMappingUseCase
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,6 +29,7 @@ class SettingsViewModel(
     observeOutputSettings: ObserveOutputSettingsUseCase,
     private val setFasterUpdates: SetFasterUpdatesUseCase,
     private val setBlockDeviceMotion: SetBlockDeviceMotionUseCase,
+    private val setPointerOnTv: SetPointerOnTvUseCase,
     observeShowTips: ObserveShowTipsUseCase,
     private val setShowTips: SetShowTipsUseCase,
     observeLaunchOnMainScreen: ObserveLaunchOnMainScreenUseCase,
@@ -89,6 +91,10 @@ class SettingsViewModel(
 
     fun toggleBlockDeviceMotion(enabled: Boolean) {
         viewModelScope.launch { setBlockDeviceMotion(enabled) }
+    }
+
+    fun togglePointerOnTv(enabled: Boolean) {
+        viewModelScope.launch { setPointerOnTv(enabled) }
     }
 
     fun toggleShowTips(enabled: Boolean) {

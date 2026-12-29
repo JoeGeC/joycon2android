@@ -278,6 +278,26 @@ Output card's status names players the combos have away from where they start: "
 - **Not saved.** A player who leaves, or a relaunch, starts as their layout does.
 - Like other device keys they wait while the mapping editor listens for a press.
 
+### Pointer on TV
+
+Android alone picks the display a mouse is on; a UHID device can't. AYN Thor, Android 13, firmware
+1.0.0.377, 2026-12-29:
+
+- **The TV mirrors the top screen until an app opens on it.** Then it's a display of its own, and the
+  pointer stays on the top screen (display 0). Peanuts opens its game there.
+- **`force_desktop_mode_on_external_displays` makes Android prefer another display**, but it chooses
+  only when a display changes, and keeps its choice after the setting goes off.
+- So `PointerMoveScript` turns the setting on, makes the second screen one pixel shorter, puts the
+  size back, then turns the setting off. In that order: resizing with it off sends the pointer back.
+- **Never left on.** An empty TV would show the launcher's second home, not the mirror.
+- **Never while mirroring.** The pointer would go to the second screen.
+- **A relaunch or replug undoes it**, and the TV's display id is new after each replug. `TvPointer`
+  checks as the player points, at most every 3 s, in one `dumpsys input`.
+- **A move that didn't work isn't retried** until the TV mirrors again or is replugged.
+- **An interrupted move is put right** by the script's own trap, or by `UnfinishedMove` when Shizuku
+  is next up.
+- A device already in desktop mode, or with a custom second-screen size, is left alone.
+
 ## Menu controls
 
 A combo in the mapping's Android section (`MENU_CONTROLS`, unbound by default) hands a player's whole

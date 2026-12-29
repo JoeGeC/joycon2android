@@ -30,6 +30,7 @@ import com.joegec.joycon2android.settings.SetLaunchOnMainScreenUseCase
 import com.joegec.joycon2android.settings.SetLowBatteryNotificationUseCase
 import com.joegec.joycon2android.settings.SetLowBatteryVibrationUseCase
 import com.joegec.joycon2android.settings.SetLowBatteryWarningsUseCase
+import com.joegec.joycon2android.settings.SetPointerOnTvUseCase
 import com.joegec.joycon2android.settings.SetShowTipsUseCase
 import com.joegec.joycon2android.settings.SetWarnUnsavedMappingUseCase
 import com.joegec.joycon2android.settings.TipsDataStore
@@ -74,4 +75,5 @@ class SettingsContainer(appContext: Context) {
     val observeOutputSettings = ObserveOutputSettingsUseCase(outputSettings)
     val setFasterUpdates = SetFasterUpdatesUseCase(outputSettings)
     val setBlockDeviceMotion = SetBlockDeviceMotionUseCase(outputSettings)
+    val setPointerOnTv = SetPointerOnTvUseCase(outputSettings)
 }

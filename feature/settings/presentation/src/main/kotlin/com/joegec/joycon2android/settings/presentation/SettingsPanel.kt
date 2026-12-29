@@ -22,6 +22,7 @@ fun SettingsPanel(
     onViewModeChange: (ConnectionViewMode) -> Unit,
     onFasterUpdatesToggle: (Boolean) -> Unit,
     onBlockDeviceMotionToggle: (Boolean) -> Unit,
+    onPointerOnTvToggle: (Boolean) -> Unit,
     onShowTipsToggle: (Boolean) -> Unit,
     onWarnUnsavedMappingToggle: (Boolean) -> Unit,
     onLaunchOnMainScreenToggle: (Boolean) -> Unit,
@@ -81,6 +82,18 @@ fun SettingsPanel(
                     checked = state.launchOnMainScreen,
                     onCheckedChange = onLaunchOnMainScreenToggle,
                     titleStyle = MaterialTheme.typography.titleMedium,
+                )
+            }
+        }
+        if (state.pointerOnTvAvailable) {
+            SettingsSection {
+                SettingSwitch(
+                    title = stringResource(R.string.settings_pointer_on_tv_title),
+                    description = stringResource(R.string.settings_pointer_on_tv_description),
+                    checked = state.outputSettings.pointerOnTv,
+                    onCheckedChange = onPointerOnTvToggle,
+                    titleStyle = MaterialTheme.typography.titleMedium,
+                    warning = shizukuWarning(state),
                 )
             }
         }

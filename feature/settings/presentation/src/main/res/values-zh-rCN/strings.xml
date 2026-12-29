@@ -21,6 +21,8 @@
     <string name="settings_needs_shizuku">需要 Shizuku 正在运行。</string>
     <string name="settings_launch_on_main_screen_title">在主屏打开模拟器</string>
     <string name="settings_launch_on_main_screen_description">双屏设备上，把模拟器启动到主屏，而不是本应用所在的屏幕。</string>
+    <string name="settings_pointer_on_tv_title">在电视上显示指针</string>
+    <string name="settings_pointer_on_tv_description">当游戏或应用单独显示在所连接的电视上时，把鼠标指针移到电视。移动时副屏可能会闪一下。</string>
     <string name="kofi_banner">在 Ko-fi 上支持作者：赞助会用于购买开发和测试用的手柄与设备（还有咖啡！）</string>
     <string name="onboarding_notifications_title">电量提醒</string>
     <string name="onboarding_notifications_why">手柄电量低时通知你，好在它断电之前充电。</string>

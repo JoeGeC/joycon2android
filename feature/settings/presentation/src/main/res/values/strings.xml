@@ -21,6 +21,8 @@
     <string name="settings_needs_shizuku">Needs Shizuku running.</string>
     <string name="settings_launch_on_main_screen_title">Open emulators on the main screen</string>
     <string name="settings_launch_on_main_screen_description">On a device with two screens, starts the emulator on the main one rather than the screen this app is on.</string>
+    <string name="settings_pointer_on_tv_title">Pointer on TV</string>
+    <string name="settings_pointer_on_tv_description">When a game or app opens on a connected TV by itself, moves the mouse pointer there. The second screen may flicker as it moves.</string>
     <string name="kofi_banner">Support on Ko-fi - tips go towards controllers and devices for development and testing (and coffee!)</string>
     <string name="onboarding_notifications_title">Battery alerts</string>
     <string name="onboarding_notifications_why">Get notified when a controller is running low, so you can charge it before it cuts out.</string>

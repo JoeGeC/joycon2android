@@ -25,6 +25,7 @@ import com.joegec.joycon2android.container.AlertsContainer
 import com.joegec.joycon2android.container.MappingContainer
 import com.joegec.joycon2android.container.SettingsContainer
 import com.joegec.joycon2android.container.SupportContainer
+import com.joegec.joycon2android.container.TvPointerContainer
 import com.joegec.joycon2android.dsu.DisableDsuUseCase
 import com.joegec.joycon2android.dsu.DsuRepository
 import com.joegec.joycon2android.dsu.DsuServer
@@ -80,6 +81,7 @@ import com.joegec.joycon2android.output.StopOutputsUseCase
 import com.joegec.joycon2android.output.selected
 import com.joegec.joycon2android.session.AssignControllerUseCase
 import com.joegec.joycon2android.settings.SetDeviceMotionBlockedUseCase
+import com.joegec.joycon2android.tvpointer.PointingMouse
 import com.joegec.joycon2android.session.ObserveSessionUseCase
 import com.joegec.joycon2android.session.SessionCoordinator
 import com.joegec.joycon2android.session.SetControllerTypeUseCase
@@ -141,7 +143,8 @@ class AppContainer(context: Context) {
     val observeShizukuAvailability = ObserveShizukuAvailabilityUseCase(privilegedAccess)
     val support = SupportContainer(appContext, ShellOutput(privilegedAccess::readyShell)::invoke)
 
-    private val mouseRepository: MouseRepository = MouseOutput(scope, appContext, privilegedAccess::acquire)
+    private val pointingMouse = PointingMouse(MouseOutput(scope, appContext, privilegedAccess::acquire), SystemClock::uptimeMillis)
+    private val mouseRepository: MouseRepository = pointingMouse
     val observeMouseEnabled = ObserveMouseEnabledUseCase(mouseRepository)
     private val keyboardRepository: KeyboardRepository = KeyboardOutput(scope, appContext, privilegedAccess::acquire)
     val observeKeyboardEnabled = ObserveKeyboardEnabledUseCase(keyboardRepository)
@@ -302,6 +305,15 @@ class AppContainer(context: Context) {
         privilegedShellAvailable = observeShizukuAvailability(),
         setEnabled = SetKeyboardEnabledUseCase(keyboardRepository)::invoke,
     ).also { it.start() }
+
+    val tvPointer = TvPointerContainer(
+        appContext = appContext,
+        scope = scope,
+        setting = settings.observeOutputSettings().map { it.pointerOnTv },
+        privilegedShellAvailable = observeShizukuAvailability(),
+        pointing = pointingMouse.pointing,
+        runShell = ShellOutput(privilegedAccess::readyShell)::invoke,
+    )
 
     private val alerts = AlertsContainer(
         appContext = appContext,

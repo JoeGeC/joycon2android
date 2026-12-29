@@ -37,6 +37,7 @@ internal class AppLogReader(
             "EdenDeviceMotionBlocker",
             "ShellAndroidKeyPresser",
             "ShellOutput",
+            "TvPointer",
         )
 
         // Other tags in the process, AndroidRuntime's crash included, from warnings up.

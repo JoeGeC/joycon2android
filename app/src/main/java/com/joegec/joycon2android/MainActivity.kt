@@ -116,6 +116,7 @@ class MainActivity : ComponentActivity() {
                     c.settings.observeOutputSettings,
                     c.settings.setFasterUpdates,
                     c.settings.setBlockDeviceMotion,
+                    c.settings.setPointerOnTv,
                     c.settings.observeShowTips,
                     c.settings.setShowTips,
                     c.settings.observeLaunchOnMainScreen,
@@ -402,6 +403,9 @@ class MainActivity : ComponentActivity() {
         val mainScreenLaunchAvailable = remember {
             (application as JoyconApplication).container.deviceScreens.canLaunchOnMainScreen()
         }
+        val pointerOnTvAvailable = remember {
+            (application as JoyconApplication).container.tvPointer.isAvailable()
+        }
         EndDrawer(
             drawerState = drawerState,
             drawerContent = {
@@ -414,6 +418,7 @@ class MainActivity : ComponentActivity() {
                             showTips = showTips,
                             warnUnsavedMapping = warnUnsavedMapping,
                             mainScreenLaunchAvailable = mainScreenLaunchAvailable,
+                            pointerOnTvAvailable = pointerOnTvAvailable,
                             launchOnMainScreen = launchOnMainScreen,
                             lowBatteryAlert = lowBatteryAlert,
                             notificationsAllowed = notificationsAllowed,
@@ -422,6 +427,7 @@ class MainActivity : ComponentActivity() {
                         onViewModeChange = viewModel::setViewMode,
                         onFasterUpdatesToggle = settingsViewModel::toggleFasterUpdates,
                         onBlockDeviceMotionToggle = settingsViewModel::toggleBlockDeviceMotion,
+                        onPointerOnTvToggle = settingsViewModel::togglePointerOnTv,
                         onShowTipsToggle = settingsViewModel::toggleShowTips,
                         onWarnUnsavedMappingToggle = settingsViewModel::toggleWarnUnsavedMapping,
                         onLaunchOnMainScreenToggle = settingsViewModel::toggleLaunchOnMainScreen,
